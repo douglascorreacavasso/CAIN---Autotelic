@@ -1,0 +1,203 @@
+{
+  "cycles": 10812,
+  "rows": [
+    {
+      "seed": 1409,
+      "report": {
+        "schema": "cain-context-1",
+        "trained": 882,
+        "trainEnd": 537,
+        "validationEnd": 719,
+        "testEnd": 900,
+        "holdout": 177,
+        "compared": 98,
+        "qualified": 63,
+        "baselineMSE": 0.022039968597964688,
+        "selectedMSE": 0.011129536019602657,
+        "classes": 4,
+        "passed": true
+      },
+      "futureCompared": 127,
+      "futureEMA": 0.03139754262367364,
+      "futureContext": 0.020553982242290825,
+      "control": {
+        "goalHits": 0,
+        "objects": 5,
+        "bins": 7,
+        "gravity": 39
+      },
+      "student": {
+        "goalHits": 0,
+        "objects": 6,
+        "bins": 19,
+        "gravity": 20
+      }
+    },
+    {
+      "seed": 1423,
+      "report": {
+        "schema": "cain-context-1",
+        "trained": 882,
+        "trainEnd": 544,
+        "validationEnd": 721,
+        "testEnd": 900,
+        "holdout": 177,
+        "compared": 155,
+        "qualified": 40,
+        "baselineMSE": 0.0016988643662757305,
+        "selectedMSE": 0.0015812594955657191,
+        "classes": 1,
+        "passed": true
+      },
+      "futureCompared": 71,
+      "futureEMA": 0.014527874683831706,
+      "futureContext": 0.01554119872622072,
+      "control": {
+        "goalHits": 0,
+        "objects": 3,
+        "bins": 17,
+        "gravity": 8
+      },
+      "student": {
+        "goalHits": 0,
+        "objects": 41,
+        "bins": 18,
+        "gravity": 12
+      }
+    },
+    {
+      "seed": 1427,
+      "report": {
+        "schema": "cain-context-1",
+        "trained": 888,
+        "trainEnd": 533,
+        "validationEnd": 716,
+        "testEnd": 900,
+        "holdout": 178,
+        "compared": 157,
+        "qualified": 83,
+        "baselineMSE": 0.015988211416768212,
+        "selectedMSE": 0.005868602676543617,
+        "classes": 3,
+        "passed": true
+      },
+      "futureCompared": 116,
+      "futureEMA": 0.017652995972279897,
+      "futureContext": 0.01575749071395671,
+      "control": {
+        "goalHits": 0,
+        "objects": 5,
+        "bins": 11,
+        "gravity": 27
+      },
+      "student": {
+        "goalHits": 1,
+        "objects": 18,
+        "bins": 12,
+        "gravity": 20
+      }
+    },
+    {
+      "seed": 1451,
+      "report": {
+        "schema": "cain-context-1",
+        "trained": 888,
+        "trainEnd": 543,
+        "validationEnd": 722,
+        "testEnd": 900,
+        "holdout": 178,
+        "compared": 153,
+        "qualified": 81,
+        "baselineMSE": 0.00005188717201024216,
+        "selectedMSE": 0.000054344178175806994,
+        "classes": 0,
+        "passed": false
+      },
+      "futureCompared": 0,
+      "futureEMA": null,
+      "futureContext": null,
+      "control": {
+        "goalHits": 0,
+        "objects": 21,
+        "bins": 15,
+        "gravity": 46
+      },
+      "student": {
+        "goalHits": 0,
+        "objects": 21,
+        "bins": 15,
+        "gravity": 46
+      }
+    },
+    {
+      "seed": 1453,
+      "report": {
+        "schema": "cain-context-1",
+        "trained": 885,
+        "trainEnd": 536,
+        "validationEnd": 720,
+        "testEnd": 900,
+        "holdout": 177,
+        "compared": 160,
+        "qualified": 60,
+        "baselineMSE": 0.010871978719635326,
+        "selectedMSE": 0.007015566611046124,
+        "classes": 2,
+        "passed": true
+      },
+      "futureCompared": 83,
+      "futureEMA": 0.03135797888732976,
+      "futureContext": 0.021692150081316173,
+      "control": {
+        "goalHits": 1,
+        "objects": 29,
+        "bins": 22,
+        "gravity": 9
+      },
+      "student": {
+        "goalHits": 1,
+        "objects": 0,
+        "bins": 7,
+        "gravity": 37
+      }
+    },
+    {
+      "seed": 1459,
+      "report": {
+        "schema": "cain-context-1",
+        "trained": 891,
+        "trainEnd": 538,
+        "validationEnd": 720,
+        "testEnd": 900,
+        "holdout": 179,
+        "compared": 142,
+        "qualified": 90,
+        "baselineMSE": 0.0002970025674939896,
+        "selectedMSE": 0.00037997029583676403,
+        "classes": 0,
+        "passed": false
+      },
+      "futureCompared": 0,
+      "futureEMA": null,
+      "futureContext": null,
+      "control": {
+        "goalHits": 1,
+        "objects": 47,
+        "bins": 6,
+        "gravity": 54
+      },
+      "student": {
+        "goalHits": 1,
+        "objects": 47,
+        "bins": 6,
+        "gravity": 54
+      }
+    }
+  ],
+  "passed": 4,
+  "futureWins": 3,
+  "restore": true,
+  "rollback": true,
+  "invalidRejected": true,
+  "notes": "Fixed 60/20/20 chronological training/validation/test. Test uses class mean baseline; independent future replay compares online EMA on identical baseline actions. A/B behavioral outcomes are exploratory, not proof of creativity."
+}
