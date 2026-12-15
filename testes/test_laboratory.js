@@ -16,3 +16,13 @@ for(let i=0;i<8;i++){repeat.agent.cycle++;L.evaluate(repeat);}assert.equal(repea
 const control=L.create(8,1).worlds[0];control.mode='random';L.makeMission(control,'square',1);control.agent.objects=same;control.agent.serial=z.agent.serial;for(let i=0;i<3;i++){control.agent.cycle++;L.evaluate(control);}assert.equal(control.mission.status,'complete');assert.equal(control.agent.stats.feedback,0);
 const results=[];for(const kind of ['triangle','circle','square','star','sphere3d','cube3d']){const w=L.create(31,1).worlds[0];L.makeMission(w,kind,1);for(let i=0;i<1000&&w.mission.status!=='complete';i++){L.tick(w);assert(A.check(w.agent));}results.push({kind,cycles:w.agent.cycle,best:w.mission.best,status:w.mission.status,coverage:w.mission.coverage,precision:w.mission.precision,gravity:w.gravityActions});}assert(results.slice(0,4).every(x=>x.status==='complete'));console.log(JSON.stringify({autonomous:results}));
 console.log(JSON.stringify({cycles,worlds:16,isolated:true,resizePreserves:true,deterministicRestore:true,missionFixture:{coverage:achieved.coverage,precision:achieved.precision},autoFeedback:true,noDuplicate:true,repeatedSolutionRejected:true,controlNoFeedback:true}));
+
+const course=L.create(31,1).worlds[0];L.startCurriculum(course);
+for(let i=0;i<1000&&!course.curriculum.completed.length;i++){L.tick(course);assert(A.check(course.agent));}
+assert.equal(course.curriculum.completed[0].kind,'triangle');assert.equal(course.mission.kind,'square');assert.equal(course.curriculum.index,1);
+const mat=L.create(33,1).worlds[0],pixels=Array.from({length:1024},(_,i)=>i%4===3?255:(i*13)%256);
+L.setMaterial(mat,pixels);L.setReference(mat,A.visualFromPixels(pixels));for(let i=0;i<400;i++){L.tick(mat);assert(A.check(mat.agent));}
+assert(mat.materialStats.changed>0);assert.deepEqual(mat.material.pixels,pixels);
+assert(Object.keys(mat.material.bindings).every(id=>mat.agent.objects.some(o=>String(o.id)===id)));
+const restoredMat=L.restore({schema:2,count:1,worlds:[JSON.parse(JSON.stringify(mat))]}).worlds[0];assert.deepEqual(restoredMat,mat);assert.deepEqual(L.tick(restoredMat),L.tick(mat));assert.deepEqual(restoredMat,mat);
+console.log(JSON.stringify({curriculumAdvance:true,firstMissionCycle:course.curriculum.completed[0].cycle,materialCycles:400,material:mat.materialStats,bindings:Object.keys(mat.material.bindings).length,materialRestore:true}));
