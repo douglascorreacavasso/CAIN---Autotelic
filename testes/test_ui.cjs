@@ -125,6 +125,18 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await page.reload();await page.waitForFunction(()=>document.querySelectorAll('.worldCard canvas').length===4&&Array.from(document.querySelectorAll('.worldCard canvas')).every(c=>c.dataset.cycle==='100'));
   const multiWait=page.waitForEvent('download');await page.click('#reportAll');const multi=await multiWait;await multi.saveAs('release/multiverso-relatorio.json');
   const mr=JSON.parse(fs.readFileSync('release/multiverso-relatorio.json','utf8'));assert.equal(mr.worlds.length,16);assert(mr.worlds.slice(0,4).every(w=>w.cycles===100&&w.mission.kind==='triangle'));assert(mr.worlds.slice(4).every(w=>w.cycles===0));
+  await page.selectOption('#count','8');await page.click('#seedAll');
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.worldCard .readout')).slice(4).every(x=>x.textContent.includes('23 previsores')));
+  assert((await page.locator('.worldCard .readout').first().textContent()).includes('Sem base inicial'));
+  await page.locator('.worldCard').nth(4).getByRole('button',{name:'Rede: desligada'}).click();
+  await page.locator('.worldCard').nth(4).getByRole('button',{name:'Passo',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelectorAll('.worldCard canvas')[4].dataset.cycle==='1');
+  const knowledgeWait=page.waitForEvent('download');await page.locator('.worldCard').nth(4).getByRole('button',{name:'Exportar conhecimento'}).click();const kp=await knowledgeWait;await kp.saveAs('release/conhecimento-exemplo.json');
+  const knowledge=JSON.parse(fs.readFileSync('release/conhecimento-exemplo.json','utf8'));assert.equal(knowledge.schema,'cain-knowledge-1');assert.equal(Object.keys(knowledge.model).length,23);
+  await page.screenshot({path:'release/conhecimento-multiverso.png'});
+  await page.click('#saveLab');await page.waitForFunction(()=>document.getElementById('storageStatus').textContent.includes('salva'));
+  await page.reload();await page.waitForFunction(()=>document.querySelectorAll('.worldCard').length===8&&document.querySelectorAll('.worldCard canvas')[4].dataset.cycle==='1');
+  assert((await page.locator('.worldCard .readout').nth(4).textContent()).includes('23 previsores'));
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
  }finally{if(browser)await browser.close();server.close();}
