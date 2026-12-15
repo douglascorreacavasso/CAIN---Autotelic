@@ -1,3 +1,7 @@
+# Instalação oficial — CAIN V2.0 Alpha 7
+
+**[Baixar instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.7/CAIN-Autotelic-Setup-x64.exe)** — [CI aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49637813049). Instale pelo EXE e use o atalho; Python e BAT não são necessários. O iniciador na raiz foi restaurado para desenvolvimento. A raiz será sincronizada exclusivamente com o mesmo binário aprovado, conferindo SHA-256. Não execute um EXE de uma cópia antiga do repositório: use o link oficial acima. Faça backup das sessões antes de atualizar; não exclua a pasta de dados do usuário. Versões anteriores preservadas nas releases e em backup/main-teste8-20261215.
+
 # CAIN 2.0 alpha.7 — bancada mecânica experimental
 
 Massas, molas, ancoragens, impulsos e atuadores em componentes capturados da malha. Física aproximada e isolada. [Manual e evidências](documentos/ALPHA7_BANCADA_MECANICA.md). [Alpha 6 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.6). [CI Alpha 7](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49637813049).
