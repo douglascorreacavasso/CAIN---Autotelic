@@ -84,14 +84,15 @@ function physics(s){
 function target(s,obs){
  const previous=s.archive.length&&rnd(s)<.6?pick(s,s.archive):obs;
  const v=previous.slice(),axis=Math.floor(rnd(s)*DIM);
- v[axis]=clamp(v[axis]+(rnd(s)<.5?-1:1)*(.12+rnd(s)*.48),0,1);
+ const sign=v[axis]<.12?1:v[axis]>.88?-1:rnd(s)<.5?-1:1;
+ v[axis]=clamp(v[axis]+sign*(.12+rnd(s)*.48),0,1);
  return {vector:v,axis,start:s.cycle,best:distance(obs,v),initial:distance(obs,v),id:s.cycle,progress:0};
 }
 function preference(s,v){
  if(!s.feedback.length)return 0;
  let sum=0,total=0;
  for(const f of s.feedback){const weight=Math.exp(-8*distance(v,f.vector));sum+=f.sign*weight;total+=weight;}
- return total?sum/total:0;
+ return total?sum/(total+1):0;
 }
 function stimulusScore(s,v){
  if(!s.stimulus)return 0;
