@@ -54,17 +54,19 @@ function actionText(row){
  let out='#'+row.cycle+' · '+describe(action)+' · '+(row.ok?'aceita':'bloqueada')+'\n'+row.reason;
  if(Array.isArray(action.steps))out+='\n'+action.steps.map(describe).join(' → ');
  if(Number.isFinite(row.progress))out+='\nGanho em relação à melhor distância anterior: '+row.progress.toFixed(4);
+ if(row.skill?.recalled)out+='\nRecuperada da memória histórica.';
  if(row.skill&&Number.isFinite(row.skill.gain)&&Number.isFinite(row.skill.controlGain))out+='\nGanho da sequência: '+row.skill.gain.toFixed(4)+' · alternativa: '+row.skill.controlGain.toFixed(4);
  return out;
 }
 function update(){
- const st=s.stats,metrics=[['Ciclos',s.cycle],['Objetos',s.objects.length+'/'+A.MAX],['Aceitos',st.accepted],['Bloqueados',st.blocked],['Alterações do mundo',st.roomChanges],['Metas atingidas',st.goalHits],['Relações',Object.keys(s.model).length],['Feedback',st.feedback],['Operações aprendidas',s.skills.length],['Sequências executadas',s.skillStats.executed],['Novas composições',s.skillStats.composed],['Compostas executadas',s.skillStats.compoundExecuted],['Passos físicos',s.skillStats.physicalSteps]];
+ const st=s.stats,metrics=[['Ciclos',s.cycle],['Objetos',s.objects.length+'/'+A.MAX],['Aceitos',st.accepted],['Bloqueados',st.blocked],['Alterações do mundo',st.roomChanges],['Metas atingidas',st.goalHits],['Relações',Object.keys(s.model).length],['Feedback',st.feedback],['Operações aprendidas',s.skills.length],['Sequências executadas',s.skillStats.executed],['Novas composições',s.skillStats.composed],['Compostas executadas',s.skillStats.compoundExecuted],['Passos físicos',s.skillStats.physicalSteps],['Memória histórica',s.skillMemory.length+'/'+A.MEMORY_LIMIT],['Recuperações testadas',s.skillStats.recallTrials],['Recuperações úteis',s.skillStats.recallWins]];
  $('metrics').replaceChildren(...metrics.map(([label,value])=>{const d=document.createElement('div');d.className='metric';const b=document.createElement('strong');b.textContent=value;d.append(b,document.createTextNode(label));return d;}));
  const labels=['quantidade','ocupação','diversidade','dispersão','tonalidade','altura','escala','extensão','gravidade'];
  $('batchStatus').textContent=batchEnd===null?'Sem lote em andamento.':'Lote: faltam '+Math.max(0,batchEnd-s.cycle)+' ciclos.';$('actionDetail').textContent=actionText(s.last);
  const g=s.goal;$('goal').textContent=g?'Meta interna #'+g.id+' · dimensão '+labels[g.axis]+' · distância '+A.distance(A.observe(s),g.vector).toFixed(3)+' · progresso '+g.progress.toFixed(3):'Ainda não há objetivo autogerado.';
  $('model').textContent=Object.entries(s.model).sort((a,b)=>b[1].n-a[1].n).slice(0,12).map(([k,v])=>k+' · '+v.n+' ensaios · '+Math.round(v.success*100)+'% · erro '+v.error.toFixed(3)).join('\n')||'Aguardando experiências.';
  $('skills').textContent=s.skills.slice(-8).reverse().map(x=>x.steps.map(t=>t.op+(t.field?':'+t.field:'')).join(' → ')+' · nível '+(x.depth||1)+' · origem #'+x.origin.join('/#')+' · '+x.wins+'/'+x.tests+' retestes').join('\n')||'Aguardando sequências úteis descobertas pelo agente.';
+ $('memoryDetail').textContent='Ativas: '+s.skills.length+' · históricas: '+s.skillMemory.length+' · descartes por limite: '+s.skillStats.memoryEvictions+'\n'+s.skillMemory.slice(-6).reverse().map(x=>'Origem #'+x.origin.join('/#')+' · '+x.steps.length+' passos · '+x.wins+'/'+x.tests+' retestes').join('\n');
  $('log').textContent=s.trace.slice(-18).reverse().map(t=>'#'+t.cycle+' '+(t.ok?'✓':'×')+' '+t.key+' · '+t.reason).join('\n');
  $('room').textContent=[s.world.x,s.world.y,s.world.z].map(x=>(2*x).toFixed(1)).join(' × ')+' · g '+s.world.gravity.toFixed(1);
  $('gravity').value=s.world.gravity;$('gval').textContent='Atual: '+s.world.gravity.toFixed(1);
