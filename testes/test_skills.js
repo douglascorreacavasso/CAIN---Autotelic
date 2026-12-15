@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),A=require('./core');
+const assert=require('node:assert/strict'),A=require('../programa/motores/core');
 let rows=[];
 for(const seed of [11,22,33]){
  const s=A.state(seed);let executed=0;
