@@ -39,10 +39,10 @@ Laboratório independente do CAIN_Lab, inspirado no paradigma de agentes autoté
 
 ## Executar
 - Baixe o ZIP do repositório e extraia.
-- Windows: execute INICIAR_WINDOWS.bat (Python 3 instalado; o launcher instala pywebview se necessário).
-- macOS/Linux: instale Python 3 e pywebview, execute python desktop.py. Linux pode exigir dependências GTK/Qt do sistema.
-- Alternativa de desenvolvimento: python -m http.server 8765 --bind 127.0.0.1; abra http://127.0.0.1:8765/lab.html.
-- Testes: node test_core.js.
+- Windows: execute scripts/INICIAR_WINDOWS.bat (Python 3 instalado; o launcher instala pywebview se necessário).
+- macOS/Linux: instale Python 3 e pywebview, execute python programa/desktop/desktop.py. Linux pode exigir dependências GTK/Qt do sistema.
+- Alternativa de desenvolvimento: execute o launcher desktop, que serve os arquivos da interface e do motor na mesma origem local.
+- Testes: node testes/test_core.js.
 
 ## Experimento
 Começa vazio. O agente tem um vocabulário de operações elementares: materializar um corpo, copiar, alterar um atributo, retirar, alterar um parâmetro ambiental. As metas são amostradas por mutações de descritores observados, não por comandos como "aumente a sala". Aprende médias de efeitos e sucesso por classe de ação; seleciona ações com progresso previsto, novidade, incerteza, preferências e características visuais do estímulo. Controle aleatório disponível (não atualiza modelo). Para comparação limpa, use nova sessão com o mesmo seed por teste; a interface não isola automaticamente os modelos.
@@ -61,3 +61,14 @@ Começa vazio. O agente tem um vocabulário de operações elementares: material
 Aprender modelos condicionais por contexto, consolidar sequências descobertas em novas ações declarativas, testar transferência em salas distintas, medir ganho contra controle aleatório em várias sementes e orçamentos equivalentes. Nenhuma descoberta futura é garantida.
 
 Autor do projeto: Douglas Corrêa Cavasso.
+
+## Estrutura interna
+
+- `programa/interface/`: HTML, CSS e interface JS.
+- `programa/motores/`: núcleo causal JavaScript.
+- `programa/desktop/`: janela e extração local de documentos.
+- `testes/`: regressões do núcleo, extração e navegador.
+- `instaladores/`: fonte do instalador Windows; o EXE candidato será registrado na raiz somente após CI aprovada.
+- `scripts/`: manutenção e iniciador de desenvolvimento.
+
+O AppId, perfil de dados e URL local continuam os mesmos; não migrar sessões automaticamente. A versão de instalação continua experimental.
