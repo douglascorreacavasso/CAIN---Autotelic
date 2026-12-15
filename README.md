@@ -1,3 +1,7 @@
+# V0.1.2 — teste 4: CAIN presente no palco
+
+Correção relatada no primeiro uso: a sala vazia não mostrava o próprio agente. Agora uma esfera ciano com identidade CAIN representa visualmente o motor global no centro do palco desde o ciclo zero, mesmo pausado, após reabrir, em zoom e após remover criações. É um avatar holográfico de interface, não um corpo físico autônomo nem um objeto manipulável: a posição central não altera as regras físicas e o motor não tem ainda locomoção corporal. Nenhuma criação é inserida artificialmente no início. O brilho/status corresponde à execução e à última ação real; uma indicação de alvo é exibida quando disponível. A borracha não seleciona o avatar. Ajuste de flexbox reserva altura para o canvas. O core.js permanece intacto. Testes Chromium verificam pixels brilhantes no centro e área visível no ciclo zero e após 100 ciclos, janela reduzida, proteção da borracha e reabertura. O executável Windows verifica pixels e produz PNG diretamente do canvas instalado antes de começar e após 50 ciclos. A release é publicada somente após os testes aprovarem. Capturas distinguem janela Chromium e canvas do executável.
+
 A CI também executa teste visual separado no Chromium real: lote de 100 ciclos com semente 17, pausa exata, captura PNG do canvas, reabertura e duas capturas da interface. Os resultados são anexados à release após aprovação; não são capturas da janela nativa do Windows.
 
 # V0.1.2 — teste 3: observação e evidência
