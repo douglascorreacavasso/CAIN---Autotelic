@@ -2,3 +2,5 @@
 #actionDetail{overflow-wrap:anywhere;white-space:pre-wrap;background:#091421;padding:9px;border-radius:7px;margin:0}button:disabled{opacity:.5;cursor:not-allowed}#batchStatus{color:var(--cyan)}
 
 .universe canvas{flex:1 1 0;height:0;min-height:180px}.universe .toolbar,.universe .legend{flex:0 0 auto} .legend{line-height:1.5}
+
+#dropzone{border-style:dashed;padding:15px}#dropzone.dragging{border-color:var(--cyan);background:#174157}textarea{width:100%;resize:vertical;margin-top:5px;background:#091421;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:inherit}.receipts{max-height:235px;overflow:auto;display:grid;gap:6px;margin:8px 0}.receipt{padding:8px;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere;font-size:11px;background:#091421}.receipt img{width:42px;height:42px;object-fit:contain;float:right;margin-left:5px}.receipt[data-status=ready]{border-color:#2d786b}.receipt[data-status=flying]{border-color:var(--cyan)}.receipt pre{white-space:pre-wrap;max-height:90px;overflow:auto;font:11px ui-monospace,monospace}.receipt details{color:var(--muted)}

@@ -1,7 +1,9 @@
 """CAIN Autotelic V0.1.2 - local desktop launcher and executable self-test."""
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.request import urlopen
+from urllib.request import urlopen, Request
+from io import BytesIO
+from zipfile import ZipFile
 import hashlib
 import base64
 import json
@@ -9,6 +11,7 @@ import os
 import sys
 import threading
 import traceback
+from extract_input import extract_document
 
 ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 ASSETS = {"lab.html", "style.css", "app.js", "core.js"}
@@ -33,6 +36,27 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(data)
+    def do_POST(self):
+        if self.path != "/extract" or self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}" or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}":
+            self.send_error(403)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            kind = self.headers.get("X-CAIN-Format", "")
+            if not 0 < length <= 20 * 1024 * 1024 or kind not in {"pdf", "docx", "xlsx", "pptx"}:
+                self.send_error(400)
+                return
+            self.connection.settimeout(30)
+            result = extract_document(self.rfile.read(length), kind)
+            data = json.dumps(result, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(data)
+        except Exception:
+            self.send_error(422, "Falha na extracao")
     def log_message(self, *args):
         pass
 
@@ -57,7 +81,16 @@ def main():
                         raise RuntimeError("Falha na verificação: " + name)
                     hashes[name] = hashlib.sha256(body).hexdigest()
             import webview
-            (DATA / "self-test.json").write_text(json.dumps({"ok": True, "files": hashes}), encoding="utf-8")
+            sample = BytesIO()
+            with ZipFile(sample, "w") as z:
+                z.writestr("word/document.xml", "<document><t>CAIN teste local</t></document>")
+            origin = f"http://127.0.0.1:{server.server_port}"
+            request = Request(origin + "/extract", data=sample.getvalue(), headers={"Origin": origin, "X-CAIN-Format": "docx", "Content-Type": "application/octet-stream"}, method="POST")
+            with urlopen(request, timeout=10) as response:
+                extracted = json.load(response)
+            if "CAIN teste local" not in extracted.get("text", ""):
+                raise RuntimeError("Extração incorporada não funciona")
+            (DATA / "self-test.json").write_text(json.dumps({"ok": True, "files": hashes, "documentExtraction": True}), encoding="utf-8")
             return
         import webview
         webview.settings["ALLOW_DOWNLOADS"] = True
