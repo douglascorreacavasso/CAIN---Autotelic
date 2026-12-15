@@ -68,6 +68,14 @@ jobs:
           Copy-Item "$HOME\.cain-autotelic\self-test.json" release/
           Copy-Item "$HOME\.cain-autotelic\gui-test.json" release/
           (Get-FileHash "release\CAIN-Autotelic-Setup-x64.exe" -Algorithm SHA256).Hash | Set-Content "release\SHA256.txt"
+      - name: Testar observação e capturar interface real em Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test_ui.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: CAIN-Autotelic-Windows-x64
@@ -82,4 +90,4 @@ jobs:
             gh release create v0.1.2-test3 --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - teste 3 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Motor criativo preservado. Teste de persistência em dois processos e controles de observação." --prerelease
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          gh release upload v0.1.2-test3 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json
+          gh release upload v0.1.2-test3 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png
