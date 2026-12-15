@@ -17,3 +17,15 @@ for(const mode of ['learn','random'])for(const seed of [11,22,33]){
  assert.deepEqual(A.tick(a,mode),A.tick(b,mode));assert.deepEqual(a,b);assert(A.check(a));
 }
 console.log(JSON.stringify({cycles:12000,deterministicRestore:true,collisionInvariant:true,reports}));
+
+ // Independent saturation, boundary and gravity tests.
+const full=A.state(1);full.world={x:12,y:12,z:12,gravity:0};
+for(let i=0;i<A.MAX;i++){const x=(i%8)*2-7,y=(Math.floor(i/8)%4)*2-3,z=Math.floor(i/32)*2-2;assert(A.apply(full,{op:'new',object:{kind:'sphere',x,y,z,r:.35,hue:40}}).ok);}
+const snapshot=JSON.stringify(full);assert(!A.apply(full,{op:'new',object:{kind:'sphere',x:10,y:10,z:10,r:.35,hue:40}}).ok);assert.equal(JSON.stringify(full),snapshot);assert(A.erase(full,1));assert.equal(full.objects.length,A.MAX-1);
+const falling=A.state(2);falling.world.gravity=12;
+for(const y of [-3,0,2])assert(A.apply(falling,{op:'new',object:{kind:'sphere',x:0,y,z:0,r:.5,hue:60}}).ok);
+for(let i=0;i<150;i++){A.physics(falling);assert(A.check(falling));}
+assert(falling.objects[0].y< -4.49);assert(falling.objects[1].y>falling.objects[0].y+1);
+const wall=A.state(3);assert(A.apply(wall,{op:'new',object:{kind:'cube',x:4,y:0,z:0,r:.7,hue:90}}).ok);
+const prior=JSON.stringify(wall);assert(!A.apply(wall,{op:'world',field:'x',delta:-1}).ok);assert.equal(JSON.stringify(wall),prior);
+console.log(JSON.stringify({capacity:A.MAX,noAutomaticEviction:true,manualErase:true,gravitySteps:150,wallAtomicity:true}));
