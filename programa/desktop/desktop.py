@@ -13,7 +13,11 @@ import threading
 import traceback
 from extract_input import extract_document
 
-ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+def asset_path(name):
+    if getattr(sys, "frozen", False):
+        return ROOT / name
+    return ROOT / ("motores" if name == "core.js" else "interface") / name
 ASSETS = {"lab.html", "style.css", "app.js", "core.js"}
 DATA = Path.home() / ".cain-autotelic"
 URL = "http://127.0.0.1:8765/lab.html"
@@ -25,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         try:
-            data = (ROOT / name).read_bytes()
+            data = asset_path(name).read_bytes()
         except OSError:
             self.send_error(404)
             return
@@ -63,7 +67,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
     for name in ASSETS:
-        if not (ROOT / name).is_file():
+        if not asset_path(name).is_file():
             raise RuntimeError("Arquivo ausente: " + name)
     test = "--self-test" in sys.argv
     gui_test = "--gui-test" in sys.argv or "--gui-reopen" in sys.argv
@@ -77,7 +81,7 @@ def main():
             for name in sorted(ASSETS):
                 with urlopen(f"http://127.0.0.1:{server.server_port}/{name}", timeout=5) as response:
                     body = response.read()
-                    if body != (ROOT / name).read_bytes():
+                    if body != asset_path(name).read_bytes():
                         raise RuntimeError("Falha na verificação: " + name)
                     hashes[name] = hashlib.sha256(body).hexdigest()
             import webview
