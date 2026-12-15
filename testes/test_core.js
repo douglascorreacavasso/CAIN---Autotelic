@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),A=require('./core');
+const assert=require('node:assert/strict'),A=require('../programa/motores/core');
 const s=A.state(23),object={kind:'cube',x:0,y:0,z:0,r:.5,hue:10};
 assert(A.apply(s,{op:'new',object}).ok);const old=JSON.stringify(s);
 assert(!A.apply(s,{op:'new',object}).ok);assert.equal(JSON.stringify(s),old);
