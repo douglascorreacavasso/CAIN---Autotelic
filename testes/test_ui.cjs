@@ -222,6 +222,27 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   const pausedMesh=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mesh));await lp.getByRole('button',{name:'Passo',exact:true}).click();await lp.waitForFunction(()=>!savePending);
   assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mesh)),pausedMesh);
   fs.writeFileSync('release/mesh-ui-test.json',JSON.stringify({ok:true,workerCycles:200,exportOBJ:true,reopen:true,pausePreserved:true},null,2));
+  // Physics bench is isolated from the previously paused mesh.
+  await lp.getByRole('button',{name:'Ativar bancada mecânica',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].mechanics?.enabled&&!savePending);
+  await lp.getByRole('button',{name:'Capturar componente',exact:true}).click();
+  await lp.waitForFunction(()=>!!lab.worlds[0].mechanics.rig&&!savePending);
+  const mechanicalStart=await lp.evaluate(()=>lab.worlds[0].agent.cycle);
+  const physicalBefore=await lp.evaluate(()=>lab.worlds[0].mechanics.stats.steps);
+  const meshBeforePhysics=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mesh));
+  await lp.click('#parallelBatch');await lp.waitForFunction(n=>!parallel&&lab.worlds[0].agent.cycle===n&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),mechanicalStart+100,{timeout:180000});
+  assert.equal(await lp.evaluate(()=>lab.worlds[0].mechanics.stats.steps),physicalBefore+400);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mesh)),meshBeforePhysics);
+  assert(await lp.evaluate(()=>CainLab.rigOK(lab.worlds[0].mechanics.rig)));
+  const savedMechanical=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics));
+  await lp.screenshot({path:'release/bancada-mecanica.png'});
+  await lp.reload();await lp.waitForFunction(()=>ready&&!!lab.worlds[0].mechanics?.rig);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics)),savedMechanical);
+  await lp.getByRole('button',{name:'Pausar bancada mecânica',exact:true}).click();await lp.waitForFunction(()=>!lab.worlds[0].mechanics.enabled&&!savePending);
+  const pausedMechanical=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics));
+  await lp.getByRole('button',{name:'Passo',exact:true}).click();await lp.waitForFunction(()=>!savePending);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics)),pausedMechanical);
+  fs.writeFileSync('release/mechanics-ui-test.json',JSON.stringify({ok:true,workerCycles:100,physicsSteps:400,meshPreserved:true,reopen:true,pausePreserved:true},null,2));
   await legacy.close();
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
