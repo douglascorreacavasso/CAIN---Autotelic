@@ -32,3 +32,9 @@ Importe referencia.json no campo Imagem comum ou Referência individual do multi
  
 ## Critérios de evolução
 Comparar por mesmo número de ações primitivas, mesmas referências, sementes, tempo/recursos e controles; relatar também qualidade fora da métrica otimizada, repetição da gravidade, cobertura/precisão e diversidade de soluções. Manter conjunto de imagens inéditas separado da calibração. Missões 3D, uso direto de imagens como material editável, treino neural próprio, mistura de agentes, transferência de operações entre mundos e currículo por progresso ficam para etapas posteriores. Sem alegação de superioridade de mercado. 
+
+### Avaliação automática de referência
+Na ausência de missão pendente, o professor visual registra uma validação por referência quando a similaridade interna é >=0,70 por três ciclos com pelo menos cinco corpos. Feedback positivo somente em modo autotélico; o controle aleatório recebe avaliação sem recompensa. Não é análise semântica, nem prova de mimetismo perfeito. Revisar limiares com imagens inéditas. Um arquivo de referência é uma influência perceptiva, não ainda um plano material editável.
+
+### Modelos criativos candidatos com checkpoints publicados
+Learning to Paint (https://github.com/hzwer/ICCV2019-LearningToPaint): actor e renderer treinados, código MIT; verificar licença dos pesos separadamente e converter as ações de pincel para propostas geométricas seguras. Sketch-RNN (https://github.com/magenta/magenta-js/tree/master/sketch): modelos de traços vetoriais pré-treinados, úteis para propostas de curvas e formas novas; requer verificação de licença dos checkpoints e avaliação sem depender dos nomes das classes. DreamCoder (https://github.com/mlb2251/dreamcoder): checkpoints e bibliotecas aprendidas por domínio, transferir abstrações declarativas após verificação. Nenhum desses três pesos criativos foi instalado nesta alfa. Evitar carregar pickle arbitrário; usar formatos de pesos e conversões auditáveis.
