@@ -4,7 +4,17 @@ const storageKey='cain-autotelic-v1';let s=A.state(Date.now()),running=false,era
 let saveBlocked=false,recoveryRaw=null;
 function protection(message){saveBlocked=true;$('saveStatus').textContent=message+' · Sessão protegida. Exporte o conteúdo anterior ou importe uma cópia válida.';$('recover').hidden=recoveryRaw===null;$('run').disabled=true;$('step').disabled=true;$('more').disabled=true;}
 function unlock(){saveBlocked=false;recoveryRaw=null;$('recover').hidden=true;$('run').disabled=false;$('step').disabled=false;$('more').disabled=false;}
-try{recoveryRaw=localStorage.getItem(storageKey);if(recoveryRaw!==null)s=A.restore(JSON.parse(recoveryRaw));recoveryRaw=null;}catch(e){protection('Sessão anterior não carregada: '+e.message);}
+function restoreSession(raw){
+ const next=A.restore(raw);
+ if(!Number.isSafeInteger(next.seed)||next.seed<1||next.seed>4294967295)throw Error('Semente inválida.');
+ for(const k of Object.keys(A.state().stats))if(!Number.isSafeInteger(next.stats?.[k])||next.stats[k]<0)throw Error('Contador inválido: '+k);
+ if(!Number.isSafeInteger(next.more)||next.more<0||next.more>500)throw Error('Impulso inválido.');
+ if(next.goal&&(!Number.isInteger(next.goal.axis)||next.goal.axis<0||next.goal.axis>=A.DIM||!Number.isFinite(next.goal.progress)))throw Error('Meta inválida.');
+ if(next.stimulus&&!A.setStimulus({},{...next.stimulus.features}))throw Error('Estímulo inválido.');
+ if(next.trace.some(t=>!t||typeof t.key!=='string'||typeof t.reason!=='string'))throw Error('Registro inválido.');
+ return next;
+}
+try{recoveryRaw=localStorage.getItem(storageKey);if(recoveryRaw!==null)s=restoreSession(JSON.parse(recoveryRaw));recoveryRaw=null;}catch(e){protection('Sessão anterior não carregada: '+e.message);}
 function save(){if(saveBlocked)return false;try{localStorage.setItem(storageKey,JSON.stringify(s));$('saveStatus').textContent='Memória gravada localmente · ciclo '+s.cycle;return true;}catch(e){$('saveStatus').textContent='Não foi possível gravar: exporte JSON. '+e.message;return false;}}
 function start(v){if(v&&saveBlocked)return;running=v;$('run').textContent=v?'Ⅱ Pausar':'▶ Iniciar';$('status').textContent=v?'EXPLORANDO':'PAUSADO';if(!v)save();}
 function tick(){A.tick(s,mode);if(s.more>0)s.more--;if(s.cycle%5===0)update();}
@@ -66,7 +76,7 @@ $('sessionFile').onchange=async()=>{
  start(false);
  try{
   if(file.size>10*1024*1024)throw Error('Arquivo acima de 10 MB.');
-  const next=A.restore(JSON.parse(await file.text()));
+  const next=restoreSession(JSON.parse(await file.text()));
   if(!confirm('Carregar esta sessão no lugar da atual? Exporte a sessão atual antes de substituir.'))return;
   const raw=JSON.stringify(next);
   localStorage.setItem(storageKey,raw); // Commit only after successful validation and storage.
