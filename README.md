@@ -1,3 +1,7 @@
+# CAIN 2.0 alpha.7 — bancada mecânica experimental
+
+Massas, molas, ancoragens, impulsos e atuadores em componentes capturados da malha. Física aproximada e isolada. [Manual e evidências](documentos/ALPHA7_BANCADA_MECANICA.md). [Alpha 6 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.6). [CI Alpha 7](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49637813049).
+
 # CAIN 2.0 alpha.6 — matéria geométrica
 
 Camada opcional de nós, arestas e superfícies triangulares, com componentes reutilizáveis e exportação OBJ. Não sólida; preserva o motor anterior. [Manual e evidências](documentos/ALPHA6_MATERIA_GEOMETRICA.md). [Alpha 5 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.5). [Validação Alpha 6](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49631483581).
