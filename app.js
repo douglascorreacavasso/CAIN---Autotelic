@@ -1,7 +1,7 @@
 'use strict';
 const A=Autotelic,$=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d');
 const storageKey='cain-autotelic-v1';let s=A.state(Date.now()),running=false,eraser=false,mode='learn',yaw=.65,pitch=.35,zoom=1,drag=null,projected=[],lastTick=0,lastPaint=0,lastSave=0;
-let saveBlocked=false,recoveryRaw=null,batchEnd=null,imageRequest=0,sessionRevision=0;
+let saveBlocked=false,recoveryRaw=null,batchEnd=null,imageRequest=0,sessionRevision=0,lastPulse=0;
 function protection(message){saveBlocked=true;$('saveStatus').textContent=message+' · Sessão protegida. Exporte o conteúdo anterior ou importe uma cópia válida.';$('recover').hidden=recoveryRaw===null;$('run').disabled=true;$('step').disabled=true;$('more').disabled=true;$('batch100').disabled=true;}
 function unlock(){saveBlocked=false;recoveryRaw=null;$('recover').hidden=true;$('run').disabled=false;$('step').disabled=false;$('more').disabled=false;$('batch100').disabled=false;}
 function restoreSession(raw){
@@ -18,7 +18,7 @@ try{recoveryRaw=localStorage.getItem(storageKey);if(recoveryRaw!==null)s=restore
 function save(){if(saveBlocked)return false;try{localStorage.setItem(storageKey,JSON.stringify(s));$('saveStatus').textContent='Memória gravada localmente · ciclo '+s.cycle;return true;}catch(e){$('saveStatus').textContent='Não foi possível gravar: exporte JSON. '+e.message;return false;}}
 function start(v){if(v&&saveBlocked)return;if(!v)batchEnd=null;running=v;$('run').textContent=v?'Ⅱ Pausar':'▶ Iniciar';$('status').textContent=v?'EXPLORANDO':'PAUSADO';if(!v)save();}
 function tick(){
- A.tick(s,mode);if(s.more>0)s.more--;
+ A.tick(s,mode);lastPulse=performance.now();if(s.more>0)s.more--;
  if(batchEnd!==null&&s.cycle>=batchEnd){start(false);update();return;}
  if(s.cycle%5===0)update();
 }
@@ -57,8 +57,40 @@ function project(x,y,z,W,H){
  const scale=Math.min(W,H)*.7/(Math.max(s.world.x,s.world.y,s.world.z)*2)*zoom;
  return {x:W/2+xx*scale,y:H/2-yy*scale,depth,scale};
 }
+// CAIN is the visible avatar of the global decision engine, not an erasable body.
+// The avatar stays at the stage origin. A line indicates the last actual target
+// when that target still exists; it does not simulate a physical hand.
+function paintCain(P,W,H){
+ const p=P(0,0,0),r=Math.max(28,Math.min(58,Math.min(W,H)*.082));
+ const last=s.last,active=running&&performance.now()-lastPulse<650;
+ const accent=saveBlocked?'#ff9eae':running?(last&&!last.ok?'#ffd18a':'#6ef9ff'):'#79dce7';
+ const action=last?.action,terminal=action?.steps?.at(-1)||action;
+ let target=null;
+ if(terminal?.id){const o=s.objects.find(v=>v.id===terminal.id);if(o)target=P(o.x,o.y,o.z);}
+ else if(terminal?.op==='new'&&terminal.object&&['x','y','z'].every(k=>Number.isFinite(terminal.object[k])))target=P(terminal.object.x,terminal.object.y,terminal.object.z);
+ ctx.save();
+ if(active&&target&&Math.hypot(target.x-p.x,target.y-p.y)>r+8){
+  ctx.strokeStyle=accent;ctx.globalAlpha=.65;ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(target.x,target.y);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.beginPath();ctx.arc(target.x,target.y,7,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.translate(p.x,p.y);
+ const halo=ctx.createRadialGradient(0,0,r*.55,0,0,r*1.8);halo.addColorStop(0,'rgba(78,227,244,.24)');halo.addColorStop(1,'rgba(78,227,244,0)');
+ ctx.fillStyle=halo;ctx.beginPath();ctx.arc(0,0,r*1.8,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=accent;ctx.lineWidth=1.2;ctx.globalAlpha=.52;ctx.beginPath();ctx.ellipse(0,0,r*1.35,r*.70,-.35,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+ const glow=ctx.createRadialGradient(-r*.32,-r*.37,r*.04,0,0,r);glow.addColorStop(0,'#e6ffff');glow.addColorStop(.23,'#7debf4');glow.addColorStop(.65,'#167d9e');glow.addColorStop(1,'#07334f');
+ ctx.fillStyle=glow;ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+ // Two orbit arcs and a central core make the identity visually distinct from creations.
+ ctx.strokeStyle='rgba(224,255,255,.65)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(0,0,r*.68,r*.92,.56,0,Math.PI*2);ctx.stroke();
+ ctx.beginPath();ctx.ellipse(0,0,r*.91,r*.36,-.24,0,Math.PI*2);ctx.stroke();
+ ctx.fillStyle='#d9ffff';ctx.beginPath();ctx.arc(0,0,r*.19,0,Math.PI*2);ctx.fill();
+ if(active){ctx.strokeStyle=accent;ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(0,0,r+5+8*Math.min(1,(performance.now()-lastPulse)/650),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+ const label=running?'EXPLORANDO · #'+s.cycle:saveBlocked?'SESSÃO PROTEGIDA':'PAUSADO · #'+s.cycle;
+ ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#071625';ctx.fillRect(-74,r+12,148,44);ctx.strokeStyle='#34798b';ctx.strokeRect(-74,r+12,148,44);
+ ctx.fillStyle='#d9ffff';ctx.fillText('CAIN',0,r+30);ctx.font='10px system-ui';ctx.fillStyle=accent;ctx.fillText(label,0,r+45);ctx.restore();
+ canvas.dataset.cainCycle=String(s.cycle);
+}
 function paint(){
- const W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);
+ const W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(W<10||H<10)return;
  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);}
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.fillStyle='#080e19';ctx.fillRect(0,0,W,H);
  const w=s.world,P=(x,y,z)=>project(x,y,z,W,H);
@@ -74,9 +106,10 @@ function paint(){
   else{ctx.moveTo(0,-r);ctx.lineTo(r*.8,r*.65);ctx.lineTo(-r*.8,r*.65);ctx.closePath();ctx.fill();ctx.stroke();}
   ctx.restore();
  }
- ctx.fillStyle='#6a9aaf';ctx.font='12px system-ui';ctx.fillText('UNIVERSO / '+s.objects.length+' corpos · projeção 3D',14,21);
+ paintCain(P,W,H);
+ ctx.fillStyle='#6a9aaf';ctx.font='12px system-ui';ctx.fillText('UNIVERSO / '+s.objects.length+' criações · projeção 3D',14,21);
 }
-canvas.addEventListener('pointerdown',e=>{if(eraser){const box=canvas.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;const p=projected.slice().reverse().find(p=>Math.hypot(p.x-x,p.y-y)<=Math.max(6,p.o.r*p.scale));if(p){A.erase(s,p.o.id);update();save();}return;}drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointerdown',e=>{if(eraser){const box=canvas.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;const center=project(0,0,0,canvas.clientWidth,canvas.clientHeight),avatarR=Math.max(28,Math.min(58,Math.min(canvas.clientWidth,canvas.clientHeight)*.082));if(Math.hypot(x-center.x,y-center.y)<=avatarR+3)return;const p=projected.slice().reverse().find(p=>Math.hypot(p.x-x,p.y-y)<=Math.max(6,p.o.r*p.scale));if(p){A.erase(s,p.o.id);update();save();}return;}drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{if(drag){yaw+=(e.clientX-drag.x)*.008;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag.y)*.008));drag={x:e.clientX,y:e.clientY};}});
 for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,()=>drag=null);
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
@@ -106,6 +139,6 @@ $('sessionFile').onchange=async()=>{
  }catch(e){$('saveStatus').textContent='Importação recusada; memória anterior preservada. '+e.message;}
 };
 $('clear').onclick=()=>{if(confirm('Iniciar um novo experimento? Exporte a sessão atual antes de apagar a memória.')){start(false);try{const next=A.state(Date.now());localStorage.setItem(storageKey,JSON.stringify(next));s=next;sessionRevision++;unlock();$('preview').hidden=true;save();update();}catch(e){$('saveStatus').textContent='Não foi possível criar uma nova sessão. '+e.message;}}};
-window.addEventListener('pagehide',save);update();
+window.addEventListener('pagehide',save);update();paint();
 function frame(t){if(running&&t-lastTick>= (s.more>0?40:Number($('pace').value))){lastTick=t;tick();}if(t-lastPaint>=33){lastPaint=t;paint();}if(t-lastSave>=5000){lastSave=t;if(running)save();}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
