@@ -230,8 +230,9 @@ function prepareInput(){
  return row;
 }
 function paintIncoming(W,H){
- if(!flight)return;
+ if(!flight){delete canvas.dataset.incoming;delete canvas.dataset.flightProgress;return;}
  const r=Math.max(28,Math.min(58,Math.min(W,H)*.082)),p=Math.max(0,Math.min(1,(performance.now()-flight.start)/1150)),ease=p*p*(3-2*p);
+ canvas.dataset.incoming=String(flight.row.id);canvas.dataset.flightProgress=String(p);
  const startX=W*.12,endX=W/2-r-82*.45/2,x=startX+(endX-startX)*ease,y=H*.28+(H*.5-H*.28)*ease-Math.sin(p*Math.PI)*Math.min(40,H*.12);
  const row=flight.row,w=82*(1-.55*ease),h=68*(1-.55*ease);
  ctx.save();ctx.translate(x,y);ctx.fillStyle='#112d40';ctx.strokeStyle='#67eef7';ctx.lineWidth=2;ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeRect(-w/2,-h/2,w,h);
@@ -244,7 +245,8 @@ $('image').onchange=e=>{const files=Array.from(e.target.files||[]);e.target.valu
 $('dropzone').ondragover=e=>{e.preventDefault();$('dropzone').classList.add('dragging');};
 $('dropzone').ondragleave=()=>$('dropzone').classList.remove('dragging');
 $('dropzone').ondrop=e=>{e.preventDefault();$('dropzone').classList.remove('dragging');enqueue(Array.from(e.dataTransfer.files||[]));};
-$('sendText').onclick=()=>{const value=$('freeText').value.trim();if(!value)return;enqueue([new File([value],'Texto livre.txt',{type:'text/plain'})]);$('freeText').value='';};
+canvas.addEventListener('dragover',e=>e.preventDefault());canvas.addEventListener('drop',e=>{e.preventDefault();enqueue(Array.from(e.dataTransfer.files||[]));});
+$('sendText').onclick=()=>{const value=$('freeText').value.trim();if(!value)return;if(saveBlocked||s.inbox.length>=INPUT_LIMIT){$('inboxStatus').textContent='Envio indisponível: restaure a sessão ou libere espaço em uma nova sessão.';return;}enqueue([new File([value],'Texto livre.txt',{type:'text/plain'})]);$('freeText').value='';};
 $('save').onclick=()=>{save();const url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='CAIN-Autotelic-'+s.cycle+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 function downloadText(raw,name){const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('capture').onclick=()=>{start(false);update();paint();const capturedCycle=s.cycle;canvas.toBlob(blob=>{if(!blob){$('saveStatus').textContent='Captura indisponível.';return;}const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='CAIN-universo-'+capturedCycle+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');};
