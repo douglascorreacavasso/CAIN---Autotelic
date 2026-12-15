@@ -7,7 +7,7 @@ const MAX=96, DIM=9, LIMIT=600;
 const clone=x=>JSON.parse(JSON.stringify(x));
 function rnd(s){let x=s.seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0||1;return s.seed/4294967296;}
 function pick(s,a){return a[Math.floor(rnd(s)*a.length)];}
-function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,inbox:[],activeInput:null,inputSignal:null,visualRef:null,scienceEnabled:false,more:0,skills:[],skillMemory:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0,composed:0,compoundExecuted:0,physicalSteps:0,archived:0,recallTrials:0,recallWins:0,memoryEvictions:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
+function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,inbox:[],activeInput:null,inputSignal:null,visualRef:null,visualPlane:false,scienceEnabled:false,more:0,skills:[],skillMemory:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0,composed:0,compoundExecuted:0,physicalSteps:0,archived:0,recallTrials:0,recallWins:0,memoryEvictions:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
 function inside(o,w){return ['x','y','z'].every(k=>Math.abs(o[k])+o.r<=w[k]+1e-8);}
 function validObject(o){return o&&KINDS.includes(o.kind)&&['x','y','z','r','hue'].every(k=>finite(o[k]))&&o.r>=.18&&o.r<=1.2&&o.hue>=0&&o.hue<360;}
 function fits(o,w,objects,ignore){return validObject(o)&&inside(o,w)&&objects.every(p=>p.id===ignore||Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z)>=o.r+p.r+.035-1e-8);}
@@ -125,6 +125,7 @@ function visualScore(s,ref=s.visualRef){
  if(!validVisual(ref)||!s.objects.length)return 0;
  const mass=Array(64).fill(0),colors=Array(64).fill(0),w=s.world;
  for(const o of s.objects){
+  if(s.visualPlane&&Math.abs(o.z)>o.r+.35)continue;
   const cx=(o.x/w.x+1)*4-.5,cy=(1-o.y/w.y)*4-.5,sigma=Math.max(.38,o.r*4/Math.min(w.x,w.y));
   for(let y=Math.max(0,Math.floor(cy-2));y<=Math.min(7,Math.ceil(cy+2));y++)for(let x=Math.max(0,Math.floor(cx-2));x<=Math.min(7,Math.ceil(cx+2));x++){
    const i=y*8+x,k=Math.exp(-((x-cx)**2+(y-cy)**2)/(2*sigma*sigma))*o.r;
@@ -143,12 +144,13 @@ function visualCandidate(s,ref){
  const o=a.object,w=s.world;
  o.x=clamp(((i%8+rnd(s))/4-1)*w.x,-w.x+o.r,w.x-o.r);
  o.y=clamp((1-(Math.floor(i/8)+rnd(s))/4)*w.y,-w.y+o.r,w.y-o.r);
+ if(s.visualPlane)o.z=(rnd(s)-.5)*Math.min(.8,o.r*2);
  if(ref.hues[i]>=0)o.hue=(ref.hues[i]+(rnd(s)-.5)*30+360)%360;
  return a;
 }
 function visualGain(s,a,before){
  if(a.op==='world')return 0;
- const q={world:{...s.world},objects:s.objects.map(o=>({...o})),serial:s.serial};
+ const q={world:{...s.world},objects:s.objects.map(o=>({...o})),serial:s.serial,visualPlane:s.visualPlane};
  if(!apply(q,a).ok)return -.08;
  return visualScore(q,s.visualRef)-before;
 }
@@ -209,7 +211,7 @@ function signature(steps){
 }
 function skillTrial(s,steps){
  if(!Array.isArray(steps)||steps.length<2||steps.length>MAX_SKILL_STEPS||!steps.every(validTemplate))return {ok:false,reason:'sequência inválida'};
- const sandbox={world:{...s.world},objects:s.objects.map(o=>({...o})),serial:s.serial};
+ const sandbox={world:{...s.world},objects:s.objects.map(o=>({...o})),serial:s.serial,visualPlane:s.visualPlane};
  const actions=[];
  for(const t of steps){
   const a=instantiate(sandbox,t);if(!a)return {ok:false,reason:'alvo indisponível'};
@@ -312,7 +314,7 @@ function restore(raw){
  if(s.goal&&(!vec(s.goal.vector)||!finite(s.goal.best)||!finite(s.goal.initial)||!finite(s.goal.start)))s.goal=null;
  const m={};for(const [k,v] of Object.entries(s.model))if(/^(new|copy|erase|(?:world|edit):[a-z]+:[-]?1)$/.test(k)&&v&&Number.isSafeInteger(v.n)&&v.n>0&&Array.isArray(v.delta)&&v.delta.length===DIM&&v.delta.every(x=>finite(x)&&Math.abs(x)<=1)&&finite(v.success)&&finite(v.error))m[k]=v;
  s.model=m;
- s.scienceEnabled=s.scienceEnabled===true;s.visualRef=validVisual(s.visualRef)?s.visualRef:null;
+ s.scienceEnabled=s.scienceEnabled===true;s.visualPlane=s.visualPlane===true;s.visualRef=validVisual(s.visualRef)?s.visualRef:null;
  const validSkill=x=>x&&Array.isArray(x.steps)&&x.steps.length>=2&&x.steps.length<=MAX_SKILL_STEPS&&x.steps.every(validTemplate)&&x.id===signature(x.steps)&&Array.isArray(x.origin)&&x.origin.length===2&&x.origin.every(Number.isSafeInteger)&&Number.isSafeInteger(x.tests)&&x.tests>=0&&Number.isSafeInteger(x.wins)&&x.wins>=0&&x.wins<=x.tests&&finite(x.mean)&&finite(x.gain);
  const normalizeSkill=x=>({...x,depth:Number.isInteger(x.depth)&&x.depth>=1&&x.depth<=MAX_SKILL_STEPS?x.depth:1,parents:Array.isArray(x.parents)?x.parents.slice(0,2).filter(p=>p&&typeof p.id==='string'&&p.id.length<4096&&Number.isInteger(p.depth)&&p.depth>=1&&p.depth<MAX_SKILL_STEPS):[]});
  const seen=new Set();
