@@ -37,9 +37,9 @@ for(const sample of [1,5,9])for(const seed of [877,881])for(const mode of ['cold
 // Real teacher/student, read-only proposals and three-context retests.
 const lab=L.create(903,4);L.resize(lab,16);
 for(let i=0;i<16;i++){if(i%2===0)L.importKnowledge(lab.worlds[i]);for(let k=0;k<150;k++)step(lab.worlds[i]);}
-const w=lab.worlds[1],teacher=lab.worlds[0],before=clone(w.agent),source=clone(teacher);
+const w=lab.worlds[4],teacher=lab.worlds[1],before=clone(w.agent),source=clone(teacher);
 const trial=L.examineTransfer(w,teacher);assert.deepEqual(w.agent,before);assert.deepEqual(teacher,source);
-assert.equal(w.learning.transferTrials,trial.tested*3);
+assert(trial.tested>0);assert.equal(w.learning.transferTrials,trial.tested*3);
 for(const q of w.learning.quarantine)assert.equal(q.results.length,3);
 const n=L.admitTransfers(w);assert(n<=trial.qualified);assert.equal(w.learning.transferAccepted,n);
 assert.deepEqual(w.agent.objects,before.objects);assert.equal(w.agent.cycle,before.cycle);assert.equal(w.agent.seed,before.seed);
@@ -47,8 +47,11 @@ const known=new Set([...w.agent.skills,...w.agent.skillMemory].map(x=>x.id));ass
 assert.equal(L.admitTransfers(w),0);
 const saved=L.restore(clone(lab));assert.deepEqual(saved,lab);L.resize(saved,4);assert.equal(saved.worlds.length,16);L.resize(saved,16);assert.deepEqual(saved,lab);
 const other=clone(saved.worlds[1]);step(saved.worlds[0]);assert.deepEqual(saved.worlds[1],other);
+// Synthetic approval fixture tests the admission code, not autonomous qualification.
+const fixture=L.create(777,1).worlds[0];fixture.learning.quarantine.push({skill:clone(initial.skills[0]),source:'fixture',cycle:0,results:Array.from({length:3},()=>({ok:true,own:.02,gain:.03})),status:'qualified'});
+assert.equal(L.admitTransfers(fixture),1);assert.equal(fixture.agent.skillMemory.length,1);assert.equal(fixture.agent.skillMemory[0].wins,0);assert.equal(fixture.agent.skillStats.discovered,0);assert.equal(L.admitTransfers(fixture),0);assert.deepEqual(L.restore({schema:2,count:1,worlds:[clone(fixture)]}).worlds[0],fixture);
 const invalid=clone(lab);invalid.worlds[0].learning.novelty=[[99]];rejects(()=>L.restore(invalid));
 const avg=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length;
 const freeSummary=Object.fromEntries(['original','balanced','warm'].map(mode=>{const a=free.filter(x=>x.mode===mode);return [mode,{bins:avg(a,'bins'),extremes:avg(a,'extremes'),gravity:avg(a,'gravity'),discoveries:avg(a,'discoveries'),importedUses:a.reduce((s,x)=>s+x.importedUses,0)}];}));
-const missionSummary=Object.fromEntries(['cold','warm','neural'].map(mode=>{const a=missions.filter(x=>x.mode===mode);return [mode,{late:avg(a,'late'),completed:a.filter(x=>x.complete!==null).length,importedUses:a.reduce((s,x)=>s+x.importedUses,0)}];}));
-console.log(JSON.stringify({cycles,restorePairs,extraRestoreTicks:restorePairs*2,freeSummary,missionSummary,free,missions,transfer:trial,admitted:n,malformedRejected:6,worlds:16,isolated:true,migration:true,roundtrip:true}));
+const missionSummary=Object.fromEntries(['cold','warm','neural'].map(mode=>{const a=missions.filter(x=>x.mode===mode);return [mode,{late:avg(a,'late'),best:avg(a,'best'),completed:a.filter(x=>x.complete!==null).length,importedUses:a.reduce((s,x)=>s+x.importedUses,0)}];}));
+console.log(JSON.stringify({cycles,restorePairs,extraRestoreTicks:restorePairs*2,freeSummary,missionSummary,free,missions,transfer:trial,admitted:n,malformedRejected:6,admissionFixture:true,worlds:16,isolated:true,migration:true,roundtrip:true}));
