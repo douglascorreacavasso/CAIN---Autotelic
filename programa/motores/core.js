@@ -7,7 +7,7 @@ const MAX=96, DIM=9, LIMIT=600;
 const clone=x=>JSON.parse(JSON.stringify(x));
 function rnd(s){let x=s.seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0||1;return s.seed/4294967296;}
 function pick(s,a){return a[Math.floor(rnd(s)*a.length)];}
-function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,inbox:[],activeInput:null,inputSignal:null,more:0,skills:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0,composed:0,compoundExecuted:0,physicalSteps:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
+function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,inbox:[],activeInput:null,inputSignal:null,more:0,skills:[],skillMemory:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0,composed:0,compoundExecuted:0,physicalSteps:0,archived:0,recallTrials:0,recallWins:0,memoryEvictions:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
 function inside(o,w){return ['x','y','z'].every(k=>Math.abs(o[k])+o.r<=w[k]+1e-8);}
 function validObject(o){return o&&KINDS.includes(o.kind)&&['x','y','z','r','hue'].every(k=>finite(o[k]))&&o.r>=.18&&o.r<=1.2&&o.hue>=0&&o.hue<360;}
 function fits(o,w,objects,ignore){return validObject(o)&&inside(o,w)&&objects.every(p=>p.id===ignore||Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z)>=o.r+p.r+.035-1e-8);}
@@ -122,7 +122,7 @@ function select(s,obs,mode,audit=null){
 
 // A discovered operation is a bounded declarative sequence, not generated code.
 // Selectors use relative object age; positions of new objects use room fractions.
-const SKILL_LIMIT=48,MAX_SKILL_STEPS=8;
+const SKILL_LIMIT=48,MEMORY_LIMIT=256,MAX_SKILL_STEPS=8;
 function template(s,a){
  if(a.op==='world')return {op:a.op,field:a.field,delta:a.delta};
  if(a.op==='new'){
@@ -165,6 +165,22 @@ function skillTrial(s,steps){
  if(!check(sandbox))return {ok:false,reason:'invariante física'};
  return {ok:true,world:sandbox.world,objects:sandbox.objects,serial:sandbox.serial,after:observe(sandbox),actions};
 }
+// Keep recent working memory small, retain older discoveries in a second tier.
+function archiveSkill(s,skill){
+ if(s.skillMemory.some(x=>x.id===skill.id))return;
+ s.skillMemory.push(skill);s.skillStats.archived++;
+ if(s.skillMemory.length>MEMORY_LIMIT){
+  // Keep empirically successful operations ahead of unproven/rejected ones.
+  const value=x=>x.wins>0?2+x.wins/(x.tests+1)+x.mean:x.tests===0?1:Math.max(0,x.mean);
+  let worst=0;
+  for(let i=1;i<s.skillMemory.length;i++)if(value(s.skillMemory[i])<value(s.skillMemory[worst]))worst=i;
+  s.skillMemory.splice(worst,1);s.skillStats.memoryEvictions++;
+ }
+}
+function rememberSkill(s,skill){
+ s.skills.push(skill);
+ if(s.skills.length>SKILL_LIMIT)archiveSkill(s,s.skills.shift());
+}
 // Composition follows actual consecutive successful episodes, not a preset library.
 function learnEpisode(s,steps,before,after,goalId,parent=null){
  if(!Array.isArray(steps)||!steps.length||!steps.every(validTemplate)){s.episodes=[];return;}
@@ -173,9 +189,9 @@ function learnEpisode(s,steps,before,after,goalId,parent=null){
   const gain=distance(prev.before,s.goal.vector)-distance(after,s.goal.vector);
   if(gain>.012){
    const combined=[...prev.steps,...steps],id=signature(combined),parents=[prev.parent,parent].filter(Boolean);
-   if(!s.skills.some(x=>x.id===id)){
+   if(!s.skills.some(x=>x.id===id)&&!s.skillMemory.some(x=>x.id===id)){
     const depth=parents.length?1+Math.max(prev.depth||0,parent?parent.depth:0):1;
-    boundedPush(s.skills,{id,steps:clone(combined),origin:[prev.cycle,s.cycle],gain,tests:0,wins:0,mean:0,depth,parents:parents.map(x=>({id:x.id,depth:x.depth}))},SKILL_LIMIT);
+    rememberSkill(s,{id,steps:clone(combined),origin:[prev.cycle,s.cycle],gain,tests:0,wins:0,mean:0,depth,parents:parents.map(x=>({id:x.id,depth:x.depth}))});
     s.skillStats.discovered++;if(parents.length)s.skillStats.composed++;
    }
   }
@@ -186,7 +202,8 @@ function selectSkill(s,before,primitive){
  if(!s.skills.length||rnd(s)>=.3)return null;
  const score=x=>(x.tests?x.mean:.015)+.03/Math.sqrt(x.tests+1)-.002*(x.steps.length-2);
  const possible=s.skills.slice().sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id)).slice(0,6);
- const skill=pick(s,possible);s.skillStats.proposed++;
+ const recall=s.skillMemory.length>0&&(s.skillStats.proposed+1)%5===0;
+ const skill=pick(s,recall?s.skillMemory:possible);s.skillStats.proposed++;if(recall)s.skillStats.recallTrials++;
  const trial=skillTrial(s,skill.steps);skill.tests++;
  const base=distance(before,s.goal.vector);
  // Equal horizon: the alternative takes exactly the same number of primitive steps.
@@ -197,7 +214,7 @@ function selectSkill(s,before,primitive){
  const controlGain=base-distance(observe(control),s.goal.vector);
  const gain=trial.ok?base-distance(trial.after,s.goal.vector):0;
  const win=trial.ok&&gain>.008&&gain>controlGain+.004;
- skill.mean+=(gain-skill.mean)/skill.tests;if(win){skill.wins++;s.skillStats.executed++;if(skill.steps.length>2)s.skillStats.compoundExecuted++;return {skill,trial,gain,controlGain,controlActions};}
+ skill.mean+=(gain-skill.mean)/skill.tests;if(win){skill.wins++;s.skillStats.executed++;if(skill.steps.length>2)s.skillStats.compoundExecuted++;if(recall){s.skillStats.recallWins++;s.skillMemory.splice(s.skillMemory.indexOf(skill),1);rememberSkill(s,skill);}return {skill,trial,gain,controlGain,controlActions,recall};}
  s.skillStats.rejected++;return null;
 }
 
@@ -224,7 +241,7 @@ function tick(s,mode='learn'){
  if(old>=.035&&d<.035)s.stats.goalHits++;
  s.stats.attempts++;s.stats[out.ok?'accepted':'blocked']++;if(out.ok)s.stats.roomChanges+=chosen?chosen.trial.actions.filter(x=>x.op==='world').length:a.op==='world'?1:0;
  if(out.ok)boundedPush(s.archive,after,LIMIT);
- const row={cycle:s.cycle,action:chosen?{op:'skill',steps:chosen.trial.actions}:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:chosen?null:distance(p,after),...(inputAudit&&!chosen?{inputAudit}:{}),...(chosen?{skill:{id:chosen.skill.id,gain:chosen.gain,controlGain:chosen.controlGain,controlActions:chosen.controlActions,origin:chosen.skill.origin,depth:chosen.skill.depth||1,parents:chosen.skill.parents||[]}}:{})};
+ const row={cycle:s.cycle,action:chosen?{op:'skill',steps:chosen.trial.actions}:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:chosen?null:distance(p,after),...(inputAudit&&!chosen?{inputAudit}:{}),...(chosen?{skill:{id:chosen.skill.id,gain:chosen.gain,controlGain:chosen.controlGain,controlActions:chosen.controlActions,origin:chosen.skill.origin,depth:chosen.skill.depth||1,parents:chosen.skill.parents||[],recalled:chosen.recall}}:{})};
  boundedPush(s.trace,row,250);s.last=row;return row;
 }
 function feedback(s,sign){if(sign!==1&&sign!==-1)return false;boundedPush(s.feedback,{vector:observe(s),sign,cycle:s.cycle},100);s.stats.feedback++;return true;}
@@ -240,11 +257,15 @@ function restore(raw){
  if(s.goal&&(!vec(s.goal.vector)||!finite(s.goal.best)||!finite(s.goal.initial)||!finite(s.goal.start)))s.goal=null;
  const m={};for(const [k,v] of Object.entries(s.model))if(/^(new|copy|erase|(?:world|edit):[a-z]+:[-]?1)$/.test(k)&&v&&Number.isSafeInteger(v.n)&&v.n>0&&Array.isArray(v.delta)&&v.delta.length===DIM&&v.delta.every(x=>finite(x)&&Math.abs(x)<=1)&&finite(v.success)&&finite(v.error))m[k]=v;
  s.model=m;
- s.skills=Array.isArray(s.skills)?s.skills.slice(-SKILL_LIMIT).filter(x=>x&&Array.isArray(x.steps)&&x.steps.length>=2&&x.steps.length<=MAX_SKILL_STEPS&&x.steps.every(validTemplate)&&x.id===signature(x.steps)&&Array.isArray(x.origin)&&x.origin.length===2&&x.origin.every(Number.isSafeInteger)&&Number.isSafeInteger(x.tests)&&x.tests>=0&&Number.isSafeInteger(x.wins)&&x.wins>=0&&x.wins<=x.tests&&finite(x.mean)&&finite(x.gain)): [];
- s.skills=s.skills.map(x=>({...x,depth:Number.isInteger(x.depth)&&x.depth>=1&&x.depth<=MAX_SKILL_STEPS?x.depth:1,parents:Array.isArray(x.parents)?x.parents.slice(0,2).filter(p=>p&&typeof p.id==='string'&&p.id.length<4096&&Number.isInteger(p.depth)&&p.depth>=1&&p.depth<MAX_SKILL_STEPS):[]}));
+ const validSkill=x=>x&&Array.isArray(x.steps)&&x.steps.length>=2&&x.steps.length<=MAX_SKILL_STEPS&&x.steps.every(validTemplate)&&x.id===signature(x.steps)&&Array.isArray(x.origin)&&x.origin.length===2&&x.origin.every(Number.isSafeInteger)&&Number.isSafeInteger(x.tests)&&x.tests>=0&&Number.isSafeInteger(x.wins)&&x.wins>=0&&x.wins<=x.tests&&finite(x.mean)&&finite(x.gain);
+ const normalizeSkill=x=>({...x,depth:Number.isInteger(x.depth)&&x.depth>=1&&x.depth<=MAX_SKILL_STEPS?x.depth:1,parents:Array.isArray(x.parents)?x.parents.slice(0,2).filter(p=>p&&typeof p.id==='string'&&p.id.length<4096&&Number.isInteger(p.depth)&&p.depth>=1&&p.depth<MAX_SKILL_STEPS):[]});
+ const seen=new Set();
+ function readSkills(rows,limit){return Array.isArray(rows)?rows.slice(-limit).filter(x=>{if(!validSkill(x)||seen.has(x.id))return false;seen.add(x.id);return true;}).map(normalizeSkill):[];}
+ s.skills=readSkills(s.skills,SKILL_LIMIT);
+ s.skillMemory=readSkills(s.skillMemory,MEMORY_LIMIT);
  s.episodes=Array.isArray(s.episodes)?s.episodes.slice(-1).map(x=>x?.template?{steps:[x.template],before:x.before,goal:x.goal,cycle:x.cycle,parent:null,depth:0}:x).filter(x=>x&&Array.isArray(x.steps)&&x.steps.length>=1&&x.steps.length<=MAX_SKILL_STEPS&&x.steps.every(validTemplate)&&vec(x.before)&&Number.isSafeInteger(x.goal)&&Number.isSafeInteger(x.cycle)): [];
  const defaults=state().skillStats;for(const k of Object.keys(defaults)){const n=s.skillStats?.[k];defaults[k]=Number.isSafeInteger(n)&&n>=0?n:0;}s.skillStats=defaults;
  return s;
 }
-const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,stimulusScore,skillTrial,SKILL_LIMIT,MAX_SKILL_STEPS,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
+const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,stimulusScore,skillTrial,SKILL_LIMIT,MEMORY_LIMIT,MAX_SKILL_STEPS,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
 })(globalThis);
