@@ -1,0 +1,38 @@
+name: Publicar CAIN 2.0 alpha.3 validado
+on:
+  push:
+    branches: ['v2/laboratorio-multiverso']
+    paths: ['.github/workflows/publish-alpha3.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verificar execução de origem
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $run = gh run view 49595444776 --repo "${{ github.repository }}" --json conclusion,headSha | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.conclusion -ne 'success' -or $run.headSha -ne 'e488a0d33637aae0608fbff7ed10677be2280452') { throw 'Build de origem não validado' }
+      - uses: actions/download-artifact@v4
+        with:
+          name: CAIN-Autotelic-Windows-x64
+          run-id: 49595444776
+          github-token: ${{ github.token }}
+          path: validated
+      - name: Conferir SHA e publicar prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $expected = (Get-Content validated/SHA256.txt -Raw).Trim()
+          $actual = (Get-FileHash validated/CAIN-Autotelic-Setup-x64.exe -Algorithm SHA256).Hash
+          if ($expected -ne $actual) { throw 'SHA256 não confere' }
+          gh release view v2.0.0-alpha.3 --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'Tag/release já existente: não sobrescrever artefatos' }
+          $files = @(Get-ChildItem validated -File | ForEach-Object { $_.FullName })
+          gh release create v2.0.0-alpha.3 @files --repo "${{ github.repository }}" --target e488a0d33637aae0608fbff7ed10677be2280452 --title "CAIN Autotelic V2.0 Alpha 3 — Conhecimento inicial" --notes "Pré-release experimental. Build Windows e Chromium aprovados no run 49595444776. Base nativa opcional, novidade equilibrada, observatório e quarentena. DINOv2 usa pacote separado. Não substitui a versão estável; instalador não assinado." --prerelease
+          if ($LASTEXITCODE -ne 0) { throw 'Publicação falhou' }
