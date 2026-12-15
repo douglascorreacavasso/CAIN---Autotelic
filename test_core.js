@@ -12,7 +12,8 @@ for(const mode of ['learn','random'])for(const seed of [11,22,33]){
  const a=A.state(seed);for(let i=0;i<2000;i++){A.tick(a,mode);assert(A.check(a),'invariant '+mode+' '+i);}
  assert.equal(a.stats.attempts,2000);assert.equal(a.stats.accepted+a.stats.blocked,2000);
  assert(a.stats.roomChanges>0);assert(a.archive.length<=600);assert(a.trace.length<=250);
- const b=A.restore(JSON.parse(JSON.stringify(a)));assert.deepEqual(A.tick(a,mode),A.tick(b,mode));assert.deepEqual(a,b);
+ const b=A.restore(JSON.parse(JSON.stringify(a)));
  reports.push({mode,seed,accepted:a.stats.accepted,blocked:a.stats.blocked,roomChanges:a.stats.roomChanges,goalHits:a.stats.goalHits,objects:a.objects.length,learned:Object.keys(a.model).length});
+ assert.deepEqual(A.tick(a,mode),A.tick(b,mode));assert.deepEqual(a,b);assert(A.check(a));
 }
 console.log(JSON.stringify({cycles:12000,deterministicRestore:true,collisionInvariant:true,reports}));
