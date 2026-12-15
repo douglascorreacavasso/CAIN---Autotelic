@@ -108,6 +108,12 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   const reportData=JSON.parse(fs.readFileSync('release/relatorio-estimulos-exemplo.json','utf8'));
   assert.equal(reportData.entries.length,5);assert(reportData.entries.every(x=>!('preview'in x)&&!('text'in x)));
   fs.writeFileSync('release/control-test.json',JSON.stringify({ok:true,search:true,disabledNoExposure:true,neutralCleared:true,reopen:true,reactivated:true,report:true},null,2));
+  await page.evaluate(()=>{const sample=Autotelic.state(17);sample.scienceEnabled=true;localStorage.setItem('cain-autotelic-v1',JSON.stringify(sample));});
+  await page.reload();await page.selectOption('#pace','40');await page.click('#batch100');
+  await page.waitForFunction(()=>document.getElementById('status').textContent==='PAUSADO'&&Number(document.querySelector('#metrics .metric strong').textContent)===100,{},{timeout:60000});
+  assert.match(await page.locator('#visualStatus').textContent(),/referência científica/);
+  assert(await page.locator('#visualMap').isVisible());await page.click('#frontView');
+  await page.screenshot({path:'release/referencia-cientifica.png'});
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
  }finally{if(browser)await browser.close();server.close();}
