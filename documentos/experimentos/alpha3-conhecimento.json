@@ -1,0 +1,420 @@
+{
+  "cycles": 15901,
+  "restorePairs": 36,
+  "extraRestoreTicks": 72,
+  "freeSummary": {
+    "original": {
+      "bins": 10.833333333333334,
+      "extremes": 0.22966666666666669,
+      "gravity": 0.08923505612566424,
+      "discoveries": 28.166666666666668,
+      "importedUses": 0
+    },
+    "balanced": {
+      "bins": 19.5,
+      "extremes": 0.006666666666666667,
+      "gravity": 0.004325357237810661,
+      "discoveries": 58.666666666666664,
+      "importedUses": 0
+    },
+    "warm": {
+      "bins": 15.166666666666666,
+      "extremes": 0.005666666666666667,
+      "gravity": 0.0033141726477201963,
+      "discoveries": 54.333333333333336,
+      "importedUses": 2
+    }
+  },
+  "missionSummary": {
+    "cold": {
+      "late": 0.4387495243903934,
+      "completed": 4,
+      "importedUses": 0
+    },
+    "warm": {
+      "late": 0.5716562171175971,
+      "completed": 4,
+      "importedUses": 0
+    },
+    "neural": {
+      "late": 0.36710065488341903,
+      "completed": 4,
+      "importedUses": 0
+    }
+  },
+  "free": [
+    {
+      "seed": 811,
+      "mode": "original",
+      "bins": 10,
+      "extremes": 0.008,
+      "gravity": 0.09126984126984126,
+      "discoveries": 10,
+      "importedUses": 0,
+      "steps": 504
+    },
+    {
+      "seed": 811,
+      "mode": "balanced",
+      "bins": 18,
+      "extremes": 0.004,
+      "gravity": 0.0019880715705765406,
+      "discoveries": 57,
+      "importedUses": 0,
+      "steps": 503
+    },
+    {
+      "seed": 811,
+      "mode": "warm",
+      "bins": 15,
+      "extremes": 0.004,
+      "gravity": 0.0039447731755424065,
+      "discoveries": 50,
+      "importedUses": 2,
+      "steps": 507
+    },
+    {
+      "seed": 823,
+      "mode": "original",
+      "bins": 7,
+      "extremes": 0.1,
+      "gravity": 0.09664694280078895,
+      "discoveries": 19,
+      "importedUses": 0,
+      "steps": 507
+    },
+    {
+      "seed": 823,
+      "mode": "balanced",
+      "bins": 24,
+      "extremes": 0.01,
+      "gravity": 0,
+      "discoveries": 55,
+      "importedUses": 0,
+      "steps": 501
+    },
+    {
+      "seed": 823,
+      "mode": "warm",
+      "bins": 13,
+      "extremes": 0.01,
+      "gravity": 0,
+      "discoveries": 40,
+      "importedUses": 0,
+      "steps": 500
+    },
+    {
+      "seed": 827,
+      "mode": "original",
+      "bins": 19,
+      "extremes": 0.048,
+      "gravity": 0.10707456978967496,
+      "discoveries": 39,
+      "importedUses": 0,
+      "steps": 523
+    },
+    {
+      "seed": 827,
+      "mode": "balanced",
+      "bins": 17,
+      "extremes": 0.006,
+      "gravity": 0.007984031936127744,
+      "discoveries": 61,
+      "importedUses": 0,
+      "steps": 501
+    },
+    {
+      "seed": 827,
+      "mode": "warm",
+      "bins": 12,
+      "extremes": 0.004,
+      "gravity": 0.005988023952095809,
+      "discoveries": 52,
+      "importedUses": 0,
+      "steps": 501
+    },
+    {
+      "seed": 829,
+      "mode": "original",
+      "bins": 8,
+      "extremes": 0.774,
+      "gravity": 0.12524461839530332,
+      "discoveries": 41,
+      "importedUses": 0,
+      "steps": 511
+    },
+    {
+      "seed": 829,
+      "mode": "balanced",
+      "bins": 17,
+      "extremes": 0.004,
+      "gravity": 0.005988023952095809,
+      "discoveries": 56,
+      "importedUses": 0,
+      "steps": 501
+    },
+    {
+      "seed": 829,
+      "mode": "warm",
+      "bins": 18,
+      "extremes": 0.004,
+      "gravity": 0.003976143141153081,
+      "discoveries": 56,
+      "importedUses": 0,
+      "steps": 503
+    },
+    {
+      "seed": 839,
+      "mode": "original",
+      "bins": 15,
+      "extremes": 0.364,
+      "gravity": 0.047080979284369114,
+      "discoveries": 49,
+      "importedUses": 0,
+      "steps": 531
+    },
+    {
+      "seed": 839,
+      "mode": "balanced",
+      "bins": 18,
+      "extremes": 0.01,
+      "gravity": 0.006,
+      "discoveries": 61,
+      "importedUses": 0,
+      "steps": 500
+    },
+    {
+      "seed": 839,
+      "mode": "warm",
+      "bins": 16,
+      "extremes": 0.006,
+      "gravity": 0.00597609561752988,
+      "discoveries": 70,
+      "importedUses": 0,
+      "steps": 502
+    },
+    {
+      "seed": 853,
+      "mode": "original",
+      "bins": 6,
+      "extremes": 0.084,
+      "gravity": 0.06809338521400778,
+      "discoveries": 11,
+      "importedUses": 0,
+      "steps": 514
+    },
+    {
+      "seed": 853,
+      "mode": "balanced",
+      "bins": 23,
+      "extremes": 0.006,
+      "gravity": 0.003992015968063872,
+      "discoveries": 62,
+      "importedUses": 0,
+      "steps": 501
+    },
+    {
+      "seed": 853,
+      "mode": "warm",
+      "bins": 17,
+      "extremes": 0.006,
+      "gravity": 0,
+      "discoveries": 58,
+      "importedUses": 0,
+      "steps": 501
+    }
+  ],
+  "missions": [
+    {
+      "sample": 1,
+      "seed": 877,
+      "mode": "cold",
+      "late": 0.2996884614416149,
+      "best": 0.8153846153846153,
+      "complete": 109,
+      "importedUses": 0,
+      "steps": 251
+    },
+    {
+      "sample": 1,
+      "seed": 877,
+      "mode": "warm",
+      "late": 0.7948502306278873,
+      "best": 0.8363636363636364,
+      "complete": null,
+      "importedUses": 0,
+      "steps": 253
+    },
+    {
+      "sample": 1,
+      "seed": 877,
+      "mode": "neural",
+      "late": 0.8055113631265108,
+      "best": 0.8188405797101449,
+      "complete": null,
+      "importedUses": 0,
+      "steps": 251
+    },
+    {
+      "sample": 1,
+      "seed": 881,
+      "mode": "cold",
+      "late": 0.2352287166930081,
+      "best": 0.796875,
+      "complete": 80,
+      "importedUses": 0,
+      "steps": 251
+    },
+    {
+      "sample": 1,
+      "seed": 881,
+      "mode": "warm",
+      "late": 0.24183185886528225,
+      "best": 0.7906976744186046,
+      "complete": 74,
+      "importedUses": 0,
+      "steps": 250
+    },
+    {
+      "sample": 1,
+      "seed": 881,
+      "mode": "neural",
+      "late": 0.25874189227625743,
+      "best": 0.7859922178988327,
+      "complete": 37,
+      "importedUses": 0,
+      "steps": 253
+    },
+    {
+      "sample": 5,
+      "seed": 877,
+      "mode": "cold",
+      "late": 0.17168996718172125,
+      "best": 0.7916666666666665,
+      "complete": 106,
+      "importedUses": 0,
+      "steps": 253
+    },
+    {
+      "sample": 5,
+      "seed": 877,
+      "mode": "warm",
+      "late": 0.7497169647608835,
+      "best": 0.7999999999999998,
+      "complete": 249,
+      "importedUses": 0,
+      "steps": 250
+    },
+    {
+      "sample": 5,
+      "seed": 877,
+      "mode": "neural",
+      "late": 0.18654942611790062,
+      "best": 0.8120805369127516,
+      "complete": 130,
+      "importedUses": 0,
+      "steps": 251
+    },
+    {
+      "sample": 5,
+      "seed": 881,
+      "mode": "cold",
+      "late": 0.403016203737279,
+      "best": 0.8137931034482759,
+      "complete": 148,
+      "importedUses": 0,
+      "steps": 251
+    },
+    {
+      "sample": 5,
+      "seed": 881,
+      "mode": "warm",
+      "late": 0.6579736844990899,
+      "best": 0.7927272727272727,
+      "complete": 208,
+      "importedUses": 0,
+      "steps": 250
+    },
+    {
+      "sample": 5,
+      "seed": 881,
+      "mode": "neural",
+      "late": 0.2425571472693301,
+      "best": 0.7847222222222223,
+      "complete": 64,
+      "importedUses": 0,
+      "steps": 253
+    },
+    {
+      "sample": 9,
+      "seed": 877,
+      "mode": "cold",
+      "late": 0.7726337550141821,
+      "best": 0.7851002865329514,
+      "complete": null,
+      "importedUses": 0,
+      "steps": 252
+    },
+    {
+      "sample": 9,
+      "seed": 877,
+      "mode": "warm",
+      "late": 0.7057154326796018,
+      "best": 0.7596439169139466,
+      "complete": null,
+      "importedUses": 0,
+      "steps": 251
+    },
+    {
+      "sample": 9,
+      "seed": 877,
+      "mode": "neural",
+      "late": 0.1481261318771575,
+      "best": 0.792022792022792,
+      "complete": 36,
+      "importedUses": 0,
+      "steps": 250
+    },
+    {
+      "sample": 9,
+      "seed": 881,
+      "mode": "cold",
+      "late": 0.7502400422745552,
+      "best": 0.7719298245614034,
+      "complete": null,
+      "importedUses": 0,
+      "steps": 250
+    },
+    {
+      "sample": 9,
+      "seed": 881,
+      "mode": "warm",
+      "late": 0.27984913127283806,
+      "best": 0.7928994082840236,
+      "complete": 173,
+      "importedUses": 0,
+      "steps": 253
+    },
+    {
+      "sample": 9,
+      "seed": 881,
+      "mode": "neural",
+      "late": 0.5611179686333577,
+      "best": 0.7636363636363636,
+      "complete": null,
+      "importedUses": 0,
+      "steps": 250
+    }
+  ],
+  "transfer": {
+    "tested": 0,
+    "qualified": 0,
+    "reason": "São necessários três estados distintos de exploração livre."
+  },
+  "admitted": 0,
+  "malformedRejected": 6,
+  "worlds": 16,
+  "isolated": true,
+  "migration": true,
+  "roundtrip": true
+}
