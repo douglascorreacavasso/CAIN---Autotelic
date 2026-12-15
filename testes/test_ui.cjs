@@ -1,9 +1,9 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.js':'application/javascript','/style.css':'text/css'};
+const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.js':'application/javascript','/style.css':'text/css','/multiverse.html':'text/html','/multiverse.js':'application/javascript','/laboratory.js':'application/javascript'};
 (async()=>{
- const server=http.createServer((req,res)=>{if(!assets[req.url]){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':assets[req.url]+'; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(__dirname,'..','programa',req.url==='/core.js'?'motores':'interface',req.url.slice(1))));});
+ const server=http.createServer((req,res)=>{if(!assets[req.url]){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':assets[req.url]+'; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(__dirname,'..','programa',['/core.js','/laboratory.js'].includes(req.url)?'motores':'interface',req.url.slice(1))));});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
@@ -11,7 +11,7 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1,acceptDownloads:true});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:'+server.address().port+'/lab.html');
-  await page.evaluate(()=>localStorage.setItem('cain-autotelic-v1',JSON.stringify(Autotelic.state(17))));
+  await page.evaluate(()=>{s=Autotelic.state(17);save();});
   await page.reload();
   const visible=async(expected)=>{
    await page.waitForFunction(n=>document.getElementById('world').dataset.cainCycle===String(n),expected);
@@ -108,12 +108,23 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   const reportData=JSON.parse(fs.readFileSync('release/relatorio-estimulos-exemplo.json','utf8'));
   assert.equal(reportData.entries.length,5);assert(reportData.entries.every(x=>!('preview'in x)&&!('text'in x)));
   fs.writeFileSync('release/control-test.json',JSON.stringify({ok:true,search:true,disabledNoExposure:true,neutralCleared:true,reopen:true,reactivated:true,report:true},null,2));
-  await page.evaluate(()=>{const sample=Autotelic.state(17);sample.scienceEnabled=true;localStorage.setItem('cain-autotelic-v1',JSON.stringify(sample));});
+  await page.evaluate(()=>{s=Autotelic.state(17);s.scienceEnabled=true;save();});
   await page.reload();await page.selectOption('#pace','40');await page.click('#batch100');
   await page.waitForFunction(()=>document.getElementById('status').textContent==='PAUSADO'&&Number(document.querySelector('#metrics .metric strong').textContent)===100,{},{timeout:60000});
   assert.match(await page.locator('#visualStatus').textContent(),/referência científica/);
   assert(await page.locator('#visualMap').isVisible());await page.click('#frontView');
   await page.screenshot({path:'release/referencia-cientifica.png'});
+  await page.click('#multiverse');await page.waitForFunction(()=>document.querySelectorAll('.worldCard').length===4);
+  await page.selectOption('#count','8');assert.equal(await page.locator('.worldCard').count(),8);
+  await page.selectOption('#count','16');assert.equal(await page.locator('.worldCard').count(),16);
+  await page.screenshot({path:'release/multiverso-16.png'});
+  await page.selectOption('#count','4');await page.click('#missionAll');await page.click('#batchAll');
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('.worldCard canvas')).every(c=>c.dataset.cycle==='100'),{},{timeout:120000});
+  await page.screenshot({path:'release/multiverso-4.png'});
+  await page.click('#saveLab');await page.waitForFunction(()=>document.getElementById('storageStatus').textContent.includes('salva'));
+  await page.reload();await page.waitForFunction(()=>document.querySelectorAll('.worldCard canvas').length===4&&Array.from(document.querySelectorAll('.worldCard canvas')).every(c=>c.dataset.cycle==='100'));
+  const multiWait=page.waitForEvent('download');await page.click('#reportAll');const multi=await multiWait;await multi.saveAs('release/multiverso-relatorio.json');
+  const mr=JSON.parse(fs.readFileSync('release/multiverso-relatorio.json','utf8'));assert.equal(mr.worlds.length,16);assert(mr.worlds.slice(0,4).every(w=>w.cycles===100&&w.mission.kind==='triangle'));assert(mr.worlds.slice(4).every(w=>w.cycles===0));
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
  }finally{if(browser)await browser.close();server.close();}
