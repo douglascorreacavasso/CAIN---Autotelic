@@ -1,0 +1,149 @@
+/* CAIN Autotelic — experimental, local, no executable actions. */
+(function(root){
+'use strict';
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), finite=Number.isFinite;
+const KINDS=['sphere','cube','ring','pyramid'],FIELDS=['x','y','z','r','hue','kind'],ROOM=['x','y','z','gravity'];
+const MAX=96, DIM=9, LIMIT=600;
+const clone=x=>JSON.parse(JSON.stringify(x));
+function rnd(s){let x=s.seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0||1;return s.seed/4294967296;}
+function pick(s,a){return a[Math.floor(rnd(s)*a.length)];}
+function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,more:0,stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
+function inside(o,w){return ['x','y','z'].every(k=>Math.abs(o[k])+o.r<=w[k]+1e-8);}
+function validObject(o){return o&&KINDS.includes(o.kind)&&['x','y','z','r','hue'].every(k=>finite(o[k]))&&o.r>=.18&&o.r<=1.2&&o.hue>=0&&o.hue<360;}
+function fits(o,w,objects,ignore){return validObject(o)&&inside(o,w)&&objects.every(p=>p.id===ignore||Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z)>=o.r+p.r+.035-1e-8);}
+function check(s){return s.objects.length<=MAX&&s.objects.every(o=>fits(o,s.world,s.objects,o.id))&&new Set(s.objects.map(o=>o.id)).size===s.objects.length;}
+function observe(s){
+ const o=s.objects,n=o.length,w=s.world;
+ const kinds=KINDS.map(k=>o.filter(p=>p.kind===k).length/Math.max(1,n));
+ const diversity=kinds.reduce((sum,p)=>sum+(p>0?-p*Math.log(p):0),0)/Math.log(4);
+ const fill=o.reduce((sum,p)=>sum+4*Math.PI*p.r**3/3,0)/(8*w.x*w.y*w.z);
+ const spread=n?o.reduce((sum,p)=>sum+Math.hypot(p.x/w.x,p.y/w.y,p.z/w.z)/Math.sqrt(3),0)/n:0;
+ const color=n?o.reduce((sum,p)=>sum+(1+Math.cos(p.hue*Math.PI/180))/2,0)/n:0;
+ const height=n?o.reduce((sum,p)=>sum+(p.y/w.y+1)/2,0)/n:0;
+ const scale=n?o.reduce((sum,p)=>sum+(p.r-.18)/1.02,0)/n:0;
+ return [n/MAX,clamp(fill*8,0,1),diversity,spread,color,height,scale,((w.x+w.y+w.z)/3-4)/8,w.gravity/12];
+}
+function distance(a,b){return Math.sqrt(a.reduce((sum,x,i)=>sum+(x-b[i])**2,0)/DIM);}
+function boundedPush(a,v,n){a.push(v);if(a.length>n)a.shift();}
+function key(a){return a.op==='world'?'world:'+a.field+':'+Math.sign(a.delta):a.op==='edit'?'edit:'+a.field+':'+Math.sign(a.delta):a.op;}
+function candidate(s){
+ const n=s.objects.length,op=pick(s,n?['new','copy','edit','edit','world','erase']:['new','new','world']);
+ const delta=()=> (rnd(s)<.5?-1:1)*(.15+rnd(s)*.65);
+ if(op==='world')return {op,field:pick(s,ROOM),delta:delta()};
+ if(op==='new'){
+  const w=s.world,r=.22+rnd(s)*.65;
+  return {op,object:{kind:pick(s,KINDS),r,hue:Math.floor(rnd(s)*360),x:(rnd(s)*2-1)*(w.x-r),y:(rnd(s)*2-1)*(w.y-r),z:(rnd(s)*2-1)*(w.z-r)}};
+ }
+ const p=pick(s,s.objects);
+ if(op==='copy')return {op,id:p.id,axis:pick(s,['x','y','z']),delta:(rnd(s)<.5?-1:1)*(p.r*2+.05+rnd(s)*1.5)};
+ if(op==='erase')return {op,id:p.id};
+ return {op,id:p.id,field:pick(s,FIELDS),delta:delta()};
+}
+// Atomic transition: a rejected action never alters geometry or IDs.
+function apply(s,a){
+ if(!a||typeof a!=='object')return {ok:false,reason:'invalid'};
+ let o,w=s.world,p=s.objects.find(x=>x.id===a.id),i=s.objects.indexOf(p);
+ if(a.op==='world'){
+  if(!ROOM.includes(a.field)||!finite(a.delta)||Math.abs(a.delta)>1)return {ok:false,reason:'invalid'};
+  const next={...w,[a.field]:clamp(w[a.field]+a.delta,a.field==='gravity'?0:4,a.field==='gravity'?12:12)};
+  if(next[a.field]===w[a.field])return {ok:false,reason:'limite físico'};
+  if(!s.objects.every(x=>inside(x,next)))return {ok:false,reason:'parede ocupada'};
+  s.world=next;return {ok:true,reason:'propriedade alterada'};
+ }
+ if(a.op==='erase'&&p){s.objects.splice(i,1);return {ok:true,reason:'retirada'};}
+ if(a.op==='new'||a.op==='copy'){
+  if(s.objects.length>=MAX)return {ok:false,reason:'capacidade'};
+  if(a.op==='copy'){
+   if(!p||!['x','y','z'].includes(a.axis)||!finite(a.delta)||Math.abs(a.delta)>5)return {ok:false,reason:'invalid'};
+   o={...p,[a.axis]:p[a.axis]+a.delta};
+  }else{o=a.object?Object.fromEntries(['kind','r','hue','x','y','z'].map(k=>[k,a.object[k]])):null;}
+  if(!fits(o,w,s.objects,undefined))return {ok:false,reason:'espaço indisponível'};
+  s.objects.push({...o,id:++s.serial});return {ok:true,reason:'materialização'};
+ }
+ if(a.op==='edit'&&p&&FIELDS.includes(a.field)&&finite(a.delta)&&Math.abs(a.delta)<=1){
+  o={...p};const k=a.field;
+  if(k==='kind')o.kind=KINDS[(KINDS.indexOf(p.kind)+(a.delta>0?1:3))%4];
+  else if(k==='hue')o.hue=(p.hue+Math.round(a.delta*90)+360)%360;
+  else if(k==='r')o.r=clamp(p.r+a.delta*.25,.18,1.2);
+  else o[k]+=a.delta;
+  if(!fits(o,w,s.objects,p.id))return {ok:false,reason:'espaço indisponível'};
+  s.objects[i]=o;return {ok:true,reason:'propriedade alterada'};
+ }
+ return {ok:false,reason:'invalid'};
+}
+// Quasistatic downward relaxation: conservative contact, no kinetic solver.
+function physics(s){
+ const g=s.world.gravity;if(!g)return;
+ const order=s.objects.slice().sort((a,b)=>a.y-b.y||a.id-b.id);
+ for(const o of order){
+  let move=Math.min(.12,g*.012),lo=0,hi=move;
+  for(let j=0;j<9;j++){const mid=(lo+hi)/2,q={...o,y:o.y-mid};if(fits(q,s.world,s.objects,o.id))lo=mid;else hi=mid;}
+  o.y-=lo;
+ }
+}
+function target(s,obs){
+ const previous=s.archive.length&&rnd(s)<.6?pick(s,s.archive):obs;
+ const v=previous.slice(),axis=Math.floor(rnd(s)*DIM);
+ v[axis]=clamp(v[axis]+(rnd(s)<.5?-1:1)*(.12+rnd(s)*.48),0,1);
+ return {vector:v,axis,start:s.cycle,best:distance(obs,v),initial:distance(obs,v),id:s.cycle,progress:0};
+}
+function preference(s,v){
+ if(!s.feedback.length)return 0;
+ let sum=0,total=0;
+ for(const f of s.feedback){const weight=Math.exp(-8*distance(v,f.vector));sum+=f.sign*weight;total+=weight;}
+ return total?sum/total:0;
+}
+function stimulusScore(s,v){
+ if(!s.stimulus)return 0;
+ const f=s.stimulus.features;
+ return 1-(Math.abs(v[4]-f.warm)+Math.abs(v[2]-f.diversity)+Math.abs(v[5]-f.brightness))/3;
+}
+function prediction(s,a,obs){
+ const m=s.model[key(a)];return m?obs.map((v,i)=>clamp(v+m.delta[i],0,1)):obs;
+}
+function select(s,obs,mode){
+ const options=Array.from({length:12},()=>candidate(s));
+ if(mode==='random'||rnd(s)<.32)return options[0];
+ const score=a=>{
+  const m=s.model[key(a)],p=prediction(s,a,obs);
+  const progress=distance(obs,s.goal.vector)-distance(p,s.goal.vector);
+  const novelty=s.archive.length?Math.min(...s.archive.slice(-60).map(v=>distance(v,p))):distance(obs,p);
+  const uncertainty=m?.n?1/Math.sqrt(m.n):1;
+  return progress*4+novelty*.8+uncertainty*.25+(m?.success??.5)*.15+preference(s,p)*.12+stimulusScore(s,p)*.14;
+ };
+ return options.map(a=>({a,score:score(a)})).sort((a,b)=>b.score-a.score)[0].a;
+}
+function tick(s,mode='learn'){
+ const before=observe(s);if(!s.goal||s.cycle-s.goal.start>=45||s.goal.best<.035){if(s.goal){boundedPush(s.goals,{...s.goal,ended:s.cycle},120);}s.goal=target(s,before);}
+ const a=select(s,before,mode),p=prediction(s,a,before),out=apply(s,a);physics(s);s.cycle++;
+ const after=observe(s),k=key(a),delta=after.map((v,i)=>v-before[i]);
+ if(mode!=='random'){
+  const m=s.model[k]||(s.model[k]={n:0,delta:Array(DIM).fill(0),success:.5,error:0});
+  m.n++;const rate=Math.max(.025,1/m.n);
+  for(let i=0;i<DIM;i++)m.delta[i]+=(delta[i]-m.delta[i])*rate;
+  m.success+=((out.ok?1:0)-m.success)*rate;m.error+=(distance(p,after)-m.error)*rate;
+ }
+ const d=distance(after,s.goal.vector),old=s.goal.best;
+ s.goal.best=Math.min(d,old);s.goal.progress=s.goal.initial-s.goal.best;
+ if(old>=.035&&d<.035)s.stats.goalHits++;
+ s.stats.attempts++;s.stats[out.ok?'accepted':'blocked']++;if(out.ok&&a.op==='world')s.stats.roomChanges++;
+ if(out.ok)boundedPush(s.archive,after,LIMIT);
+ const row={cycle:s.cycle,action:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:distance(p,after)};
+ boundedPush(s.trace,row,250);s.last=row;return row;
+}
+function feedback(s,sign){if(sign!==1&&sign!==-1)return false;boundedPush(s.feedback,{vector:observe(s),sign,cycle:s.cycle},100);s.stats.feedback++;return true;}
+function erase(s,id){const out=apply(s,{op:'erase',id});if(out.ok){s.stats.erased++;boundedPush(s.trace,{cycle:s.cycle,key:'observador:erase',ok:true,reason:'remoção manual',id},250);}return out.ok;}
+function setStimulus(s,f){if(!f||!['warm','diversity','brightness'].every(k=>finite(f[k])&&f[k]>=0&&f[k]<=1))return false;s.stimulus={features:{warm:f.warm,diversity:f.diversity,brightness:f.brightness}};return true;}
+function restore(raw){
+ if(!raw||raw.version!==1||!raw.world||!Array.isArray(raw.objects)||raw.objects.length>MAX||!ROOM.every(k=>finite(raw.world[k])&&raw.world[k]>=(k==='gravity'?0:4)&&raw.world[k]<=12))throw Error('sessão inválida');
+ if(!raw.objects.every(o=>validObject(o)&&Number.isSafeInteger(o.id)&&o.id>0)||!check(raw))throw Error('geometria inválida');
+ const s={...state(raw.seed),...raw};if(!Number.isSafeInteger(s.serial)||s.serial<Math.max(0,...s.objects.map(o=>o.id)))throw Error('identidade inválida');
+ const vec=v=>Array.isArray(v)&&v.length===DIM&&v.every(x=>finite(x)&&x>=0&&x<=1);
+ if(!Number.isSafeInteger(s.cycle)||s.cycle<0||!Array.isArray(s.archive)||!s.archive.every(vec)||!Array.isArray(s.feedback)||!s.feedback.every(f=>vec(f.vector)&&[1,-1].includes(f.sign))||!Array.isArray(s.trace)||!Array.isArray(s.goals)||!s.model||typeof s.model!=='object')throw Error('memória inválida');
+ s.archive=s.archive.slice(-LIMIT);s.feedback=s.feedback.slice(-100);s.trace=s.trace.slice(-250);s.goals=s.goals.slice(-120);
+ if(s.goal&&(!vec(s.goal.vector)||!finite(s.goal.best)||!finite(s.goal.initial)||!finite(s.goal.start)))s.goal=null;
+ const m={};for(const [k,v] of Object.entries(s.model))if(/^(new|copy|erase|(?:world|edit):[a-z]+:[-]?1)$/.test(k)&&v&&Number.isSafeInteger(v.n)&&v.n>0&&Array.isArray(v.delta)&&v.delta.length===DIM&&v.delta.every(x=>finite(x)&&Math.abs(x)<=1)&&finite(v.success)&&finite(v.error))m[k]=v;
+ s.model=m;return s;
+}
+const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
+})(globalThis);
