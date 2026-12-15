@@ -1,7 +1,9 @@
 """CAIN Autotelic V0.1.2 - local desktop launcher and executable self-test."""
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.request import urlopen
+from urllib.request import urlopen, Request
+from io import BytesIO
+from zipfile import ZipFile
 import hashlib
 import base64
 import json
@@ -79,7 +81,16 @@ def main():
                         raise RuntimeError("Falha na verificação: " + name)
                     hashes[name] = hashlib.sha256(body).hexdigest()
             import webview
-            (DATA / "self-test.json").write_text(json.dumps({"ok": True, "files": hashes}), encoding="utf-8")
+            sample = BytesIO()
+            with ZipFile(sample, "w") as z:
+                z.writestr("word/document.xml", "<document><t>CAIN teste local</t></document>")
+            origin = f"http://127.0.0.1:{server.server_port}"
+            request = Request(origin + "/extract", data=sample.getvalue(), headers={"Origin": origin, "X-CAIN-Format": "docx", "Content-Type": "application/octet-stream"}, method="POST")
+            with urlopen(request, timeout=10) as response:
+                extracted = json.load(response)
+            if "CAIN teste local" not in extracted.get("text", ""):
+                raise RuntimeError("Extração incorporada não funciona")
+            (DATA / "self-test.json").write_text(json.dumps({"ok": True, "files": hashes, "documentExtraction": True}), encoding="utf-8")
             return
         import webview
         webview.settings["ALLOW_DOWNLOADS"] = True
