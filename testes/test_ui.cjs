@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.js':'application/javascript','/style.css':'text/css','/multiverse.html':'text/html','/multiverse.js':'application/javascript','/laboratory.js':'application/javascript'};
+const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.js':'application/javascript','/style.css':'text/css','/multiverse.html':'text/html','/multiverse.js':'application/javascript','/laboratory.js':'application/javascript','/multiverse-worker.js':'application/javascript'};
 (async()=>{
  const server=http.createServer((req,res)=>{if(!assets[req.url]){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':assets[req.url]+'; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(__dirname,'..','programa',['/core.js','/laboratory.js'].includes(req.url)?'motores':'interface',req.url.slice(1))));});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -137,6 +137,30 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await page.click('#saveLab');await page.waitForFunction(()=>document.getElementById('storageStatus').textContent.includes('salva'));
   await page.reload();await page.waitForFunction(()=>document.querySelectorAll('.worldCard').length===8&&document.querySelectorAll('.worldCard canvas')[4].dataset.cycle==='1');
   assert((await page.locator('.worldCard .readout').nth(4).textContent()).includes('23 previsores'));
+  // Real browser CPU workers and atomic IndexedDB journal.
+  await page.selectOption('#count','4');
+  const snapshot=await page.evaluate(()=>JSON.parse(JSON.stringify(lab)));
+  const journalBefore=await page.evaluate(()=>journalCount);
+  const workers=[];page.on('worker',w=>workers.push(w.url()));
+  await page.click('#parallelBatch');
+  await page.waitForFunction(()=>document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),{},{timeout:180000});
+  assert(workers.filter(x=>x.includes('multiverse-worker.js')).length===4);
+  const parallelCheck=await page.evaluate(initial=>{const expected=CainLab.restore(initial);for(const w of expected.worlds.slice(0,expected.count))for(let j=0;j<100;j++)CainLab.tick(w);return JSON.stringify(expected)===JSON.stringify(lab);},snapshot);
+  assert(parallelCheck);assert.equal(await page.evaluate(()=>journalCount),journalBefore+400);
+  await page.screenshot({path:'release/paralelo-cpu.png'});
+  const afterParallel=await page.evaluate(()=>JSON.stringify(lab));
+  const countAfter=await page.evaluate(()=>journalCount);
+  // Cancellation deterministically injected before workers are allowed to start.
+  await page.evaluate(async()=>{const promise=parallelBatch();cancelParallel();await promise;});
+  assert.equal(await page.evaluate(()=>JSON.stringify(lab)),afterParallel);assert.equal(await page.evaluate(()=>journalCount),countAfter);
+  await page.reload();await page.waitForFunction(()=>ready&&document.querySelectorAll('.worldCard').length===4);
+  assert.equal(await page.evaluate(()=>JSON.stringify(lab)),afterParallel);assert.equal(await page.evaluate(()=>journalCount),countAfter);
+  const historyWait=page.waitForEvent('download');await page.click('#exportJournal');const history=await historyWait;await history.saveAs('release/historico-exemplo.json');
+  const records=JSON.parse(fs.readFileSync('release/historico-exemplo.json','utf8'));assert.equal(records.count,countAfter);assert(records.records.every(e=>e.before.length===9&&e.after.length===9&&e.action&&e.lineage));
+  assert.equal(new Set(records.records.map(e=>e.id)).size,records.count);
+  const last=records.records.slice(-400);for(let i=0;i<4;i++){const v=last.filter(x=>x.worldIndex===i);assert.equal(v.length,100);assert.equal(v[0].cycle,101);assert.equal(v[99].cycle,200);}
+  const secondWait=page.waitForEvent('download');await page.click('#exportJournal');const second=await secondWait;await second.saveAs('release/historico-pagina-vazia.json');assert.equal(JSON.parse(fs.readFileSync('release/historico-pagina-vazia.json','utf8')).count,0);
+  fs.writeFileSync('release/parallel-test.json',JSON.stringify({ok:true,workers:workers.length,cycles:400,deterministic:true,cancelAtomic:true,reopen:true,journalRecords:countAfter,pagination:true},null,2));
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
  }finally{if(browser)await browser.close();server.close();}
