@@ -103,7 +103,7 @@ function stimulusScore(s,v){
 function prediction(s,a,obs){
  const m=s.model[key(a)];return m?obs.map((v,i)=>clamp(v+m.delta[i],0,1)):obs;
 }
-function select(s,obs,mode){
+function select(s,obs,mode,audit=null){
  const options=Array.from({length:12},()=>candidate(s));
  if(mode==='random'||rnd(s)<.32)return options[0];
  const score=a=>{
@@ -111,9 +111,13 @@ function select(s,obs,mode){
   const progress=distance(obs,s.goal.vector)-distance(p,s.goal.vector);
   const novelty=s.archive.length?Math.min(...s.archive.slice(-60).map(v=>distance(v,p))):distance(obs,p);
   const uncertainty=m?.n?1/Math.sqrt(m.n):1;
-  return progress*4+novelty*.8+uncertainty*.25+(m?.success??.5)*.15+preference(s,p)*.12+stimulusScore(s,p)*.14;
+  const neutral=progress*4+novelty*.8+uncertainty*.25+(m?.success??.5)*.15+preference(s,p)*.12;
+  return {neutral,total:neutral+stimulusScore(s,p)*.14};
  };
- return options.map(a=>({a,score:score(a)})).sort((a,b)=>b.score-a.score)[0].a;
+ const ranked=options.map((a,i)=>({a,i,...score(a)}));
+ const winner=ranked.slice().sort((a,b)=>b.total-a.total||a.i-b.i)[0];
+ if(audit){const neutral=ranked.slice().sort((a,b)=>b.neutral-a.neutral||a.i-b.i)[0];audit.evaluated=true;audit.changed=winner.i!==neutral.i;}
+ return winner.a;
 }
 
 // A discovered operation is a bounded declarative sequence, not generated code.
@@ -199,7 +203,8 @@ function selectSkill(s,before,primitive){
 
 function tick(s,mode='learn'){
  const before=observe(s);if(!s.goal||s.cycle-s.goal.start>=45||s.goal.best<.035){if(s.goal){boundedPush(s.goals,{...s.goal,ended:s.cycle},120);}s.goal=target(s,before);}
- const a=select(s,before,mode),p=prediction(s,a,before),t=template(s,a);
+ const inputAudit=mode==='learn'&&s.activeInput!==null?{id:s.activeInput,evaluated:false,changed:false}:null;
+ const a=select(s,before,mode,inputAudit),p=prediction(s,a,before),t=template(s,a);
  const chosen=mode==='learn'?selectSkill(s,before,a):null;
  let out,k;
  if(chosen){const q=chosen.trial;s.world=q.world;s.objects=q.objects;s.serial=q.serial;out={ok:true,reason:'sequência aprendida · '+q.actions.length+' passos'};k='skill';}
@@ -219,7 +224,7 @@ function tick(s,mode='learn'){
  if(old>=.035&&d<.035)s.stats.goalHits++;
  s.stats.attempts++;s.stats[out.ok?'accepted':'blocked']++;if(out.ok)s.stats.roomChanges+=chosen?chosen.trial.actions.filter(x=>x.op==='world').length:a.op==='world'?1:0;
  if(out.ok)boundedPush(s.archive,after,LIMIT);
- const row={cycle:s.cycle,action:chosen?{op:'skill',steps:chosen.trial.actions}:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:chosen?null:distance(p,after),...(chosen?{skill:{id:chosen.skill.id,gain:chosen.gain,controlGain:chosen.controlGain,controlActions:chosen.controlActions,origin:chosen.skill.origin,depth:chosen.skill.depth||1,parents:chosen.skill.parents||[]}}:{})};
+ const row={cycle:s.cycle,action:chosen?{op:'skill',steps:chosen.trial.actions}:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:chosen?null:distance(p,after),...(inputAudit&&!chosen?{inputAudit}:{}),...(chosen?{skill:{id:chosen.skill.id,gain:chosen.gain,controlGain:chosen.controlGain,controlActions:chosen.controlActions,origin:chosen.skill.origin,depth:chosen.skill.depth||1,parents:chosen.skill.parents||[]}}:{})};
  boundedPush(s.trace,row,250);s.last=row;return row;
 }
 function feedback(s,sign){if(sign!==1&&sign!==-1)return false;boundedPush(s.feedback,{vector:observe(s),sign,cycle:s.cycle},100);s.stats.feedback++;return true;}
