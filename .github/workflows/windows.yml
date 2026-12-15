@@ -96,17 +96,18 @@ jobs:
         with:
           name: CAIN-Autotelic-Windows-x64
           path: release/*
-      - name: Publicar versão de teste somente após aprovação
-        if: github.ref == 'refs/heads/main'
+      - name: Publicar Alpha 4 somente após aprovação
+        if: github.ref == 'refs/heads/v2/laboratorio-multiverso'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          $expected = (Get-Content release/SHA256.txt -Raw).Trim()
+          $actual = (Get-FileHash release/CAIN-Autotelic-Setup-x64.exe -Algorithm SHA256).Hash
+          if ($expected -ne $actual) { throw 'SHA256 não confere' }
           gh release view v2.0.0-alpha.4 *> $null
-          if ($LASTEXITCODE -ne 0) {
-            gh release create v2.0.0-alpha.4 --target "${{ github.sha }}" --title "CAIN Autotelic 2.0 alpha.4 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Percepção espacial e base científica sem rótulos." --prerelease
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
-          gh release upload v2.0.0-alpha.4 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png release/cain-inicial.png release/cain-janela-menor.png release/cain-windows-inicial.png release/cain-windows-50.png release/entrada-flutuando.png release/historico-entradas.png release/intake-test.json release/control-test.json release/controle-estimulos.png release/relatorio-estimulos-exemplo.json release/memory-test.json release/visual-test.json release/referencia-cientifica.png release/multiverse-test.json release/multiverso-16.png release/multiverso-4.png release/multiverso-relatorio.json release/knowledge-test.json release/conhecimento-exemplo.json release/conhecimento-multiverso.png release/paralelo-cpu.png release/parallel-test.json release/historico-exemplo.json release/historico-pagina-vazia.json
+          if ($LASTEXITCODE -eq 0) { Write-Host 'Alpha 4 já publicada; preservar artefatos originais.'; exit 0 }
+          $files = @(Get-ChildItem release -File | ForEach-Object { $_.FullName })
+          gh release create v2.0.0-alpha.4 @files --target "${{ github.sha }}" --title "CAIN Autotelic V2.0 Alpha 4 — CPU e histórico" --notes "Pré-release experimental. Lote paralelo em até quatro Web Workers, histórico IndexedDB paginado, cancelamento atômico. Instalador sem assinatura própria. Não substitui a versão estável." --prerelease
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Registrar instalador candidato na raiz
