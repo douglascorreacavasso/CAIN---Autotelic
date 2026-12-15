@@ -1,0 +1,18 @@
+# Alpha 6 — matéria geométrica experimental
+
+Ative "Matéria geométrica" no cartão de um mundo do multiverso. Em exploração livre sem referência, o agente passa a experimentar uma camada de geometria não sólida, com RNG próprio. O motor anterior permanece idêntico (inclusive sequência de ações, RNG e memória de sólidos). A camada é pausável e não atua durante missões pendentes ou referências ativas.
+
+## Operações e limites
+Criação de nós 3D, conexão e desconexão de arestas, formação de triângulos, deslocamento de vértices, retirada de nós com remoção de incidências e reutilização de componentes. Até 48 nós, 96 arestas, 48 faces e 12 componentes na biblioteca. Coordenadas absolutas limitadas a ±3,8, separação mínima de nós 0,08 e área mínima de triângulo 0,015. Rejeições atômicas: IDs inexistentes, duplicações, degeneração e mais de duas faces por aresta. Não comprova ausência de interseções entre faces, orientação consistente, superfície fechada ou manifold de vértices. Não há colisão ou força na camada de malha; sólidos continuam com o motor anterior. Não é um motor CAD nem física dinâmica.
+
+A busca compara até oito propostas por ciclo por novidade de descritores e efeito aprendido por classe; mantém 15% de escolha da primeira proposta. Componentes conectados de 3–12 nós podem ser arquivados a cada 25 ciclos e reutilizados com escala e deslocamento. Não são receitas de objetos fornecidas manualmente. A biblioteca tem limite; não é memória ilimitada. Modo aleatório usa uma proposta, sem arquivamento de novos componentes. Assim, o contraste não equaliza orçamento de propostas e o descritor medido também é usado na busca. Exportação OBJ contém vértices, linhas e faces; visualização no cartão é projeção frontal, não editor CAD. Histórico registra operações de malha separadamente do evento de sólido; previsor contextual permanece treinado sobre descritores de sólidos.
+
+## Testes
+- 10.624 ciclos em V8: seis sementes de 500 ciclos para malha aprendida, controle de sólidos idêntico e malha aleatória, mais 24 verificações de ciclos de restauração/pausa/missão e 1.600 ciclos em 16 mundos. Todas as verificações de topologia e geometria de sólidos passaram. Comparação exata dos estados de sólidos com e sem camada aprovada. Rejeições atômicas de 6 casos inválidos, exclusão em cascata, migração, restauração determinística e índices OBJ aprovados.
+- Média de células de descritor exploradas: 48,17 contra 34,50 no aleatório (50 amostras por condição). A biblioteca registrou 56 salvamentos e 107 reutilizações aceitas nas seis sementes; os números são eventos, não garantia de 56 geometrias globalmente únicas. Picos de faces 28–41, malhas finais 6–20 faces após tick de restauração. Não demonstram criatividade funcional ou artística superior.
+- Regressões anteriores de multiverso (3.200 ciclos mais missões e material), conhecimento (15.951) e contexto (10.812) aprovadas em V8. Missões volumétricas anteriores continuam pendentes, sem mudança de critérios.
+- CI Windows/Chromium do código 884893390c8b68725b2fcaa4686c16464d607847: run 49631483581. Inclui teste real de 200 ciclos de malha em workers, exportação OBJ, reabertura e pausa. Não considerar aprovado até resultado da execução. Alpha 5 anterior aprovada no run 49618609153.
+- Dados em experimentos/alpha6-malhas.json e testes/test_mesh.js.
+
+## Pendências
+Curvas suaves, superfícies livres, validação de interseções e sólidos fechados, integração física real, articulações, evolução de procedimentos geométricos, professores criativos externos, aprendizado neural cumulativo, GPU e coexistência de agentes. Sem alegação de superioridade sobre outras IAs. Preservar instalador anterior.
