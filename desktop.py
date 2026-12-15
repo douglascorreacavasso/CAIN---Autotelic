@@ -78,12 +78,14 @@ def main():
                   }
                   if (initialCycle !== 0) throw Error('perfil de teste não está vazio');
                   for(let i=0;i<50;i++) document.getElementById('step').click();
+                  if (!document.getElementById('batch100') || !document.getElementById('capture')) throw Error('controles de observação ausentes');
+                  if(!document.getElementById('actionDetail').textContent.includes('#50')) throw Error('última ação não exibida');
                   document.getElementById('yes').click();
                   document.getElementById('no').click();
                   const g=document.getElementById('gravity');g.value='3';g.dispatchEvent(new Event('input'));
                   const saved=localStorage.getItem('cain-autotelic-v1'),state=Autotelic.restore(JSON.parse(saved));
                   if(state.cycle!==50 || state.feedback.length!==2 || state.world.gravity!==3 || !Autotelic.check(state)) throw Error('sessão de teste inválida');
-                  return {ok:true,raw:saved,cycle:state.cycle,objects:state.objects.length,feedback:state.feedback.length,gravity:state.world.gravity};
+                  return {ok:true,raw:saved,cycle:state.cycle,objects:state.objects.length,feedback:state.feedback.length,gravity:state.world.gravity,observationPanel:true};
                 })()""".replace("REOPEN", "true" if reopen else "false")
                 result = window.evaluate_js(script)
                 if not result or not result.get("ok") or not isinstance(result.get("raw"), str):
