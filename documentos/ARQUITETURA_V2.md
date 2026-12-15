@@ -1,0 +1,34 @@
+# CAIN Autotelic 2.0 — arquitetura de pesquisa (alfa 1)
+
+**Decisão de versão:** 2.0 representa mudança de arquitetura e interface; alfa 1 significa que o produto ainda não foi homologado. O Teste 7 permanece o instalador aprovado. O modo original e os dados de usuário não são apagados.
+
+## Seis pilares e desenho da interface
+1. Criatividade autônoma: mundo físico limitado, exploração livre e metas internas preservadas.
+2. Influência perceptiva: mapas de posição e cor sem rótulos; referência frontal e futura manipulação direta da imagem como material.
+3. Aprendizagem recursiva: sequências descobertas, retestadas, recuperadas; futuro: abstração contextual e generalização.
+4. Multiverso opcional: 1 / 4 / 8 / 16 mundos, grade 2×2, 4×2 e 4×4, identificação, execução independente, referências comuns/individuais, pausa individual/coletiva, lote de 100 ciclos, exportação por mundo. A alfa usa tempo intercalado no mesmo processo; não promete 16 threads ou GPU.
+5. Memória comparativa: arquivo inspirado em MAP-Elites (4×4×4 células de quantidade, diversidade e dispersão; qualidade por missão/referência quando disponível); relatórios separados. Comparar condições equivalentes. Não transferir memórias entre agentes nesta etapa.
+6. Evolução observável: palco, avatar, painel de indicadores, avaliação transparente, PNG, JSON e backup completo.
+ 
+Tela original mantém estímulos em fila, feedback, operações, memória e palco. Botão Multiverso abre área própria; grade de mundos e barra global de missões e relatórios. Interfaces são síntese funcional, não cópia pixel a pixel das telas dos projetos.
+
+## Professor independente
+Missão de preencher área dentro de contorno plano no plano XY próximo de z=0. Triângulo, círculo e quadrado. Região fixa em coordenadas absolutas desde início; alterar dimensão da sala não muda a região avaliada. Máscara 32×32 com aproximações explícitas das quatro primitivas. Cobertura = área alvo ocupada/área alvo; precisão = ocupação dentro/ocupação total medida, com estimativa para objetos fora da janela. Exige cobertura >=75% e precisão >=80%, geometria válida e 3 ciclos consecutivos. 1, 3, 5 ou 10 soluções; rearmar só após queda substancial e diferença de distribuição de tipos (L1 >=0,5). Uma mesma criação não conta dez vezes. Feedback positivo automático é registrado na avaliação quando validado; não confundir com feedback humano. A métrica não prova volume 3D ou criatividade geral. Missão opcional; modo livre não precisa cumprir objetivos do professor. Futuro: máscaras de imagem, desenho livre, contornos em vez de preenchimento, 3D por voxels, estabilidade e testes funcionais. Professor não deve inserir a solução no mundo.
+
+## Integração científica
+- Primitive / Learning to Paint: aproximação perceptiva e ensaios geométricos; mapa espacial já existente.
+- IMGEP / MAGELLAN: escolher metas por progresso; a alfa mantém o motor anterior; currículo adaptativo futuro.
+- MAP-Elites / pyribs: inspiração para memória comparativa com diversidade; implementação independente simplificada, não a biblioteca pyribs.
+- DreamCoder: inspiração para abstrações e reutilização, sem importar pesos.
+- POET: mundos isolados e comparação; transferência futura em sandboxes.
+- Meta DINOv2-S/14, https://github.com/facebookresearch/dinov2 (pesos e código Apache-2.0); conversão ONNX https://huggingface.co/onnx-community/dinov2-small-ONNX, arquivo model_quantized.onnx, SHA256 7cfc69bd1874d20b9dbecdab057f21aeac7b90c2f560bd0fb66af86c78024f62. Adaptador local opcional: baixa explicitamente, verifica checksum, extrai tokens espaciais sem classificação, transforma contraste dos descritores e cor em referência 8×8. Não é treino de pesos nem modelo criador. Dependências isoladas em requirements-models.txt; não incluídas ainda no instalador. Interface multiverso importa JSON do adaptador como referência. Sem internet durante inferência. Não enviar fotos pessoais ao GitHub.
+- OpenCLIP/CLIP e outros encoders, redes de políticas e modelos de composição: candidatos a estudo; não misturar pesos de arquiteturas incompatíveis. Medir melhoria sobre baseline antes de ativar. Dataset UCI anterior preservado.
+ 
+## Execução do adaptador (desenvolvimento)
+Python 3.12 em ambiente virtual; pip install -r requirements-models.txt
+python scripts/modelo_dino.py --install --self-test
+python scripts/modelo_dino.py --image foto.png --output referencia.json
+Importe referencia.json no campo Imagem comum ou Referência individual do multiverso. A inferência real será verificada em CI separado. O ambiente de desenvolvimento desta rodada não conseguiu resolver huggingface.co, portanto os pesos não foram executados localmente.
+ 
+## Critérios de evolução
+Comparar por mesmo número de ações primitivas, mesmas referências, sementes, tempo/recursos e controles; relatar também qualidade fora da métrica otimizada, repetição da gravidade, cobertura/precisão e diversidade de soluções. Manter conjunto de imagens inéditas separado da calibração. Missões 3D, uso direto de imagens como material editável, treino neural próprio, mistura de agentes, transferência de operações entre mundos e currículo por progresso ficam para etapas posteriores. Sem alegação de superioridade de mercado. 
