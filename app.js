@@ -6,12 +6,12 @@ function save(){try{localStorage.setItem(storageKey,JSON.stringify(s));$('saveSt
 function start(v){running=v;$('run').textContent=v?'Ⅱ Pausar':'▶ Iniciar';$('status').textContent=v?'EXPLORANDO':'PAUSADO';if(!v)save();}
 function tick(){A.tick(s,mode);if(s.more>0)s.more--;if(s.cycle%5===0)update();}
 function update(){
- const st=s.stats,metrics=[['Ciclos',s.cycle],['Objetos',s.objects.length+'/'+A.MAX],['Aceitos',st.accepted],['Bloqueados',st.blocked],['Alterações do mundo',st.roomChanges],['Metas atingidas',st.goalHits],['Relações',Object.keys(s.model).length],['Feedback',st.feedback],['Operações aprendidas',s.skills.length],['Sequências executadas',s.skillStats.executed]];
+ const st=s.stats,metrics=[['Ciclos',s.cycle],['Objetos',s.objects.length+'/'+A.MAX],['Aceitos',st.accepted],['Bloqueados',st.blocked],['Alterações do mundo',st.roomChanges],['Metas atingidas',st.goalHits],['Relações',Object.keys(s.model).length],['Feedback',st.feedback],['Operações aprendidas',s.skills.length],['Sequências executadas',s.skillStats.executed],['Novas composições',s.skillStats.composed],['Compostas executadas',s.skillStats.compoundExecuted],['Passos físicos',s.skillStats.physicalSteps]];
  $('metrics').replaceChildren(...metrics.map(([label,value])=>{const d=document.createElement('div');d.className='metric';const b=document.createElement('strong');b.textContent=value;d.append(b,document.createTextNode(label));return d;}));
  const labels=['quantidade','ocupação','diversidade','dispersão','tonalidade','altura','escala','extensão','gravidade'];
  const g=s.goal;$('goal').textContent=g?'Meta interna #'+g.id+' · dimensão '+labels[g.axis]+' · distância '+A.distance(A.observe(s),g.vector).toFixed(3)+' · progresso '+g.progress.toFixed(3):'Ainda não há objetivo autogerado.';
  $('model').textContent=Object.entries(s.model).sort((a,b)=>b[1].n-a[1].n).slice(0,12).map(([k,v])=>k+' · '+v.n+' ensaios · '+Math.round(v.success*100)+'% · erro '+v.error.toFixed(3)).join('\n')||'Aguardando experiências.';
- $('skills').textContent=s.skills.slice(-8).reverse().map(x=>x.steps.map(t=>t.op+(t.field?':'+t.field:'')).join(' → ')+' · origem #'+x.origin.join('/#')+' · '+x.wins+'/'+x.tests+' retestes').join('\n')||'Aguardando sequências úteis descobertas pelo agente.';
+ $('skills').textContent=s.skills.slice(-8).reverse().map(x=>x.steps.map(t=>t.op+(t.field?':'+t.field:'')).join(' → ')+' · nível '+(x.depth||1)+' · origem #'+x.origin.join('/#')+' · '+x.wins+'/'+x.tests+' retestes').join('\n')||'Aguardando sequências úteis descobertas pelo agente.';
  $('log').textContent=s.trace.slice(-18).reverse().map(t=>'#'+t.cycle+' '+(t.ok?'✓':'×')+' '+t.key+' · '+t.reason).join('\n');
  $('room').textContent=[s.world.x,s.world.y,s.world.z].map(x=>(2*x).toFixed(1)).join(' × ')+' · g '+s.world.gravity.toFixed(1);
  $('gravity').value=s.world.gravity;$('gval').textContent='Atual: '+s.world.gravity.toFixed(1);
