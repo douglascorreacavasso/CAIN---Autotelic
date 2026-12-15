@@ -1,0 +1,31 @@
+{
+  "runs": [
+    {
+      "seed": 1301,
+      "worlds": 16,
+      "cycles": 1600,
+      "serialComparisonCycles": 1600,
+      "ms": 9275,
+      "identical": true
+    },
+    {
+      "seed": 1303,
+      "worlds": 16,
+      "cycles": 1600,
+      "serialComparisonCycles": 1600,
+      "ms": 10815,
+      "identical": true
+    },
+    {
+      "seed": 1307,
+      "worlds": 16,
+      "cycles": 1600,
+      "serialComparisonCycles": 1600,
+      "ms": 7850,
+      "identical": true
+    }
+  ],
+  "cycles": 9600,
+  "invalidRejected": true,
+  "notes": "Real worker message handler executed in V8 with importScripts/postMessage shim, not concurrent threads; each result compared to direct serial execution. Browser CI separately tests real Web Workers."
+}
