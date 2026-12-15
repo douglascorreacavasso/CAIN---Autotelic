@@ -1,4 +1,4 @@
-name: Windows - V0.1.2 teste 5
+name: Windows - V0.1.2 teste 6
 on:
   push:
     branches: [main]
@@ -89,9 +89,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.1.2-test5 *> $null
+          gh release view v0.1.2-test6 *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create v0.1.2-test5 --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - teste 5 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Motor criativo preservado. Fila de estímulos multimodal, histórico e extração local." --prerelease
+            gh release create v0.1.2-test6 --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - teste 6 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Motor criativo preservado. Controle de estímulos, busca, filtros e relatório." --prerelease
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          gh release upload v0.1.2-test5 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png release/cain-inicial.png release/cain-janela-menor.png release/cain-windows-inicial.png release/cain-windows-50.png release/entrada-flutuando.png release/historico-entradas.png release/intake-test.json
+          gh release upload v0.1.2-test6 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png release/cain-inicial.png release/cain-janela-menor.png release/cain-windows-inicial.png release/cain-windows-50.png release/entrada-flutuando.png release/historico-entradas.png release/intake-test.json release/control-test.json release/controle-estimulos.png release/relatorio-estimulos-exemplo.json
