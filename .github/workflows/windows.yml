@@ -1,0 +1,79 @@
+name: Windows - primeiro teste V0.1.2
+on:
+  push:
+    branches: [main]
+    paths: ['desktop.py', 'installer.iss', '.github/workflows/windows.yml', 'core.js', 'app.js', 'lab.html', 'style.css']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cain-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Testes do motor
+        run: |
+          node test_core.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test_skills.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node test_composition.js
+      - name: Construir aplicativo
+        run: |
+          python -m pip install -r requirements.txt pyinstaller
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --name CAIN-Autotelic --add-data "lab.html:." --add-data "style.css:." --add-data "app.js:." --add-data "core.js:." desktop.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $p = Start-Process "dist\CAIN-Autotelic\CAIN-Autotelic.exe" -ArgumentList "--self-test" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Self-test failed" }
+          if (!(Test-Path "$HOME\.cain-autotelic\self-test.json")) { throw "Missing self-test report" }
+      - name: Preparar instalador
+        run: |
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile "build\MicrosoftEdgeWebview2Setup.exe"
+          $sig = Get-AuthenticodeSignature "build\MicrosoftEdgeWebview2Setup.exe"
+          if ($sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notmatch "Microsoft") { throw "Bootstrapper signature invalid" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $iscc installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Testar instalação e interface Windows
+        run: |
+          $setup = Start-Process "$PWD\release\CAIN-Autotelic-Setup-x64.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Installation failed" }
+          $exe = "$env:LOCALAPPDATA\Programs\CAIN Autotelic\CAIN-Autotelic.exe"
+          if (!(Test-Path $exe)) { throw "Installed executable missing" }
+          $p = Start-Process $exe -ArgumentList "--gui-test" -PassThru
+          if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw "GUI timeout" }
+          if ($p.ExitCode -ne 0 -or !(Test-Path "$HOME\.cain-autotelic\gui-test.json")) { throw "GUI verification failed" }
+          Copy-Item "$HOME\.cain-autotelic\self-test.json" release/
+          Copy-Item "$HOME\.cain-autotelic\gui-test.json" release/
+          (Get-FileHash "release\CAIN-Autotelic-Setup-x64.exe" -Algorithm SHA256).Hash | Set-Content "release\SHA256.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CAIN-Autotelic-Windows-x64
+          path: release/*
+      - name: Publicar versão de teste somente após aprovação
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v0.1.2-test *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create v0.1.2-test --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - primeiro teste Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Motor criativo preservado." --prerelease
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          gh release upload v0.1.2-test release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json --clobber
