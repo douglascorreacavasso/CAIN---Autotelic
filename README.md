@@ -1,0 +1,28 @@
+# CAIN — Autotelic · V0.1.0
+
+Laboratório independente do CAIN_Lab, inspirado no paradigma de agentes autotélicos: escolher metas internas, experimentar ações, aprender consequências e tentar atingir objetivos sem roteiro de criação. **Protótipo**, não uma reprodução completa de um artigo científico nem consciência artificial.
+
+## Executar
+- Baixe o ZIP do repositório e extraia.
+- Windows: execute INICIAR_WINDOWS.bat (Python 3 instalado; o launcher instala pywebview se necessário).
+- macOS/Linux: instale Python 3 e pywebview, execute python desktop.py. Linux pode exigir dependências GTK/Qt do sistema.
+- Alternativa de desenvolvimento: python -m http.server 8765 --bind 127.0.0.1; abra http://127.0.0.1:8765/lab.html.
+- Testes: node test_core.js.
+
+## Experimento
+Começa vazio. O agente tem um vocabulário de operações elementares: materializar um corpo, copiar, alterar um atributo, retirar, alterar um parâmetro ambiental. As metas são amostradas por mutações de descritores observados, não por comandos como "aumente a sala". Aprende médias de efeitos e sucesso por classe de ação; seleciona ações com progresso previsto, novidade, incerteza, preferências e características visuais do estímulo. Controle aleatório disponível (não atualiza modelo). Para comparação limpa, use nova sessão com o mesmo seed por teste; a interface não isola automaticamente os modelos.
+
+## Regras do universo
+- Corpos delimitados por esferas conservadoras: sem sobreposição 3D, com margem de 0,035; renderização esquemática ortográfica, projeções podem ocultar outros objetos sem colisão física.
+- Capacidade técnica de 96 objetos, sem remoção automática. O agente pode tentar retirar objetos; observador pode clicar com a borracha.
+- Sala entre 8 e 24 unidades por eixo. Alterações que atravessem objetos são rejeitadas; gravidade de 0 a 12. Queda quase-estática em passos discretos; não é física rígida completa.
+- Imagens são reduzidas a luminosidade, diversidade cromática simples e tonalidade quente/fria; não há compreensão semântica ou modelo visual.
+- Feedback positivo/negativo atualiza preferências sobre descritores do estado atual. Mais acelera por 100 ciclos. Sem instruções explícitas de criação.
+- Universo virtual isolado: sem execução de código inventado, rede, sistema operacional, credenciais ou ferramentas externas para o agente.
+- Sessão via localStorage, exportação JSON. Não há importação pela interface nesta versão.
+- Memória limitada (600 resultados aceitos, 250 eventos, 100 feedbacks, 120 metas encerradas); sem grafo ontológico nem composição recursiva de novas operações por enquanto.
+
+## Próxima fase
+Aprender modelos condicionais por contexto, consolidar sequências descobertas em novas ações declarativas, testar transferência em salas distintas, medir ganho contra controle aleatório em várias sementes e orçamentos equivalentes. Nenhuma descoberta futura é garantida.
+
+Autor do projeto: Douglas Corrêa Cavasso.
