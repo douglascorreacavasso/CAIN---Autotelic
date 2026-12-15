@@ -1,7 +1,7 @@
 name: Windows - V2.0.0 alpha.7
 on:
   push:
-    branches: [main, 'v2/laboratorio-multiverso']
+    branches: ['v2/laboratorio-multiverso']
     paths: ['programa/**', 'testes/**', 'instaladores/**', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
@@ -116,39 +116,3 @@ jobs:
           gh release create v2.0.0-alpha.7 @files --target "${{ github.sha }}" --title "CAIN Autotelic V2.0 Alpha 7 — Bancada mecânica" --notes "Pré-release experimental. Bancada mecânica experimental de massas e molas, componentes descobertos e atuadores. Física isolada; CPU e histórico preservados. Instalador sem assinatura própria. Não substitui a versão estável." --prerelease
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Registrar instalador candidato na raiz
-        if: github.ref == 'refs/heads/ptsa/estrutura-cain-20261215'
-        shell: pwsh
-        run: |
-          $exe = Get-Item release/CAIN-Autotelic-Setup-x64.exe
-          if ($exe.Length -gt 95000000) { throw 'Installer exceeds root size limit' }
-          Copy-Item $exe.FullName Instalar_Windows.exe
-          $hash = (Get-FileHash Instalar_Windows.exe -Algorithm SHA256).Hash.ToLower()
-          @{version='2.0.0-alpha.7'; os='windows'; arch='x64'; artifact='Instalar_Windows.exe'; sha256=$hash; bytes=$exe.Length; status='candidato_testado_ci'; source_commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Instalar_Windows.exe release.json
-          git commit -m "Registrar instalador CAIN apos testes nativos"
-          if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
-          git push origin HEAD:refs/heads/ptsa/estrutura-cain-20261215
-          if ($LASTEXITCODE -ne 0) { throw 'Push failed' }
-
-      - name: Atualizar instalador aprovado na raiz
-        if: github.ref == 'refs/heads/main'
-        shell: pwsh
-        run: |
-          git fetch origin main
-          if ((git rev-parse origin/main) -ne $env:GITHUB_SHA) { Write-Host 'Main avançou; instalador preservado na release, raiz não alterada.'; exit 0 }
-          $exe = Get-Item release/CAIN-Autotelic-Setup-x64.exe
-          if ($exe.Length -gt 95000000) { throw 'Installer exceeds root size limit' }
-          Copy-Item $exe.FullName Instalar_Windows.exe
-          $hash = (Get-FileHash Instalar_Windows.exe -Algorithm SHA256).Hash.ToLower()
-          @{version='2.0.0-alpha.7'; os='windows'; arch='x64'; artifact='Instalar_Windows.exe'; sha256=$hash; bytes=$exe.Length; status='candidato_testado_ci'; source_commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
-          (Get-Content index.html -Raw).Replace('Baixar instalador Windows x64 — teste 7','Baixar instalador Windows x64 — V2 alpha.7') | Set-Content -Encoding utf8 index.html
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Instalar_Windows.exe release.json index.html
-          git commit -m "Registrar instalador CAIN V2 alpha.7 apos testes nativos"
-          if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
-          git push origin HEAD:refs/heads/main
-          if ($LASTEXITCODE -ne 0) { throw 'Push failed' }
