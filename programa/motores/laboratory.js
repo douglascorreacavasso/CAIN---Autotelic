@@ -140,10 +140,10 @@ function tick(w){
  const policy=w.mode==='learn'&&w.mission?.status==='pending'?missionPolicy(w):null;
  const row=A.tick(s,w.mode,policy),actions=row.action.op==='skill'?row.action.steps:[row.action];
  w.steps+=actions.length;w.gravityActions+=actions.filter(a=>a.op==='world'&&a.field==='gravity').length;
- evaluate(w);reviewReference(w);if(s.cycle%3===0)materialTrial(w);
+ evaluate(w);reviewReference(w);if(w.material){for(const id of Object.keys(w.material.bindings))if(!s.objects.some(o=>String(o.id)===id))delete w.material.bindings[id];if(s.cycle%3===0)materialTrial(w);}
  if(s.cycle%25===0)remember(w);advanceCurriculum(w);return row;
 }
-function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),materialStats:clone(w.materialStats||null),materialBindings:w.material?Object.keys(w.material.bindings).length:0,evaluations:clone(w.evaluations),archive:clone(w.archive)};}
+function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),referenceProvenance:clone(w.referenceProvenance||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),materialStats:clone(w.materialStats||null),materialBindings:w.material?Object.keys(w.material.bindings).length:0,evaluations:clone(w.evaluations),archive:clone(w.archive)};}
 function restore(lab){
  if(!lab||lab.schema!==2||!COUNTS.includes(lab.count)||!Array.isArray(lab.worlds)||lab.worlds.length<lab.count||lab.worlds.length>LIMIT)throw Error('Laboratório inválido');
  return {schema:2,count:lab.count,worlds:lab.worlds.map(w=>{
