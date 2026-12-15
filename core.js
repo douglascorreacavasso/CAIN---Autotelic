@@ -7,7 +7,7 @@ const MAX=96, DIM=9, LIMIT=600;
 const clone=x=>JSON.parse(JSON.stringify(x));
 function rnd(s){let x=s.seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0||1;return s.seed/4294967296;}
 function pick(s,a){return a[Math.floor(rnd(s)*a.length)];}
-function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,more:0,skills:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
+function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,more:0,skills:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0,composed:0,compoundExecuted:0,physicalSteps:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
 function inside(o,w){return ['x','y','z'].every(k=>Math.abs(o[k])+o.r<=w[k]+1e-8);}
 function validObject(o){return o&&KINDS.includes(o.kind)&&['x','y','z','r','hue'].every(k=>finite(o[k]))&&o.r>=.18&&o.r<=1.2&&o.hue>=0&&o.hue<360;}
 function fits(o,w,objects,ignore){return validObject(o)&&inside(o,w)&&objects.every(p=>p.id===ignore||Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z)>=o.r+p.r+.035-1e-8);}
@@ -117,7 +117,7 @@ function select(s,obs,mode){
 
 // A discovered operation is a bounded declarative sequence, not generated code.
 // Selectors use relative object age; positions of new objects use room fractions.
-const SKILL_LIMIT=32;
+const SKILL_LIMIT=48,MAX_SKILL_STEPS=8;
 function template(s,a){
  if(a.op==='world')return {op:a.op,field:a.field,delta:a.delta};
  if(a.op==='new'){
@@ -149,7 +149,7 @@ function signature(steps){
  return JSON.stringify(steps.map(t=>JSON.parse(JSON.stringify(t,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v))));
 }
 function skillTrial(s,steps){
- if(!Array.isArray(steps)||steps.length!==2||!steps.every(validTemplate))return {ok:false,reason:'sequência inválida'};
+ if(!Array.isArray(steps)||steps.length<2||steps.length>MAX_SKILL_STEPS||!steps.every(validTemplate))return {ok:false,reason:'sequência inválida'};
  const sandbox={world:{...s.world},objects:s.objects.map(o=>({...o})),serial:s.serial};
  const actions=[];
  for(const t of steps){
@@ -160,37 +160,39 @@ function skillTrial(s,steps){
  if(!check(sandbox))return {ok:false,reason:'invariante física'};
  return {ok:true,world:sandbox.world,objects:sandbox.objects,serial:sandbox.serial,after:observe(sandbox),actions};
 }
-function learnEpisode(s,t,before,after,goalId){
- if(!t||!validTemplate(t)){s.episodes=[];return;}
+// Composition follows actual consecutive successful episodes, not a preset library.
+function learnEpisode(s,steps,before,after,goalId,parent=null){
+ if(!Array.isArray(steps)||!steps.length||!steps.every(validTemplate)){s.episodes=[];return;}
  const prev=s.episodes[s.episodes.length-1];
- if(prev&&prev.goal===goalId&&prev.cycle===s.cycle-1){
+ if(prev&&prev.goal===goalId&&prev.cycle===s.cycle-1&&prev.steps.length+steps.length<=MAX_SKILL_STEPS){
   const gain=distance(prev.before,s.goal.vector)-distance(after,s.goal.vector);
   if(gain>.012){
-   const steps=[prev.template,t],id=signature(steps);
+   const combined=[...prev.steps,...steps],id=signature(combined),parents=[prev.parent,parent].filter(Boolean);
    if(!s.skills.some(x=>x.id===id)){
-    boundedPush(s.skills,{id,steps:clone(steps),origin:[prev.cycle,s.cycle],gain,tests:0,wins:0,mean:0},SKILL_LIMIT);
-    s.skillStats.discovered++;
+    const depth=parents.length?1+Math.max(prev.depth||0,parent?parent.depth:0):1;
+    boundedPush(s.skills,{id,steps:clone(combined),origin:[prev.cycle,s.cycle],gain,tests:0,wins:0,mean:0,depth,parents:parents.map(x=>({id:x.id,depth:x.depth}))},SKILL_LIMIT);
+    s.skillStats.discovered++;if(parents.length)s.skillStats.composed++;
    }
   }
  }
- s.episodes=[{template:t,before:before.slice(),goal:goalId,cycle:s.cycle}];
+ s.episodes=[{steps:clone(steps),before:before.slice(),goal:goalId,cycle:s.cycle,parent:parent?{id:parent.id,depth:parent.depth}:null,depth:parent?.depth||0}];
 }
 function selectSkill(s,before,primitive){
  if(!s.skills.length||rnd(s)>=.3)return null;
- const score=x=>(x.tests?x.mean:.015)+.03/Math.sqrt(x.tests+1);
+ const score=x=>(x.tests?x.mean:.015)+.03/Math.sqrt(x.tests+1)-.002*(x.steps.length-2);
  const possible=s.skills.slice().sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id)).slice(0,6);
  const skill=pick(s,possible);s.skillStats.proposed++;
  const trial=skillTrial(s,skill.steps);skill.tests++;
  const base=distance(before,s.goal.vector);
- // Equal horizon: two primitive decisions, each with its own physics step.
- // The control uses its own RNG copy, without learning or altering live state.
- const control={...s,world:{...s.world},objects:s.objects.map(o=>({...o}))};
- apply(control,primitive);physics(control);
- const second=select(control,observe(control),'learn');apply(control,second);physics(control);
+ // Equal horizon: the alternative takes exactly the same number of primitive steps.
+ const control={...s,world:{...s.world},objects:s.objects.map(o=>({...o}))},controlActions=[];
+ for(let i=0;i<skill.steps.length;i++){
+  const a=i===0?primitive:select(control,observe(control),'learn');controlActions.push(a);apply(control,a);physics(control);
+ }
  const controlGain=base-distance(observe(control),s.goal.vector);
  const gain=trial.ok?base-distance(trial.after,s.goal.vector):0;
  const win=trial.ok&&gain>.008&&gain>controlGain+.004;
- skill.mean+=(gain-skill.mean)/skill.tests;if(win){skill.wins++;s.skillStats.executed++;return {skill,trial,gain,controlGain,controlActions:[primitive,second]};}
+ skill.mean+=(gain-skill.mean)/skill.tests;if(win){skill.wins++;s.skillStats.executed++;if(skill.steps.length>2)s.skillStats.compoundExecuted++;return {skill,trial,gain,controlGain,controlActions};}
  s.skillStats.rejected++;return null;
 }
 
@@ -199,7 +201,7 @@ function tick(s,mode='learn'){
  const a=select(s,before,mode),p=prediction(s,a,before),t=template(s,a);
  const chosen=mode==='learn'?selectSkill(s,before,a):null;
  let out,k;
- if(chosen){const q=chosen.trial;s.world=q.world;s.objects=q.objects;s.serial=q.serial;out={ok:true,reason:'sequência aprendida · 2 passos'};k='skill';}
+ if(chosen){const q=chosen.trial;s.world=q.world;s.objects=q.objects;s.serial=q.serial;out={ok:true,reason:'sequência aprendida · '+q.actions.length+' passos'};k='skill';}
  else{out=apply(s,a);physics(s);k=key(a);}
  s.cycle++;
  const after=observe(s),delta=after.map((v,i)=>v-before[i]);
@@ -209,13 +211,14 @@ function tick(s,mode='learn'){
   for(let i=0;i<DIM;i++)m.delta[i]+=(delta[i]-m.delta[i])*rate;
   m.success+=((out.ok?1:0)-m.success)*rate;m.error+=(distance(p,after)-m.error)*rate;
  }
- if(mode==='learn'&&!chosen&&out.ok)learnEpisode(s,t,before,after,s.goal.id);else s.episodes=[];
+ if(mode==='learn'&&out.ok)learnEpisode(s,chosen?chosen.skill.steps:t?[t]:[],before,after,s.goal.id,chosen?chosen.skill:null);else s.episodes=[];
+ s.skillStats.physicalSteps+=chosen?chosen.trial.actions.length:1;
  const d=distance(after,s.goal.vector),old=s.goal.best;
  s.goal.best=Math.min(d,old);s.goal.progress=s.goal.initial-s.goal.best;
  if(old>=.035&&d<.035)s.stats.goalHits++;
  s.stats.attempts++;s.stats[out.ok?'accepted':'blocked']++;if(out.ok)s.stats.roomChanges+=chosen?chosen.trial.actions.filter(x=>x.op==='world').length:a.op==='world'?1:0;
  if(out.ok)boundedPush(s.archive,after,LIMIT);
- const row={cycle:s.cycle,action:chosen?{op:'skill',steps:chosen.trial.actions}:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:chosen?null:distance(p,after),...(chosen?{skill:{id:chosen.skill.id,gain:chosen.gain,controlGain:chosen.controlGain,controlActions:chosen.controlActions,origin:chosen.skill.origin}}:{})};
+ const row={cycle:s.cycle,action:chosen?{op:'skill',steps:chosen.trial.actions}:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:chosen?null:distance(p,after),...(chosen?{skill:{id:chosen.skill.id,gain:chosen.gain,controlGain:chosen.controlGain,controlActions:chosen.controlActions,origin:chosen.skill.origin,depth:chosen.skill.depth||1,parents:chosen.skill.parents||[]}}:{})};
  boundedPush(s.trace,row,250);s.last=row;return row;
 }
 function feedback(s,sign){if(sign!==1&&sign!==-1)return false;boundedPush(s.feedback,{vector:observe(s),sign,cycle:s.cycle},100);s.stats.feedback++;return true;}
@@ -231,10 +234,11 @@ function restore(raw){
  if(s.goal&&(!vec(s.goal.vector)||!finite(s.goal.best)||!finite(s.goal.initial)||!finite(s.goal.start)))s.goal=null;
  const m={};for(const [k,v] of Object.entries(s.model))if(/^(new|copy|erase|(?:world|edit):[a-z]+:[-]?1)$/.test(k)&&v&&Number.isSafeInteger(v.n)&&v.n>0&&Array.isArray(v.delta)&&v.delta.length===DIM&&v.delta.every(x=>finite(x)&&Math.abs(x)<=1)&&finite(v.success)&&finite(v.error))m[k]=v;
  s.model=m;
- s.skills=Array.isArray(s.skills)?s.skills.slice(-SKILL_LIMIT).filter(x=>x&&Array.isArray(x.steps)&&x.steps.length===2&&x.steps.every(validTemplate)&&x.id===signature(x.steps)&&Array.isArray(x.origin)&&x.origin.length===2&&x.origin.every(Number.isSafeInteger)&&Number.isSafeInteger(x.tests)&&x.tests>=0&&Number.isSafeInteger(x.wins)&&x.wins>=0&&x.wins<=x.tests&&finite(x.mean)&&finite(x.gain)): [];
- s.episodes=Array.isArray(s.episodes)?s.episodes.slice(-1).filter(x=>x&&validTemplate(x.template)&&vec(x.before)&&Number.isSafeInteger(x.goal)&&Number.isSafeInteger(x.cycle)): [];
+ s.skills=Array.isArray(s.skills)?s.skills.slice(-SKILL_LIMIT).filter(x=>x&&Array.isArray(x.steps)&&x.steps.length>=2&&x.steps.length<=MAX_SKILL_STEPS&&x.steps.every(validTemplate)&&x.id===signature(x.steps)&&Array.isArray(x.origin)&&x.origin.length===2&&x.origin.every(Number.isSafeInteger)&&Number.isSafeInteger(x.tests)&&x.tests>=0&&Number.isSafeInteger(x.wins)&&x.wins>=0&&x.wins<=x.tests&&finite(x.mean)&&finite(x.gain)): [];
+ s.skills=s.skills.map(x=>({...x,depth:Number.isInteger(x.depth)&&x.depth>=1&&x.depth<=MAX_SKILL_STEPS?x.depth:1,parents:Array.isArray(x.parents)?x.parents.slice(0,2).filter(p=>p&&typeof p.id==='string'&&p.id.length<4096&&Number.isInteger(p.depth)&&p.depth>=1&&p.depth<MAX_SKILL_STEPS):[]}));
+ s.episodes=Array.isArray(s.episodes)?s.episodes.slice(-1).map(x=>x?.template?{steps:[x.template],before:x.before,goal:x.goal,cycle:x.cycle,parent:null,depth:0}:x).filter(x=>x&&Array.isArray(x.steps)&&x.steps.length>=1&&x.steps.length<=MAX_SKILL_STEPS&&x.steps.every(validTemplate)&&vec(x.before)&&Number.isSafeInteger(x.goal)&&Number.isSafeInteger(x.cycle)): [];
  const defaults=state().skillStats;for(const k of Object.keys(defaults)){const n=s.skillStats?.[k];defaults[k]=Number.isSafeInteger(n)&&n>=0?n:0;}s.skillStats=defaults;
  return s;
 }
-const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,skillTrial,SKILL_LIMIT,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
+const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,skillTrial,SKILL_LIMIT,MAX_SKILL_STEPS,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
 })(globalThis);
