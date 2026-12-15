@@ -235,7 +235,80 @@ function meshTick(m,cycle,learn){
 function restoreMesh(m){if(m==null)return null;if(!geometryOK(m)||typeof m.enabled!=='boolean'||!Number.isSafeInteger(m.seed)||m.seed<1||m.seed>4294967295||!Array.isArray(m.templates)||m.templates.length>12||!m.templates.every(t=>geometryOK(t)&&t.nodes.length>=3&&t.nodes.length<=12&&textOK(t.signature,10000)&&Number.isSafeInteger(t.cycle)&&t.cycle>=0)||!Array.isArray(m.archive)||m.archive.length>40||!m.archive.every(v=>Array.isArray(v)&&v.length===8&&v.every(x=>numeric(x,0,1)))||!m.stats||!['attempts','accepted','rejected','reused','saved'].every(k=>Number.isSafeInteger(m.stats[k])&&m.stats[k]>=0)||m.stats.attempts!==m.stats.accepted+m.stats.rejected||m.stats.reused>m.stats.accepted||!m.model||Object.keys(m.model).length>7||!Object.entries(m.model).every(([k,v])=>['node','link','face','move','erase','unlink','reuse'].includes(k)&&Number.isSafeInteger(v.n)&&v.n>0&&numeric(v.mean,-2,2))||!Array.isArray(m.trace)||m.trace.length>128)throw Error('Malha inválida');return clone(m);}
 function meshOBJ(w){const m=w.mesh;if(!m||!geometryOK(m))throw Error('Sem malha válida');const ids=new Map(m.nodes.map((p,i)=>[p.id,i+1]));return ['# CAIN experimental non-solid surface','o CAIN_mesh',...m.nodes.map(p=>'v '+xyz(p).map(v=>v.toFixed(7)).join(' ')),...m.edges.map(e=>'l '+e.map(id=>ids.get(id)).join(' ')),...m.faces.map(t=>'f '+t.map(id=>ids.get(id)).join(' '))].join('\n')+'\n';}
 
-function world(i,seed){return {name:'CAIN '+String.fromCharCode(65+i),seed,agent:A.state(seed),learning:freshLearning(),mode:'learn',mission:null,reference:null,referenceReview:null,curriculum:null,archive:{},transferLog:[],material:null,materialStats:{trials:0,accepted:0,changed:0},evaluations:[],gravityActions:0,steps:0,mesh:null};}
+// Mechanical test bench: bounded position-based dynamics, independent from solids and mesh.
+const MECH_DT=1/60,MECH_OPS=['pin','mass','spring','motor','kick'];
+function mechanicsCreate(seed){return {enabled:true,seed:(seed^0x91a2c3d4)>>>0||1,rig:null,stats:{captures:0,steps:0,attempts:0,accepted:0,rejected:0,rollouts:0},archive:[],model:{},trace:[]};}
+function mechanicsEnable(w,on){if(on&&!w.mechanics)w.mechanics=mechanicsCreate(w.seed);if(w.mechanics)w.mechanics.enabled=!!on;}
+function rigOK(r){
+ if(!r||!Array.isArray(r.nodes)||r.nodes.length<2||r.nodes.length>12||!Array.isArray(r.edges)||r.edges.length<1||r.edges.length>24||!Number.isSafeInteger(r.time)||r.time<0||!Number.isSafeInteger(r.sourceCycle)||r.sourceCycle<0)return false;
+ const ids=new Set();for(const p of r.nodes){if(!p||!Number.isSafeInteger(p.id)||p.id<1||ids.has(p.id)||!xyz(p).every(v=>numeric(v,-3.8,3.8))||!Array.isArray(p.v)||p.v.length!==3||!p.v.every(v=>numeric(v,-12,12))||!numeric(p.mass,.5,3)||typeof p.pin!=='boolean'||p.pin&&p.v.some(v=>v!==0))return false;ids.add(p.id);}
+ const seen=new Set();for(const e of r.edges){if(!e||!ids.has(e.a)||!ids.has(e.b)||e.a>=e.b||!numeric(e.rest,.08,13.2)||!numeric(e.stiff,.1,.95)||!numeric(e.motor,0,.18)||seen.has(edgeKey(e.a,e.b)))return false;seen.add(edgeKey(e.a,e.b));}
+ return true;
+}
+function captureMechanics(w){
+ if(!w.mechanics||!w.mesh||!geometryOK(w.mesh))return false;
+ const m=w.mesh,ids=components(m).filter(x=>x.length>=2&&x.length<=12&&m.edges.filter(e=>e.every(id=>x.includes(id))).length<=24).sort((a,b)=>b.length-a.length)[0];
+ if(!ids)return false;
+ const nodes=m.nodes.filter(p=>ids.includes(p.id)).map(p=>({...p,v:[0,0,0],mass:1,pin:false})),map=new Map(nodes.map(p=>[p.id,p]));
+ const edges=m.edges.filter(e=>e.every(id=>map.has(id))).map(([a,b])=>({a,b,rest:gap(map.get(a),map.get(b)),stiff:.65,motor:0}));
+ const rig={nodes,edges,time:0,sourceCycle:w.agent.cycle};if(!rigOK(rig))return false;
+ w.mechanics.rig=rig;w.mechanics.stats.captures++;w.mechanics.archive=[];return true;
+}
+function mechanicalTarget(e,time){return e.rest*(1+e.motor*Math.sin(time*MECH_DT*2*Math.PI));}
+function mechStep(r){
+ const old=r.nodes.map(p=>xyz(p)),map=new Map(r.nodes.map(p=>[p.id,p])),axes=['x','y','z'];let contacts=0;
+ for(const p of r.nodes)if(!p.pin){for(let j=0;j<3;j++){p.v[j]=Math.max(-12,Math.min(12,p.v[j]*.995+(j===1?-9.81*MECH_DT:0)));p[axes[j]]+=p.v[j]*MECH_DT;}}
+ r.time++;
+ for(let iter=0;iter<6;iter++){
+  for(const e of r.edges){const a=map.get(e.a),b=map.get(e.b),d=gap(a,b);if(d<1e-9)continue;const wa=a.pin?0:1/a.mass,wb=b.pin?0:1/b.mass;if(!wa&&!wb)continue;const c=(d-mechanicalTarget(e,r.time))*e.stiff/d/(wa+wb);for(const k of axes){const dv=b[k]-a[k];a[k]+=dv*c*wa;b[k]-=dv*c*wb;}}
+  // Node contacts only; no edge/face contact or solid interaction.
+  for(let i=0;i<r.nodes.length;i++)for(let j=i+1;j<r.nodes.length;j++){const a=r.nodes[i],b=r.nodes[j],d=gap(a,b),wa=a.pin?0:1/a.mass,wb=b.pin?0:1/b.mass;if(d>=.08||!wa&&!wb)continue;const u=d>1e-9?axes.map(k=>(b[k]-a[k])/d):[1,0,0],c=(.08-d)/(wa+wb);for(let k=0;k<3;k++){a[axes[k]]-=u[k]*c*wa;b[axes[k]]+=u[k]*c*wb;}}
+  for(const p of r.nodes)if(!p.pin)for(const k of axes)p[k]=Math.max(-3.8,Math.min(3.8,p[k]));
+ }
+ for(let i=0;i<r.nodes.length;i++){const p=r.nodes[i];if(p.pin){p.v=[0,0,0];continue;}p.v=axes.map((k,j)=>Math.max(-12,Math.min(12,(p[k]-old[i][j])/MECH_DT)));if(p.y<=-3.8+1e-8){contacts++;p.v[0]*=.8;p.v[2]*=.8;if(p.v[1]<0)p.v[1]=0;}}
+ return contacts;
+}
+function mechMetrics(r){
+ const map=new Map(r.nodes.map(p=>[p.id,p]));const errors=r.edges.map(e=>Math.abs(gap(map.get(e.a),map.get(e.b))-mechanicalTarget(e,r.time))/e.rest);
+ let energy=0,speed=0;for(const p of r.nodes){const v=Math.hypot(...p.v);energy+=.5*p.mass*v*v;speed+=v;}
+ return {strain:errors.reduce((a,b)=>a+b,0)/errors.length,maxStrain:Math.max(...errors),speed:speed/r.nodes.length,energy,pinned:r.nodes.filter(p=>p.pin).length,motors:r.edges.filter(e=>e.motor>0).length,floor:r.nodes.filter(p=>p.y<=-3.8+1e-8).length};
+}
+function mechApply(r,a){
+ if(!rigOK(r)||!a)return false;const p=r.nodes.find(p=>p.id===a.id),e=r.edges[a.edge];
+ if(a.op==='pin'&&p&&typeof a.value==='boolean'&&p.pin!==a.value){p.pin=a.value;p.v=[0,0,0];return true;}
+ if(a.op==='mass'&&p&&numeric(a.value,.5,3)&&p.mass!==a.value){p.mass=a.value;return true;}
+ if(a.op==='spring'&&e&&numeric(a.value,.1,.95)&&e.stiff!==a.value){e.stiff=a.value;return true;}
+ if(a.op==='motor'&&e&&numeric(a.value,0,.18)&&e.motor!==a.value){e.motor=a.value;return true;}
+ if(a.op==='kick'&&p&&!p.pin&&Number.isInteger(a.axis)&&a.axis>=0&&a.axis<3&&numeric(a.value,-2,2)&&a.value!==0){p.v[a.axis]=Math.max(-12,Math.min(12,p.v[a.axis]+a.value));return true;}
+ return false;
+}
+function mechVector(r){const m=mechMetrics(r);return [Math.min(1,m.strain),Math.min(1,m.speed/5),m.pinned/r.nodes.length,m.motors/r.edges.length,m.floor/r.nodes.length,r.nodes.reduce((s,p)=>s+p.mass,0)/r.nodes.length/3];}
+function mechanicsTick(w){
+ const m=w.mechanics;if(!m.rig&&!captureMechanics(w))return null;
+ let rng=m.seed;const rand=()=>{rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;rng=rng>>>0||1;return rng/4294967296;};
+ const r=m.rig,cycle=w.agent.cycle;let decision=null;
+ if(cycle%10===0){
+  const propose=()=>{const p=r.nodes[Math.floor(rand()*r.nodes.length)],edge=Math.floor(rand()*r.edges.length),op=MECH_OPS[Math.floor(rand()*MECH_OPS.length)];return op==='pin'?{op,id:p.id,value:!p.pin}:op==='mass'?{op,id:p.id,value:.5+rand()*2.5}:op==='spring'?{op,edge,value:.1+rand()*.85}:op==='motor'?{op,edge,value:rand()<.3?0:.04+rand()*.14}:{op,id:p.id,axis:Math.floor(rand()*3),value:rand()*4-2};};
+  const simulate=a=>{const q=clone(r);if(a&&!mechApply(q,a))return null;for(let i=0;i<12;i++)mechStep(q);m.stats.rollouts++;if(!rigOK(q))return null;const v=mechVector(q),mm=mechMetrics(q),ds=m.archive.map(x=>Math.sqrt(x.reduce((s,y,i)=>s+(y-v[i])**2,0)/6)).sort((a,b)=>a-b),k=Math.min(3,ds.length);return {score:(k?ds.slice(0,k).reduce((s,x)=>s+x,0)/k:0)+.03*Math.min(1,mm.speed)-.5*Math.max(0,mm.maxStrain-.15)-.12*(mm.pinned===q.nodes.length?1:0),metrics:mm};};
+  const baseline=simulate(null),choices=Array.from({length:w.mode==='learn'?6:1},propose),explore=rand()<.15;let best=null;
+  for(const a of choices){const v=simulate(a);if(!v)continue;const gain=v.score-(baseline?.score??0),rank=gain+.02*(m.model[a.op]?.mean||0);if(!best||(!explore&&rank>best.rank))best={a,gain,rank,metrics:v.metrics};}
+  m.stats.attempts++;const ok=!!best&&(w.mode==='random'||explore||best.gain>=.001)&&mechApply(r,best.a);
+  if(ok)m.stats.accepted++;else m.stats.rejected++;
+  if(best&&w.mode==='learn'){const q=m.model[best.a.op]||(m.model[best.a.op]={n:0,mean:0});q.n++;q.mean+=(best.gain-q.mean)*Math.max(.03,1/q.n);}
+  decision={action:best?.a||null,ok,gain:best?.gain??null,predicted:best?.metrics||null};m.seed=rng;
+ }
+ for(let i=0;i<4;i++){mechStep(r);m.stats.steps++;}
+ if(!rigOK(r))throw Error('Estado mecânico inválido');
+ if(cycle%10===0){bounded(m.archive,mechVector(r),40);bounded(m.trace,{cycle,...decision,actual:mechMetrics(r)},128);}
+ return {cycle,decision,metrics:mechMetrics(r)};
+}
+function restoreMechanics(m){
+ if(m==null)return null;
+ if(typeof m.enabled!=='boolean'||!Number.isSafeInteger(m.seed)||m.seed<1||m.seed>4294967295||m.rig!==null&&!rigOK(m.rig)||!m.stats||!['captures','steps','attempts','accepted','rejected','rollouts'].every(k=>Number.isSafeInteger(m.stats[k])&&m.stats[k]>=0)||m.stats.attempts!==m.stats.accepted+m.stats.rejected||!Array.isArray(m.archive)||m.archive.length>40||!m.archive.every(v=>Array.isArray(v)&&v.length===6&&v.every(x=>numeric(x,0,1)))||!m.model||Object.keys(m.model).length>5||!Object.entries(m.model).every(([k,v])=>MECH_OPS.includes(k)&&Number.isSafeInteger(v.n)&&v.n>0&&Number.isFinite(v.mean))||!Array.isArray(m.trace)||m.trace.length>128)throw Error('Bancada mecânica inválida');
+ return clone(m);
+}
+
+function world(i,seed){return {name:'CAIN '+String.fromCharCode(65+i),seed,agent:A.state(seed),learning:freshLearning(),mode:'learn',mission:null,reference:null,referenceReview:null,curriculum:null,archive:{},transferLog:[],material:null,materialStats:{trials:0,accepted:0,changed:0},evaluations:[],gravityActions:0,steps:0,mesh:null,mechanics:null};}
 function create(seed=17,count=4){if(!COUNTS.includes(count))throw Error('Quantidade inválida');return {schema:2,count,worlds:Array.from({length:count},(_,i)=>world(i,(seed+i*2654435761)>>>0||1))};}
 function resize(lab,count){if(!COUNTS.includes(count))throw Error('Quantidade inválida');while(lab.worlds.length<count)lab.worlds.push(world(lab.worlds.length,(lab.worlds[0].seed+lab.worlds.length*2654435761)>>>0||1));lab.count=count;return lab;}
 function targetAt(kind,x,y,z=0,mask=null){if(kind==='triangle')return y>=-1&&y<=1&&Math.abs(x)<=(1-y)/2;if(kind==='square')return Math.abs(x)<=1&&Math.abs(y)<=1;if(kind==='circle')return x*x+y*y<=1;if(kind==='star')return Math.hypot(x,y)<=.7+.3*Math.cos(5*(Math.atan2(y,x)-Math.PI/2));if(kind==='sphere3d')return x*x+y*y+z*z<=1;if(kind==='cube3d')return Math.max(Math.abs(x),Math.abs(y),Math.abs(z))<=1;if(kind==='silhouette'&&mask&&Math.abs(x)<1&&Math.abs(y)<1)return mask[Math.min(7,Math.floor((1-y)*4))*8+Math.min(7,Math.floor((x+1)*4))]>=.35;return false;}
@@ -375,9 +448,10 @@ function tick(w){
  w.steps+=actions.length;w.gravityActions+=actions.filter(a=>a.op==='world'&&a.field==='gravity').length;
  evaluate(w);reviewReference(w);if(w.material){for(const id of Object.keys(w.material.bindings))if(!s.objects.some(o=>String(o.id)===id))delete w.material.bindings[id];if(s.cycle%3===0)materialTrial(w);}
  const meshEvent=w.mesh?.enabled&&!s.visualPlane&&!w.reference?meshTick(w.mesh,s.cycle,w.mode==='learn'):null;
- if(s.cycle%25===0)remember(w);advanceCurriculum(w);return meshEvent?{...row,mesh:meshEvent}:row;
+ const mechanical=w.mechanics?.enabled&&!s.visualPlane&&!w.reference?mechanicsTick(w):null;
+ if(s.cycle%25===0)remember(w);advanceCurriculum(w);return meshEvent||mechanical?{...row,...(meshEvent?{mesh:meshEvent}:{}),...(mechanical?{mechanical}: {})}:row;
 }
-function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),referenceProvenance:clone(w.referenceProvenance||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),learning:{contextCandidate:clone(w.learning.contextCandidate?.report||null),contextActive:clone(w.learning.contextActive?.report||null),strategy:w.learning.strategy,pack:clone(w.learning.pack),neuralEnabled:w.learning.neuralEnabled,importedUses:w.learning.importedUses,experience:clone(w.learning.experience),transferTrials:w.learning.transferTrials,transferAccepted:w.learning.transferAccepted,observers:clone(w.learning.observers),observationLog:clone(w.learning.observationLog),quarantine:clone(w.learning.quarantine)},materialStats:clone(w.materialStats||null),materialBindings:w.material?Object.keys(w.material.bindings).length:0,evaluations:clone(w.evaluations),archive:clone(w.archive),mesh:clone(w.mesh)};}
+function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),referenceProvenance:clone(w.referenceProvenance||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),learning:{contextCandidate:clone(w.learning.contextCandidate?.report||null),contextActive:clone(w.learning.contextActive?.report||null),strategy:w.learning.strategy,pack:clone(w.learning.pack),neuralEnabled:w.learning.neuralEnabled,importedUses:w.learning.importedUses,experience:clone(w.learning.experience),transferTrials:w.learning.transferTrials,transferAccepted:w.learning.transferAccepted,observers:clone(w.learning.observers),observationLog:clone(w.learning.observationLog),quarantine:clone(w.learning.quarantine)},materialStats:clone(w.materialStats||null),materialBindings:w.material?Object.keys(w.material.bindings).length:0,evaluations:clone(w.evaluations),archive:clone(w.archive),mesh:clone(w.mesh),mechanics:clone(w.mechanics)};}
 function restore(lab){
  if(!lab||lab.schema!==2||!COUNTS.includes(lab.count)||!Array.isArray(lab.worlds)||lab.worlds.length<lab.count||lab.worlds.length>LIMIT)throw Error('Laboratório inválido');
  return {schema:2,count:lab.count,worlds:lab.worlds.map((w,index)=>{
@@ -388,8 +462,8 @@ function restore(lab){
   if(!w.archive||typeof w.archive!=='object'||Object.keys(w.archive).length>64||!Array.isArray(w.evaluations)||w.evaluations.length>100)throw Error('Histórico inválido');
   if(w.material&&(!Array.isArray(w.material.pixels)||w.material.pixels.length!==1024||!w.material.pixels.every(v=>Number.isInteger(v)&&v>=0&&v<=255)||!w.material.bindings||Object.keys(w.material.bindings).length>A.MAX||!Object.values(w.material.bindings).every(v=>v&&Number.isInteger(v.tile)&&v.tile>=0&&v.tile<16&&Number.isInteger(v.turn)&&v.turn>=0&&v.turn<4)))throw Error('Material inválido');
   const learning=validateLearning(w.learning);if(learning.observers.some(i=>i>=lab.worlds.length||i===index))throw Error('Professor inexistente');
-  return {...clone(w),learning,material:w.material||null,materialStats:w.materialStats||{trials:0,accepted:0,changed:0},referenceReview:w.referenceReview||null,curriculum:w.curriculum||null,transferLog:w.transferLog||[],agent,mesh:restoreMesh(w.mesh)};
+  return {...clone(w),learning,material:w.material||null,materialStats:w.materialStats||{trials:0,accepted:0,changed:0},referenceReview:w.referenceReview||null,curriculum:w.curriculum||null,transferLog:w.transferLog||[],agent,mesh:restoreMesh(w.mesh),mechanics:restoreMechanics(w.mechanics)};
  })};
 }
-const api={create,resize,meshEnable,meshApply,meshOBJ,geometryOK,meshDescriptor,fitContext,activateContext,predictContext,trainContext,initialPack,validatePack,importKnowledge,exportKnowledge,setStrategy,setNeural,examineTransfer,setObservers,observeTeachers,admitTransfers,descriptor,makeMission,startCurriculum,setMaterial,measure,missionReference,evaluate,tick,setReference,report,restore,targetAt,MISSIONS,COUNTS,LIMIT};if(typeof module!=='undefined')module.exports=api;else root.CainLab=api;
+const api={create,resize,mechanicsEnable,captureMechanics,rigOK,mechStep,mechApply,mechMetrics,meshEnable,meshApply,meshOBJ,geometryOK,meshDescriptor,fitContext,activateContext,predictContext,trainContext,initialPack,validatePack,importKnowledge,exportKnowledge,setStrategy,setNeural,examineTransfer,setObservers,observeTeachers,admitTransfers,descriptor,makeMission,startCurriculum,setMaterial,measure,missionReference,evaluate,tick,setReference,report,restore,targetAt,MISSIONS,COUNTS,LIMIT};if(typeof module!=='undefined')module.exports=api;else root.CainLab=api;
 })(globalThis);
