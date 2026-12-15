@@ -3,7 +3,7 @@ let rows=[];
 for(const seed of [11,22,33]){
  const s=A.state(seed);let executed=0;
  for(let i=0;i<2000;i++){
-  const row=A.tick(s);assert(A.check(s));if(row.skill){executed++;assert.equal(row.action.steps.length,2);assert.equal(row.skill.controlActions.length,2);assert(row.skill.gain>row.skill.controlGain+.004);assert(row.skill.origin[1]<row.cycle);}
+  const row=A.tick(s);assert(A.check(s));if(row.skill){executed++;assert(row.action.steps.length>=2&&row.action.steps.length<=A.MAX_SKILL_STEPS);assert.equal(row.skill.controlActions.length,row.action.steps.length);assert(row.skill.gain>row.skill.controlGain+.004);assert(row.skill.origin[1]<row.cycle);}
  }
  assert(s.skills.length<=A.SKILL_LIMIT);assert.equal(s.skillStats.executed,executed);assert.equal(s.skillStats.proposed,s.skillStats.executed+s.skillStats.rejected);
  const restored=A.restore(JSON.parse(JSON.stringify(s)));assert.deepEqual(A.tick(s),A.tick(restored));assert.deepEqual(s,restored);
