@@ -1,0 +1,50 @@
+name: Sincronizar instalador aprovado na raiz
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-approved-installer.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cain-approved-root
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar release aprovada e sincronizar EXE
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = 'v2.0.0-alpha.7'
+          $source = '25abd043f3957c4b2f3a4a543b1623833e98fd4f'
+          $run = gh run view 49637813049 --repo "${{ github.repository }}" --json conclusion,headSha | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $run.conclusion -ne 'success' -or $run.headSha -ne $source) { throw 'Build de origem não aprovado' }
+          git fetch origin main --tags
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((git rev-list -n 1 $tag) -ne $source) { throw 'Tag divergente' }
+          if ((git rev-parse origin/main) -ne $env:GITHUB_SHA) { throw 'Main mudou; não sobrescrever' }
+          $changed = @(git diff --name-only $source HEAD -- programa testes instaladores requirements.txt)
+          if ($changed.Count -ne 0) { throw 'Código do programa divergente da release aprovada' }
+          gh release download $tag --repo "${{ github.repository }}" --pattern CAIN-Autotelic-Setup-x64.exe --pattern SHA256.txt --dir approved
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $expected = (Get-Content approved/SHA256.txt -Raw).Trim().ToLower()
+          $exe = Get-Item approved/CAIN-Autotelic-Setup-x64.exe
+          $actual = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+          if ($expected -notmatch '^[a-f0-9]{64}$' -or $expected -ne $actual -or $exe.Length -gt 95000000) { throw 'Integridade ou tamanho inválido' }
+          Copy-Item $exe.FullName Instalar_Windows.exe -Force
+          @{version='2.0.0-alpha.7';os='windows';arch='x64';artifact='Instalar_Windows.exe';sha256=$actual;bytes=$exe.Length;status='aprovado_ci';source_commit=$source;release_tag=$tag;ci_run=49637813049} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Instalar_Windows.exe release.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'Instalador já sincronizado'; exit 0 }
+          git commit -m "Sincronizar instalador Windows Alpha 7 aprovado na raiz"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git push origin HEAD:refs/heads/main
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
