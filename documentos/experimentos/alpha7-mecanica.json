@@ -1,0 +1,163 @@
+{
+  "cycles": 7624,
+  "fixtureSteps": 1381,
+  "freeFall": true,
+  "anchor": true,
+  "springError": 0.0000050619696405629355,
+  "motorExcursion": 0.30000592391679637,
+  "floor": true,
+  "invalidRejected": true,
+  "solidAndMeshIdentical": true,
+  "restore": true,
+  "worlds": 16,
+  "rows": [
+    {
+      "seed": 1907,
+      "events": 496,
+      "maxStrain": 0.26002225590645567,
+      "motors": 3,
+      "pins": 3,
+      "stats": {
+        "captures": 1,
+        "steps": 1988,
+        "attempts": 50,
+        "accepted": 46,
+        "rejected": 4,
+        "rollouts": 314
+      },
+      "metrics": {
+        "strain": 0.00035612105437144315,
+        "maxStrain": 0.0009756878025941465,
+        "speed": 1.5876647587577881,
+        "energy": 16.598039549059273,
+        "pinned": 1,
+        "motors": 2,
+        "floor": 3
+      }
+    },
+    {
+      "seed": 1913,
+      "events": 494,
+      "maxStrain": 0.19874730783209102,
+      "motors": 1,
+      "pins": 2,
+      "stats": {
+        "captures": 1,
+        "steps": 1980,
+        "attempts": 50,
+        "accepted": 46,
+        "rejected": 4,
+        "rollouts": 318
+      },
+      "metrics": {
+        "strain": 0.020355048108969574,
+        "maxStrain": 0.020355048108969574,
+        "speed": 0,
+        "energy": 0,
+        "pinned": 2,
+        "motors": 1,
+        "floor": 2
+      }
+    },
+    {
+      "seed": 1931,
+      "events": 496,
+      "maxStrain": 0.24863919623751582,
+      "motors": 3,
+      "pins": 3,
+      "stats": {
+        "captures": 1,
+        "steps": 1988,
+        "attempts": 50,
+        "accepted": 43,
+        "rejected": 7,
+        "rollouts": 325
+      },
+      "metrics": {
+        "strain": 0.0050996731832127625,
+        "maxStrain": 0.014186468839523791,
+        "speed": 0.6611032513891133,
+        "energy": 3.968401820715154,
+        "pinned": 2,
+        "motors": 2,
+        "floor": 3
+      }
+    },
+    {
+      "seed": 1933,
+      "events": 498,
+      "maxStrain": 0.2727632381413947,
+      "motors": 1,
+      "pins": 2,
+      "stats": {
+        "captures": 1,
+        "steps": 1996,
+        "attempts": 50,
+        "accepted": 45,
+        "rejected": 5,
+        "rollouts": 314
+      },
+      "metrics": {
+        "strain": 0.000091056524775903,
+        "maxStrain": 0.000091056524775903,
+        "speed": 0.018103967916059727,
+        "energy": 0.00032790432979828835,
+        "pinned": 1,
+        "motors": 1,
+        "floor": 2
+      }
+    },
+    {
+      "seed": 1949,
+      "events": 495,
+      "maxStrain": 0.11032438492928796,
+      "motors": 3,
+      "pins": 2,
+      "stats": {
+        "captures": 1,
+        "steps": 1984,
+        "attempts": 50,
+        "accepted": 47,
+        "rejected": 3,
+        "rollouts": 332
+      },
+      "metrics": {
+        "strain": 0.00002055666382525347,
+        "maxStrain": 0.00003557514034980427,
+        "speed": 0.4159309308174881,
+        "energy": 0.6622630745632228,
+        "pinned": 0,
+        "motors": 2,
+        "floor": 3
+      }
+    },
+    {
+      "seed": 1951,
+      "events": 495,
+      "maxStrain": 0.512884463119903,
+      "motors": 3,
+      "pins": 2,
+      "stats": {
+        "captures": 1,
+        "steps": 1984,
+        "attempts": 50,
+        "accepted": 42,
+        "rejected": 8,
+        "rollouts": 319
+      },
+      "metrics": {
+        "strain": 0.003993157658339339,
+        "maxStrain": 0.011303244923989,
+        "speed": 1.3589482698607076,
+        "energy": 15.23831852515761,
+        "pinned": 1,
+        "motors": 1,
+        "floor": 3
+      }
+    }
+  ],
+  "totalPhysicsSteps": 11920,
+  "totalRollouts": 1922,
+  "totalAccepted": 269,
+  "notes": "PBD approximation, not rigid-body simulation. Fixtures manually created to verify solver. Autonomous changes on captured components; no proof of functional invention. Physics isolated from original geometry."
+}
