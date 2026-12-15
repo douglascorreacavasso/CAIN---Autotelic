@@ -145,7 +145,7 @@ for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,()=
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
 $('run').onclick=()=>{start(!running);update();};$('batch100').onclick=()=>batch(100);$('step').onclick=()=>{if(saveBlocked)return;start(false);tick();update();save();};
 $('erase').onclick=()=>{eraser=!eraser;$('erase').setAttribute('aria-pressed',String(eraser));canvas.classList.toggle('erasing',eraser);};
-$('resetView').onclick=()=>{yaw=.65;pitch=.35;zoom=1;paint();};$('frontView').onclick=()=>{yaw=0;pitch=0;zoom=1;paint();};
+$('resetView').onclick=()=>{yaw=.65;pitch=.35;zoom=1;paint();};$('frontView').onclick=()=>{yaw=0;pitch=0;zoom=1;paint();};$('multiverse').onclick=()=>{start(false);if(saveBlocked){if(!confirm('Sessão original protegida. Abrir multiverso separado?'))return;}else if(!save()&&!confirm('Falha ao salvar a sessão original. Continuar?'))return;location.href='multiverse.html';};
 $('yes').onclick=()=>{A.feedback(s,1);update();save();};$('no').onclick=()=>{A.feedback(s,-1);update();save();};
 $('more').onclick=()=>{if(saveBlocked)return;batchEnd=null;s.more=Math.min(500,s.more+100);start(true);save();};
 $('gravity').oninput=()=>{s.world.gravity=Number($('gravity').value);s.episodes=[];update();save();};
