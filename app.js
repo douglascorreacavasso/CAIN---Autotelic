@@ -51,7 +51,7 @@ $('erase').onclick=()=>{eraser=!eraser;$('erase').setAttribute('aria-pressed',St
 $('resetView').onclick=()=>{yaw=.65;pitch=.35;zoom=1;};
 $('yes').onclick=()=>{A.feedback(s,1);update();save();};$('no').onclick=()=>{A.feedback(s,-1);update();save();};
 $('more').onclick=()=>{s.more=Math.min(500,s.more+100);start(true);save();};
-$('gravity').oninput=()=>{s.world.gravity=Number($('gravity').value);update();save();};
+$('gravity').oninput=()=>{s.world.gravity=Number($('gravity').value);s.episodes=[];update();save();};
 $('mode').onchange=()=>{start(false);mode=$('mode').value;};
 $('image').onchange=()=>{const f=$('image').files[0];if(!f)return;if(f.size>20*1024*1024){$('stimulus').textContent='Imagem acima de 20 MB.';return;}const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let warm=0,brightness=0,counts=[0,0,0];for(let i=0;i<d.length;i+=4){const [r,g,b]=[d[i],d[i+1],d[i+2]];warm+=(1+(r-b)/255)/2;brightness+=(r+g+b)/765;counts[r>=g&&r>=b?0:g>=b?1:2]++;}const diversity=counts.reduce((a,n)=>a+(n?-n/256*Math.log(n/256):0),0)/Math.log(3);A.setStimulus(s,{warm:warm/256,brightness:brightness/256,diversity});$('preview').src=c.toDataURL();$('preview').hidden=false;update();save();}finally{URL.revokeObjectURL(url);}};im.onerror=()=>{URL.revokeObjectURL(url);$('stimulus').textContent='Imagem inválida.';};im.src=url;};
 $('save').onclick=()=>{save();const url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='CAIN-Autotelic-'+s.cycle+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
