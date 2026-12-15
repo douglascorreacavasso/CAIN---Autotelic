@@ -7,7 +7,7 @@ const MAX=96, DIM=9, LIMIT=600;
 const clone=x=>JSON.parse(JSON.stringify(x));
 function rnd(s){let x=s.seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0||1;return s.seed/4294967296;}
 function pick(s,a){return a[Math.floor(rnd(s)*a.length)];}
-function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,more:0,skills:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0,composed:0,compoundExecuted:0,physicalSteps:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
+function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,inbox:[],activeInput:null,inputSignal:null,more:0,skills:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0,composed:0,compoundExecuted:0,physicalSteps:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
 function inside(o,w){return ['x','y','z'].every(k=>Math.abs(o[k])+o.r<=w[k]+1e-8);}
 function validObject(o){return o&&KINDS.includes(o.kind)&&['x','y','z','r','hue'].every(k=>finite(o[k]))&&o.r>=.18&&o.r<=1.2&&o.hue>=0&&o.hue<360;}
 function fits(o,w,objects,ignore){return validObject(o)&&inside(o,w)&&objects.every(p=>p.id===ignore||Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z)>=o.r+p.r+.035-1e-8);}
@@ -95,6 +95,7 @@ function preference(s,v){
  return total?sum/(total+1):0;
 }
 function stimulusScore(s,v){
+ if(Array.isArray(s.inputSignal)&&s.inputSignal.length===2&&s.inputSignal.every(x=>Number.isFinite(x)&&x>=0&&x<=1))return 1-(Math.abs(v[2]-s.inputSignal[0])+Math.abs(v[1]-s.inputSignal[1]))/2;
  if(!s.stimulus)return 0;
  const f=s.stimulus.features;
  return 1-(Math.abs(v[4]-f.warm)+Math.abs(v[2]-f.diversity)+Math.abs(v[5]-f.brightness))/3;
@@ -240,5 +241,5 @@ function restore(raw){
  const defaults=state().skillStats;for(const k of Object.keys(defaults)){const n=s.skillStats?.[k];defaults[k]=Number.isSafeInteger(n)&&n>=0?n:0;}s.skillStats=defaults;
  return s;
 }
-const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,skillTrial,SKILL_LIMIT,MAX_SKILL_STEPS,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
+const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,stimulusScore,skillTrial,SKILL_LIMIT,MAX_SKILL_STEPS,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
 })(globalThis);
