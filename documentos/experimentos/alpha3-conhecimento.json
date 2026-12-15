@@ -1,5 +1,5 @@
 {
-  "cycles": 15901,
+  "cycles": 15951,
   "restorePairs": 36,
   "extraRestoreTicks": 72,
   "freeSummary": {
@@ -416,6 +416,14 @@
   "admitted": 0,
   "malformedRejected": 6,
   "admissionFixture": true,
+  "observation": {
+    "cycle": 200,
+    "teacher": "CAIN B",
+    "teacherCycle": 150,
+    "tested": 0,
+    "qualified": 0,
+    "reason": "São necessários três estados distintos de exploração livre."
+  },
   "worlds": 16,
   "isolated": true,
   "migration": true,
