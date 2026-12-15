@@ -1,4 +1,4 @@
-name: Windows - V2.0.0 alpha.4
+name: Windows - V2.0.0 alpha.5
 on:
   push:
     branches: [main, 'v2/laboratorio-multiverso']
@@ -37,6 +37,8 @@ jobs:
           node testes/test_laboratory.js | Tee-Object -FilePath multiverse-test.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node testes/test_knowledge.js | Tee-Object -FilePath knowledge-test.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node testes/test_context.js | Tee-Object -FilePath context-test.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Construir aplicativo
         run: |
@@ -91,12 +93,12 @@ jobs:
           node testes/test_ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Registrar resultado de memória
-        run: Copy-Item memory-test.json,visual-test.json,multiverse-test.json,knowledge-test.json release/
+        run: Copy-Item memory-test.json,visual-test.json,multiverse-test.json,knowledge-test.json,context-test.json release/
       - uses: actions/upload-artifact@v4
         with:
           name: CAIN-Autotelic-Windows-x64
           path: release/*
-      - name: Publicar Alpha 4 somente após aprovação
+      - name: Publicar Alpha 5 somente após aprovação
         if: github.ref == 'refs/heads/v2/laboratorio-multiverso'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -104,10 +106,10 @@ jobs:
           $expected = (Get-Content release/SHA256.txt -Raw).Trim()
           $actual = (Get-FileHash release/CAIN-Autotelic-Setup-x64.exe -Algorithm SHA256).Hash
           if ($expected -ne $actual) { throw 'SHA256 não confere' }
-          gh release view v2.0.0-alpha.4 *> $null
-          if ($LASTEXITCODE -eq 0) { Write-Host 'Alpha 4 já publicada; preservar artefatos originais.'; exit 0 }
+          gh release view v2.0.0-alpha.5 *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Host 'Alpha 5 já publicada; preservar artefatos originais.'; exit 0 }
           $files = @(Get-ChildItem release -File | ForEach-Object { $_.FullName })
-          gh release create v2.0.0-alpha.4 @files --target "${{ github.sha }}" --title "CAIN Autotelic V2.0 Alpha 4 — CPU e histórico" --notes "Pré-release experimental. Lote paralelo em até quatro Web Workers, histórico IndexedDB paginado, cancelamento atômico. Instalador sem assinatura própria. Não substitui a versão estável." --prerelease
+          gh release create v2.0.0-alpha.5 @files --target "${{ github.sha }}" --title "CAIN Autotelic V2.0 Alpha 5 — Aprendizado contextual" --notes "Pré-release experimental. Lote paralelo em até quatro Web Workers, histórico IndexedDB paginado, cancelamento atômico. Instalador sem assinatura própria. Não substitui a versão estável." --prerelease
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Registrar instalador candidato na raiz
@@ -118,7 +120,7 @@ jobs:
           if ($exe.Length -gt 95000000) { throw 'Installer exceeds root size limit' }
           Copy-Item $exe.FullName Instalar_Windows.exe
           $hash = (Get-FileHash Instalar_Windows.exe -Algorithm SHA256).Hash.ToLower()
-          @{version='2.0.0-alpha.4'; os='windows'; arch='x64'; artifact='Instalar_Windows.exe'; sha256=$hash; bytes=$exe.Length; status='candidato_testado_ci'; source_commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
+          @{version='2.0.0-alpha.5'; os='windows'; arch='x64'; artifact='Instalar_Windows.exe'; sha256=$hash; bytes=$exe.Length; status='candidato_testado_ci'; source_commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Instalar_Windows.exe release.json
@@ -137,12 +139,12 @@ jobs:
           if ($exe.Length -gt 95000000) { throw 'Installer exceeds root size limit' }
           Copy-Item $exe.FullName Instalar_Windows.exe
           $hash = (Get-FileHash Instalar_Windows.exe -Algorithm SHA256).Hash.ToLower()
-          @{version='2.0.0-alpha.4'; os='windows'; arch='x64'; artifact='Instalar_Windows.exe'; sha256=$hash; bytes=$exe.Length; status='candidato_testado_ci'; source_commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
-          (Get-Content index.html -Raw).Replace('Baixar instalador Windows x64 — teste 7','Baixar instalador Windows x64 — V2 alpha.4') | Set-Content -Encoding utf8 index.html
+          @{version='2.0.0-alpha.5'; os='windows'; arch='x64'; artifact='Instalar_Windows.exe'; sha256=$hash; bytes=$exe.Length; status='candidato_testado_ci'; source_commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
+          (Get-Content index.html -Raw).Replace('Baixar instalador Windows x64 — teste 7','Baixar instalador Windows x64 — V2 alpha.5') | Set-Content -Encoding utf8 index.html
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Instalar_Windows.exe release.json index.html
-          git commit -m "Registrar instalador CAIN V2 alpha.4 apos testes nativos"
+          git commit -m "Registrar instalador CAIN V2 alpha.5 apos testes nativos"
           if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
           git push origin HEAD:refs/heads/main
           if ($LASTEXITCODE -ne 0) { throw 'Push failed' }
