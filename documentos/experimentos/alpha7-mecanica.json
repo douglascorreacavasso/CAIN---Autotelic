@@ -1,6 +1,8 @@
 {
   "cycles": 7624,
-  "fixtureSteps": 1381,
+  "fixtureSteps": 2341,
+  "remoteDisplacement": 0.15819365423149276,
+  "largeFragment": true,
   "freeFall": true,
   "anchor": true,
   "springError": 0.0000050619696405629355,
