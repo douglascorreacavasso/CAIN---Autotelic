@@ -1,0 +1,123 @@
+{
+  "cycles": 10624,
+  "rows": [
+    {
+      "seed": 1777,
+      "learnBins": 50,
+      "randomBins": 32,
+      "peakFaces": 36,
+      "randomPeakFaces": 26,
+      "stats": {
+        "attempts": 501,
+        "accepted": 492,
+        "rejected": 9,
+        "reused": 12,
+        "saved": 8
+      },
+      "nodes": 41,
+      "edges": 47,
+      "faces": 15,
+      "templates": 8
+    },
+    {
+      "seed": 1783,
+      "learnBins": 48,
+      "randomBins": 38,
+      "peakFaces": 37,
+      "randomPeakFaces": 19,
+      "stats": {
+        "attempts": 501,
+        "accepted": 494,
+        "rejected": 7,
+        "reused": 19,
+        "saved": 9
+      },
+      "nodes": 42,
+      "edges": 67,
+      "faces": 18,
+      "templates": 9
+    },
+    {
+      "seed": 1787,
+      "learnBins": 48,
+      "randomBins": 37,
+      "peakFaces": 31,
+      "randomPeakFaces": 25,
+      "stats": {
+        "attempts": 501,
+        "accepted": 494,
+        "rejected": 7,
+        "reused": 14,
+        "saved": 9
+      },
+      "nodes": 39,
+      "edges": 38,
+      "faces": 6,
+      "templates": 9
+    },
+    {
+      "seed": 1789,
+      "learnBins": 47,
+      "randomBins": 35,
+      "peakFaces": 41,
+      "randomPeakFaces": 26,
+      "stats": {
+        "attempts": 501,
+        "accepted": 495,
+        "rejected": 6,
+        "reused": 23,
+        "saved": 10
+      },
+      "nodes": 42,
+      "edges": 61,
+      "faces": 17,
+      "templates": 10
+    },
+    {
+      "seed": 1801,
+      "learnBins": 47,
+      "randomBins": 35,
+      "peakFaces": 37,
+      "randomPeakFaces": 25,
+      "stats": {
+        "attempts": 501,
+        "accepted": 487,
+        "rejected": 14,
+        "reused": 21,
+        "saved": 9
+      },
+      "nodes": 41,
+      "edges": 44,
+      "faces": 7,
+      "templates": 9
+    },
+    {
+      "seed": 1811,
+      "learnBins": 49,
+      "randomBins": 30,
+      "peakFaces": 28,
+      "randomPeakFaces": 25,
+      "stats": {
+        "attempts": 501,
+        "accepted": 493,
+        "rejected": 8,
+        "reused": 18,
+        "saved": 11
+      },
+      "nodes": 42,
+      "edges": 58,
+      "faces": 20,
+      "templates": 11
+    }
+  ],
+  "learnMeanBins": 48.166666666666664,
+  "randomMeanBins": 34.5,
+  "reused": 107,
+  "saved": 56,
+  "worlds": 16,
+  "solidIdentical": true,
+  "atomicRejections": true,
+  "restore": true,
+  "exportOBJ": true,
+  "notes": "Non-solid topology; not watertightness, intersection-free mesh, physical dynamics or artistic quality. Random mode uses one proposal vs eight in learned mode; compute not equal."
+}
