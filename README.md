@@ -1,3 +1,7 @@
+# V2.0.0 alpha.2 — professor geométrico ampliado
+
+Busca por avaliação real de cobertura e precisão em sandbox, preservando exploração aleatória e reteste de operações; novas missões estrela, silhueta, cubo e esfera volumétricos experimentais. As metas 3D continuam pendentes nos ensaios. Consulte documentação e testes. Instalador anterior preservado.
+
 # CAIN Autotelic 2.0 — alfa 1 (ramo de pesquisa)
 
 O modo original é preservado. Novo laboratório opcional: 1, 4, 8 ou 16 mundos, controles independentes, relatórios JSON e PNG, referências individuais ou compartilhadas, missões planas e avaliador automático, arquivo comparativo de diversidade por mundo. Memória multiverso em IndexedDB, separada da sessão original. Não mistura agentes nem memórias automaticamente. Veja [arquitetura V2](documentos/ARQUITETURA_V2.md). A versão alfa não é homologada; instalador aprovado anterior permanece disponível.
