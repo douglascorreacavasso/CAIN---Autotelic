@@ -45,6 +45,8 @@ const n=L.admitTransfers(w);assert(n<=trial.qualified);assert.equal(w.learning.t
 assert.deepEqual(w.agent.objects,before.objects);assert.equal(w.agent.cycle,before.cycle);assert.equal(w.agent.seed,before.seed);
 const known=new Set([...w.agent.skills,...w.agent.skillMemory].map(x=>x.id));assert.equal(known.size,w.agent.skills.length+w.agent.skillMemory.length);
 assert.equal(L.admitTransfers(w),0);
+L.setObservers(lab,4,[1,3,5,7]);rejects(()=>L.setObservers(lab,4,[4]));rejects(()=>L.setObservers(lab,4,[1,2,3,5,6]));
+for(let k=0;k<50;k++)step(w);const countBefore=w.learning.transferAccepted,peer=clone(lab.worlds[1]);const observation=L.observeTeachers(lab,4);assert(observation&&observation.cycle===200);assert.equal(w.learning.transferAccepted,countBefore);assert.deepEqual(lab.worlds[1],peer);assert.equal(L.observeTeachers(lab,4),null);assert.equal(w.learning.observerCursor,1);
 const saved=L.restore(clone(lab));assert.deepEqual(saved,lab);L.resize(saved,4);assert.equal(saved.worlds.length,16);L.resize(saved,16);assert.deepEqual(saved,lab);
 const other=clone(saved.worlds[1]);step(saved.worlds[0]);assert.deepEqual(saved.worlds[1],other);
 // Synthetic approval fixture tests the admission code, not autonomous qualification.
@@ -54,4 +56,4 @@ const invalid=clone(lab);invalid.worlds[0].learning.novelty=[[99]];rejects(()=>L
 const avg=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length;
 const freeSummary=Object.fromEntries(['original','balanced','warm'].map(mode=>{const a=free.filter(x=>x.mode===mode);return [mode,{bins:avg(a,'bins'),extremes:avg(a,'extremes'),gravity:avg(a,'gravity'),discoveries:avg(a,'discoveries'),importedUses:a.reduce((s,x)=>s+x.importedUses,0)}];}));
 const missionSummary=Object.fromEntries(['cold','warm','neural'].map(mode=>{const a=missions.filter(x=>x.mode===mode);return [mode,{late:avg(a,'late'),best:avg(a,'best'),completed:a.filter(x=>x.complete!==null).length,importedUses:a.reduce((s,x)=>s+x.importedUses,0)}];}));
-console.log(JSON.stringify({cycles,restorePairs,extraRestoreTicks:restorePairs*2,freeSummary,missionSummary,free,missions,transfer:trial,admitted:n,malformedRejected:6,admissionFixture:true,worlds:16,isolated:true,migration:true,roundtrip:true}));
+console.log(JSON.stringify({cycles,restorePairs,extraRestoreTicks:restorePairs*2,freeSummary,missionSummary,free,missions,transfer:trial,admitted:n,malformedRejected:6,admissionFixture:true,observation,worlds:16,isolated:true,migration:true,roundtrip:true}));
