@@ -3,21 +3,69 @@ const A=Autotelic,L=CainLab,$=id=>document.getElementById(id);
 let lab=L.create(17,4),db=null,ready=false,active=new Set(),ends=new Map(),cards=[],cursor=0,busy=false,lastPaint=0,savePending=false,storageError=false;
 const label={triangle:'Triângulo',square:'Quadrado',circle:'Círculo',star:'Estrela',silhouette:'Silhueta',sphere3d:'Esfera 3D',cube3d:'Cubo 3D'};
 function status(t){$('storageStatus').textContent=t;}
-function openDB(){return new Promise((ok,fail)=>{const q=indexedDB.open('cain-autotelic-multiverse',1);q.onupgradeneeded=()=>q.result.createObjectStore('sessions');q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);});}
+let lineage=crypto.randomUUID(),pending=[],journalCount=0,parallel=null,imports=0,exporting=false;
+function openDB(){return new Promise((ok,fail)=>{const q=indexedDB.open('cain-autotelic-multiverse',2);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('sessions'))q.result.createObjectStore('sessions');if(!q.result.objectStoreNames.contains('journal'))q.result.createObjectStore('journal',{keyPath:'id',autoIncrement:true});};q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);});}
+function readMeta(key,store='sessions'){return new Promise((ok,fail)=>{const q=key===null?db.transaction(store).objectStore(store).count():db.transaction(store).objectStore(store).get(key);q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);});}
+function journalStatus(){$('journalStatus').textContent=journalCount+' registros gravados · '+pending.length+' aguardando gravação';}
+function envelope(w,index,event){return {...event,worldIndex:index,worldName:w.name,seed:w.seed,lineage};}
+function recordedTick(w,i){
+ const before=A.observe(w.agent),context=w.mission?.status==='pending'?'mission:'+w.mission.kind:w.reference?'reference':'free';
+ const row=L.tick(w);pending.push(envelope(w,i,{cycle:w.agent.cycle,context,mode:w.mode,action:row.action,ok:row.ok,before,after:A.observe(w.agent)}));L.observeTeachers(lab,i);
+ if(pending.length>=2000){active.clear();ends.clear();save();}
+ return row;
+}
+function persist(next,events,nextLineage=lineage){return new Promise((ok,fail)=>{const tx=db.transaction(['sessions','journal'],'readwrite');const sessions=tx.objectStore('sessions'),journal=tx.objectStore('journal');sessions.put(next,'lab');sessions.put(nextLineage,'lineage');for(const row of events)journal.add(row);tx.oncomplete=ok;tx.onerror=()=>fail(tx.error);tx.onabort=()=>fail(tx.error||Error('Transação cancelada'));});}
+async function exportJournal(){
+ if(!ready||!db||exporting||parallel)return;exporting=true;
+ try{if(!(await save()))throw Error('Salve os registros antes de exportar.');const after=Number($('journalAfter').value||0);if(!Number.isSafeInteger(after)||after<0)throw Error('Cursor inválido');
+ const rows=await new Promise((ok,fail)=>{const a=[],q=db.transaction('journal').objectStore('journal').openCursor(IDBKeyRange.lowerBound(after,true));q.onerror=()=>fail(q.error);q.onsuccess=()=>{const c=q.result;if(!c||a.length>=5000){ok(a);return;}a.push(c.value);c.continue();};});
+ const next=rows.length?rows[rows.length-1].id:after;download({schema:'cain-journal-1',after,nextAfter:next,count:rows.length,records:rows},'CAIN-historico-'+after+'-'+next+'.json');$('journalAfter').value=String(next);status(rows.length+' registros exportados; cursor '+next);
+ }catch(e){status('Histórico: '+e.message);}finally{exporting=false;}
+}
+function lockParallel(on){$('grid').inert=on;$('tools').inert=on;$('back').disabled=on;$('cancelParallel').disabled=!on;}
+function cancelParallel(){if(!parallel||parallel.committing)return;parallel.cancelled=true;for(const job of parallel.jobs)job.cancel();}
+function workerJob(p,index,world){
+ return new Promise((ok,fail)=>{
+  if(p.cancelled)return fail(Error('Lote cancelado'));
+  const worker=new Worker('multiverse-worker.js'),job={cancel:()=>finish(Error('Lote cancelado'))};let done=false;
+  const timeout=setTimeout(()=>finish(Error('Worker excedeu 180 segundos')),180000);
+  function finish(error,value){if(done)return;done=true;clearTimeout(timeout);worker.terminate();p.jobs.delete(job);error?fail(error):ok(value);}
+  p.jobs.add(job);worker.onerror=e=>finish(Error(e.message||'Falha no worker'));worker.onmessage=e=>{const v=e.data;if(!v?.ok||v.index!==index||v.world?.agent?.cycle!==world.agent.cycle+100||!Array.isArray(v.events)||v.events.length!==100){finish(Error(v?.error||'Resposta inválida'));return;}finish(null,v);};worker.postMessage({index,world,cycles:100});
+ });
+}
+async function parallelBatch(){
+ if(!ready||parallel||imports||exporting||!db)return;
+ if(lab.worlds.slice(0,lab.count).some(w=>w.learning.observers.length)){status('Desative os professores automáticos nos mundos visíveis para o lote paralelo. Use o modo intercalado para observação.');return;}
+ if(typeof Worker!=='function'){status('Web Workers indisponíveis; use lote intercalado.');return;}
+ active.clear();ends.clear();const p={jobs:new Set(),cancelled:false,committing:false};parallel=p;lockParallel(true);const start=performance.now();
+ try{
+  if(!(await save(true)))throw Error('Checkpoint inicial não gravado');
+  if(p.cancelled)throw Error('Lote cancelado');
+  const next=structuredClone(lab),events=[],count=lab.count,lanes=Math.max(1,Math.min(count,4,navigator.hardwareConcurrency||2));let cursor=0,complete=0;
+  $('parallelStatus').textContent='0/'+count+' mundos · '+lanes+' workers';
+  async function lane(){while(!p.cancelled&&cursor<count){const i=cursor++,v=await workerJob(p,i,next.worlds[i]);next.worlds[i]=v.world;for(const event of v.events)events.push(envelope(v.world,i,event));complete++;$('parallelStatus').textContent=complete+'/'+count+' mundos calculados · '+lanes+' workers';}}
+  await Promise.all(Array.from({length:lanes},lane));if(p.cancelled||complete!==count)throw Error('Lote cancelado');
+  const checked=L.restore(next);events.sort((a,b)=>a.worldIndex-b.worldIndex||a.cycle-b.cycle);p.committing=true;$('cancelParallel').disabled=true;
+  await persist(checked,events);lab=checked;journalCount+=events.length;journalStatus();build();
+  $('parallelStatus').textContent='Concluído: '+events.length+' ciclos · '+lanes+' workers · '+((performance.now()-start)/1000).toFixed(2)+' s';status('Lote paralelo e histórico gravados');
+ }catch(e){p.cancelled=true;for(const job of p.jobs)job.cancel();$('parallelStatus').textContent='Lote não aplicado: '+e.message;}
+ finally{parallel=null;lockParallel(false);refresh();}
+}
+$('parallelBatch').onclick=parallelBatch;$('cancelParallel').onclick=cancelParallel;$('exportJournal').onclick=exportJournal;
 function readDB(){return new Promise((ok,fail)=>{const q=db.transaction('sessions').objectStore('sessions').get('lab');q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);});}
-async function save(){if(!ready||!db||storageError)return false;while(savePending)await new Promise(r=>setTimeout(r,25));savePending=true;try{await new Promise((ok,fail)=>{const tx=db.transaction('sessions','readwrite');tx.objectStore('sessions').put(lab,'lab');tx.oncomplete=ok;tx.onerror=()=>fail(tx.error);tx.onabort=()=>fail(tx.error);});status('Memória local salva · '+lab.worlds.length+' mundos');return true;}catch(e){status('Falha ao salvar; exporte backup. '+e.message);return false;}finally{savePending=false;}}
+async function save(internal=false){if(!ready||!db||storageError||parallel&&internal!==true)return false;while(savePending)await new Promise(r=>setTimeout(r,25));savePending=true;const events=pending.slice();try{await persist(lab,events);pending.splice(0,events.length);journalCount+=events.length;journalStatus();status('Memória local salva · '+lab.worlds.length+' mundos');return true;}catch(e){active.clear();ends.clear();status('Falha ao salvar; execução pausada. Exporte backup. '+e.message);return false;}finally{savePending=false;}}
 function download(data,name,type='application/json'){const url=URL.createObjectURL(data instanceof Blob?data:new Blob([JSON.stringify(data,null,2)],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function filename(w){return w.name.replace(/[^a-zA-Z0-9_-]+/g,'_')||'CAIN';}
 function pause(i){active.delete(i);ends.delete(i);}
-function run(i){if(ready)active.add(i);}
+function run(i){if(ready&&!parallel&&pending.length<2000)active.add(i);}
 function setMission(i){pause(i);lab.worlds[i].curriculum=null;try{L.makeMission(lab.worlds[i],$('shape').value,Number($('repeat').value));}catch(e){status(lab.worlds[i].name+': '+e.message);}}
 function free(i){pause(i);const w=lab.worlds[i];w.mission=null;w.curriculum=null;w.agent.visualPlane=false;w.agent.visualRef=w.reference;w.agent.episodes=[];w.archive={};}
-async function inputRef(file){const base=await decodeReference(file);if(base.pixels&&$('neural').checked){status('DINOv2: inferência local...');const response=await fetch('/perceive',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file,signal:AbortSignal.timeout(90000)});if(!response.ok)throw Error('DINOv2 indisponível ('+response.status+'). Instale o pacote opcional ou desmarque a opção neural.');const result=await response.json();if(!A.validVisual(result.reference))throw Error('Mapa neural inválido');return {...base,ref:result.reference,provenance:result.provenance};}return base;}
+async function inputRef(file){imports++;try{const base=await decodeReference(file);if(base.pixels&&$('neural').checked){status('DINOv2: inferência local...');const response=await fetch('/perceive',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file,signal:AbortSignal.timeout(90000)});if(!response.ok)throw Error('DINOv2 indisponível ('+response.status+'). Instale o pacote opcional ou desmarque a opção neural.');const result=await response.json();if(!A.validVisual(result.reference))throw Error('Mapa neural inválido');return {...base,ref:result.reference,provenance:result.provenance};}return base;}finally{imports--;}}
 function decodeReference(file){return new Promise((ok,fail)=>{if(!file||file.size>20*1024*1024)return fail(Error('Arquivo acima de 20 MB ou ausente.'));
  if(file.name.toLowerCase().endsWith('.json')){file.text().then(t=>{const v=JSON.parse(t),ref=v.reference||v;if(!A.validVisual(ref))throw Error('JSON sem mapa visual válido');ok({ref,pixels:null});}).catch(fail);return;}
  const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.drawImage(im,0,0,16,16);const pixels=Array.from(g.getImageData(0,0,16,16).data);ok({ref:A.visualFromPixels(pixels),pixels});}catch(e){fail(e);}finally{URL.revokeObjectURL(url);}};im.onerror=()=>{URL.revokeObjectURL(url);fail(Error('Imagem inválida'));};im.src=url;});}
 function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b;}
-function action(i,fn){if(!ready)return;pause(i);try{fn(lab.worlds[i]);refresh();save();}catch(e){status(lab.worlds[i].name+': '+e.message);}}
+function action(i,fn){if(!ready||parallel)return;pause(i);try{fn(lab.worlds[i]);refresh();save();}catch(e){status(lab.worlds[i].name+': '+e.message);}}
 function build(){
  $('count').value=lab.count;$('grid').style.setProperty('--columns',lab.count===1?1:lab.count===4?2:4);$('grid').replaceChildren();cards=[];
  for(let i=0;i<lab.count;i++){const w=lab.worlds[i],el=document.createElement('section');el.className='worldCard';el.dataset.world=String(i);
@@ -25,7 +73,7 @@ function build(){
  const canvas=document.createElement('canvas');canvas.width=480;canvas.height=360;canvas.setAttribute('aria-label','Palco '+w.name);
  const commands=document.createElement('div');commands.className='commands';const toggle=button('Iniciar',()=>{active.has(i)?pause(i):run(i);refresh();});
  const mode=document.createElement('select');for(const [v,t] of [['learn','Autotélico'],['random','Controle aleatório']]){const o=document.createElement('option');o.value=v;o.textContent=t;mode.append(o);}mode.value=w.mode;mode.onchange=()=>{pause(i);w.mode=mode.value;w.agent.episodes=[];refresh();};
- commands.append(toggle,button('Passo',()=>{pause(i);if(ready){L.tick(w);L.observeTeachers(lab,i);save();}refresh();}),button('Missão',()=>{setMission(i);refresh();save();}),button('Livre',()=>{free(i);refresh();save();}),button('Sem referência',()=>action(i,w=>{free(i);w.reference=null;w.referenceReview=null;w.referenceProvenance=null;w.agent.visualRef=null;w.agent.episodes=[];})),mode,button('＋',()=>{A.feedback(w.agent,1);refresh();}),button('−',()=>{A.feedback(w.agent,-1);refresh();}),button('JSON',()=>download({schema:2,world:w},filename(w)+'-sessao.json')),button('Relatório',()=>download(L.report(w),filename(w)+'-relatorio.json')),button('PNG',()=>canvas.toBlob(blob=>{if(blob)download(blob,filename(w)+'-'+w.agent.cycle+'.png','image/png');})));
+ commands.append(toggle,button('Passo',()=>{pause(i);if(ready&&!parallel&&pending.length<2000){recordedTick(w,i);save();}refresh();}),button('Missão',()=>{setMission(i);refresh();save();}),button('Livre',()=>{free(i);refresh();save();}),button('Sem referência',()=>action(i,w=>{free(i);w.reference=null;w.referenceReview=null;w.referenceProvenance=null;w.agent.visualRef=null;w.agent.episodes=[];})),mode,button('＋',()=>{A.feedback(w.agent,1);refresh();}),button('−',()=>{A.feedback(w.agent,-1);refresh();}),button('JSON',()=>download({schema:2,world:w},filename(w)+'-sessao.json')),button('Relatório',()=>download(L.report(w),filename(w)+'-relatorio.json')),button('PNG',()=>canvas.toBlob(blob=>{if(blob)download(blob,filename(w)+'-'+w.agent.cycle+'.png','image/png');})));
  const file=document.createElement('input');file.type='file';file.accept='image/*,.json';file.title='Referência individual';file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;try{const {ref,pixels,provenance}=await inputRef(f);pause(i);L.setReference(w,ref);w.referenceProvenance=provenance||null;if(pixels)L.setMaterial(w,pixels);refresh();save();}catch(e){status(e.message);}};
  const knowledge=document.createElement('div');knowledge.className='commands knowledge';
  const strategy=document.createElement('select');strategy.setAttribute('aria-label','Estratégia criativa');for(const [v,t] of [['original','Original'],['balanced','Novidade equilibrada']]){const o=document.createElement('option');o.value=v;o.textContent=t;strategy.append(o);}strategy.onchange=()=>action(i,w=>L.setStrategy(w,strategy.value));
@@ -54,7 +102,7 @@ $('count').onchange=()=>{if(!ready)return;const n=Number($('count').value);for(c
 $('runAll').onclick=()=>all(run);$('pauseAll').onclick=()=>{active.clear();ends.clear();refresh();save();};$('batchAll').onclick=()=>all(i=>{ends.set(i,lab.worlds[i].agent.cycle+100);run(i);});$('missionAll').onclick=()=>{if(ready){all(setMission);save();}};$('curriculumAll').onclick=()=>{if(ready){all(i=>{pause(i);L.startCurriculum(lab.worlds[i]);});save();}};$('freeAll').onclick=()=>{if(ready){all(free);save();}};
 $('commonImage').onchange=async()=>{const f=$('commonImage').files[0];$('commonImage').value='';if(!f||!ready)return;try{const {ref,pixels,provenance}=await inputRef(f);all(i=>{pause(i);L.setReference(lab.worlds[i],ref);lab.worlds[i].referenceProvenance=provenance||null;if(pixels)L.setMaterial(lab.worlds[i],pixels);});save();}catch(e){status(e.message);}};
 $('seedAll').onclick=()=>{if(!ready)return;let n=0;for(let i=0;i<lab.count;i++){pause(i);try{L.importKnowledge(lab.worlds[i]);n++;}catch(e){/* existing memory preserved */}}refresh();save();status(n+' mundos inicializados; mundos em uso preservados');};$('saveLab').onclick=save;$('reportAll').onclick=()=>download({schema:2,worlds:lab.worlds.map(L.report)},'CAIN-comparacao.json');$('backupLab').onclick=()=>download(lab,'CAIN-multiverso-backup.json');
-$('restoreLab').onchange=async()=>{const f=$('restoreLab').files[0];$('restoreLab').value='';if(!f)return;try{if(f.size>60*1024*1024)throw Error('Backup acima de 60 MB');const v=L.restore(JSON.parse(await f.text()));if(!confirm('Substituir o laboratório? Exporte um backup antes.'))return;active.clear();ends.clear();lab=v;storageError=false;ready=true;build();save();}catch(e){status('Backup recusado: '+e.message);}};
+$('restoreLab').onchange=async()=>{const f=$('restoreLab').files[0];$('restoreLab').value='';if(!f)return;try{if(f.size>60*1024*1024)throw Error('Backup acima de 60 MB');const v=L.restore(JSON.parse(await f.text()));if(parallel||!confirm('Substituir o laboratório? Exporte um backup antes.'))return;active.clear();ends.clear();if(ready&&!(await save()))throw Error('Histórico pendente não gravado');lab=v;lineage=crypto.randomUUID();storageError=false;ready=true;build();save();}catch(e){status('Backup recusado: '+e.message);}};
 $('back').onclick=async()=>{active.clear();if(!storageError&&ready){while(savePending)await new Promise(r=>setTimeout(r,30));if(!(await save())&&!confirm('Falha ao salvar. Voltar mesmo assim?'))return;}location.href='lab.html';};
-function loop(t){if(ready&&active.size){const stop=performance.now()+12;let n=0;while(active.size&&n<16&&performance.now()<stop){const i=cursor++%lab.count;if(!active.has(i)){n++;continue;}const w=lab.worlds[i];try{L.tick(w);L.observeTeachers(lab,i);if(ends.has(i)&&w.agent.cycle>=ends.get(i)){pause(i);if(!active.size)save();}}catch(e){pause(i);status(w.name+': '+e.message);}n++;}}if(t-lastPaint>150){lastPaint=t;refresh();}requestAnimationFrame(loop);}
-(async()=>{try{db=await openDB();const old=await readDB();if(old)lab=L.restore(old);ready=true;status('Memória local pronta');build();setInterval(()=>{if(active.size)save();},10000);requestAnimationFrame(loop);}catch(e){storageError=true;status('Memória protegida: '+e.message+' · restaure um backup.');}})();
+function loop(t){if(ready&&active.size){const stop=performance.now()+12;let n=0;while(active.size&&n<16&&performance.now()<stop){const i=cursor++%lab.count;if(!active.has(i)){n++;continue;}const w=lab.worlds[i];try{recordedTick(w,i);if(ends.has(i)&&w.agent.cycle>=ends.get(i)){pause(i);if(!active.size)save();}}catch(e){pause(i);status(w.name+': '+e.message);}n++;}}if(t-lastPaint>150){lastPaint=t;refresh();}requestAnimationFrame(loop);}
+(async()=>{try{db=await openDB();const old=await readDB();if(old)lab=L.restore(old);lineage=await readMeta('lineage')||lineage;journalCount=await readMeta(null,'journal');journalStatus();ready=true;status('Memória local pronta');build();setInterval(()=>{if(active.size)save();},10000);requestAnimationFrame(loop);}catch(e){storageError=true;status('Memória protegida: '+e.message+' · restaure um backup.');}})();
