@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict'),A=require('../programa/motores/core'),L=require('../programa/motores/laboratory');
+const lab=L.create(17,4);L.resize(lab,8);L.resize(lab,16);assert.equal(lab.worlds.length,16);L.resize(lab,4);assert.equal(lab.worlds.length,16);
+let cycles=0;for(const w of lab.worlds){for(let i=0;i<200;i++){L.tick(w);assert(A.check(w.agent));cycles++;}}
+assert.equal(new Set(lab.worlds.map(w=>w.agent.seed)).size,16);
+const copy=L.restore(JSON.parse(JSON.stringify(lab)));assert.deepEqual(copy,lab);const before=JSON.stringify(copy.worlds[1]);L.tick(copy.worlds[0]);assert.equal(JSON.stringify(copy.worlds[1]),before);
+const z=L.create(8,1).worlds[0];L.makeMission(z,'square',1);assert.equal(L.measure(z.agent,z.mission).coverage,0);
+// Synthetic geometry fixture, not an autonomous solution.
+for(let i=0;i<6;i++)for(let j=0;j<6;j++)assert(A.apply(z.agent,{op:'new',object:{kind:'cube',r:.68,x:i-2.5,y:j-2.5,z:((i+j)%2? .6:-.6),hue:100}}).ok,'fixture overlap');
+const achieved=L.measure(z.agent,z.mission);assert(achieved.coverage>=.75&&achieved.precision>=.8,JSON.stringify({coverage:achieved.coverage,precision:achieved.precision}));
+z.agent.world.x=12;z.agent.world.y=12;assert.deepEqual(L.measure(z.agent,z.mission),achieved);
+for(let i=0;i<3;i++){z.agent.cycle++;L.evaluate(z);}assert.equal(z.mission.status,'complete');assert.equal(z.mission.solutions.length,1);for(let i=0;i<10;i++){z.agent.cycle++;L.evaluate(z);}assert.equal(z.mission.solutions.length,1);
+console.log(JSON.stringify({cycles,worlds:16,isolated:true,resizePreserves:true,deterministicRestore:true,missionFixture:{coverage:achieved.coverage,precision:achieved.precision},autoFeedback:true,noDuplicate:true}));
