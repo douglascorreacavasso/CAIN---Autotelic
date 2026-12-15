@@ -1,4 +1,4 @@
-name: Windows - V0.1.2 teste 6
+name: Windows - V0.1.2 teste 7
 on:
   push:
     branches: [main, 'ptsa/estrutura-cain-20261215']
@@ -29,6 +29,9 @@ jobs:
           node testes/test_skills.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node testes/test_composition.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node testes/test_memory.js | Tee-Object -FilePath memory-test.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Construir aplicativo
         run: |
           python -m pip install -r requirements.txt pyinstaller
@@ -81,6 +84,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node testes/test_ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Registrar resultado de memória
+        run: Copy-Item memory-test.json release/
       - uses: actions/upload-artifact@v4
         with:
           name: CAIN-Autotelic-Windows-x64
@@ -90,12 +95,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.1.2-test6 *> $null
+          gh release view v0.1.2-test7 *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create v0.1.2-test6 --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - teste 6 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Motor criativo preservado. Controle de estímulos, busca, filtros e relatório." --prerelease
+            gh release create v0.1.2-test7 --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - teste 7 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Memória histórica com recuperação validada. Controle de estímulos preservado." --prerelease
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          gh release upload v0.1.2-test6 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png release/cain-inicial.png release/cain-janela-menor.png release/cain-windows-inicial.png release/cain-windows-50.png release/entrada-flutuando.png release/historico-entradas.png release/intake-test.json release/control-test.json release/controle-estimulos.png release/relatorio-estimulos-exemplo.json
+          gh release upload v0.1.2-test7 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png release/cain-inicial.png release/cain-janela-menor.png release/cain-windows-inicial.png release/cain-windows-50.png release/entrada-flutuando.png release/historico-entradas.png release/intake-test.json release/control-test.json release/controle-estimulos.png release/relatorio-estimulos-exemplo.json release/memory-test.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Registrar instalador candidato na raiz
         if: github.ref == 'refs/heads/ptsa/estrutura-cain-20261215'
@@ -105,11 +111,31 @@ jobs:
           if ($exe.Length -gt 95000000) { throw 'Installer exceeds root size limit' }
           Copy-Item $exe.FullName Instalar_Windows.exe
           $hash = (Get-FileHash Instalar_Windows.exe -Algorithm SHA256).Hash.ToLower()
-          @{version='0.1.2-test6'; os='windows'; arch='x64'; artifact='Instalar_Windows.exe'; sha256=$hash; bytes=$exe.Length; status='candidato_testado_ci'; source_commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
+          @{version='0.1.2-test7'; os='windows'; arch='x64'; artifact='Instalar_Windows.exe'; sha256=$hash; bytes=$exe.Length; status='candidato_testado_ci'; source_commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Instalar_Windows.exe release.json
           git commit -m "Registrar instalador CAIN apos testes nativos"
           if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
           git push origin HEAD:refs/heads/ptsa/estrutura-cain-20261215
+          if ($LASTEXITCODE -ne 0) { throw 'Push failed' }
+
+      - name: Atualizar instalador aprovado na raiz
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          git fetch origin main
+          if ((git rev-parse origin/main) -ne $env:GITHUB_SHA) { Write-Host 'Main avançou; instalador preservado na release, raiz não alterada.'; exit 0 }
+          $exe = Get-Item release/CAIN-Autotelic-Setup-x64.exe
+          if ($exe.Length -gt 95000000) { throw 'Installer exceeds root size limit' }
+          Copy-Item $exe.FullName Instalar_Windows.exe
+          $hash = (Get-FileHash Instalar_Windows.exe -Algorithm SHA256).Hash.ToLower()
+          @{version='0.1.2-test7'; os='windows'; arch='x64'; artifact='Instalar_Windows.exe'; sha256=$hash; bytes=$exe.Length; status='candidato_testado_ci'; source_commit=$env:GITHUB_SHA} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
+          (Get-Content index.html -Raw).Replace('Baixar instalador Windows x64 — teste 6','Baixar instalador Windows x64 — teste 7') | Set-Content -Encoding utf8 index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Instalar_Windows.exe release.json index.html
+          git commit -m "Registrar instalador CAIN teste 7 apos testes nativos"
+          if ($LASTEXITCODE -ne 0) { throw 'Commit failed' }
+          git push origin HEAD:refs/heads/main
           if ($LASTEXITCODE -ne 0) { throw 'Push failed' }
