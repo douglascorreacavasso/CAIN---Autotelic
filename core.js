@@ -177,17 +177,20 @@ function learnEpisode(s,t,before,after,goalId){
 }
 function selectSkill(s,before,primitive){
  if(!s.skills.length||rnd(s)>=.3)return null;
- const possible=s.skills.slice().sort((a,b)=>(a.tests? a.mean:.015)+.03/Math.sqrt(a.tests+1) < (b.tests?b.mean:.015)+.03/Math.sqrt(b.tests+1)?1:-1).slice(0,6);
+ const score=x=>(x.tests?x.mean:.015)+.03/Math.sqrt(x.tests+1);
+ const possible=s.skills.slice().sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id)).slice(0,6);
  const skill=pick(s,possible);s.skillStats.proposed++;
  const trial=skillTrial(s,skill.steps);skill.tests++;
  const base=distance(before,s.goal.vector);
- // Compare with the actual one-step alternative in the same starting state.
- const control={world:{...s.world},objects:s.objects.map(o=>({...o})),serial:s.serial};
+ // Equal horizon: two primitive decisions, each with its own physics step.
+ // The control uses its own RNG copy, without learning or altering live state.
+ const control={...s,world:{...s.world},objects:s.objects.map(o=>({...o}))};
  apply(control,primitive);physics(control);
+ const second=select(control,observe(control),'learn');apply(control,second);physics(control);
  const controlGain=base-distance(observe(control),s.goal.vector);
  const gain=trial.ok?base-distance(trial.after,s.goal.vector):0;
  const win=trial.ok&&gain>.008&&gain>controlGain+.004;
- skill.mean+=(gain-skill.mean)/skill.tests;if(win){skill.wins++;s.skillStats.executed++;return {skill,trial,gain,controlGain};}
+ skill.mean+=(gain-skill.mean)/skill.tests;if(win){skill.wins++;s.skillStats.executed++;return {skill,trial,gain,controlGain,controlActions:[primitive,second]};}
  s.skillStats.rejected++;return null;
 }
 
@@ -212,11 +215,11 @@ function tick(s,mode='learn'){
  if(old>=.035&&d<.035)s.stats.goalHits++;
  s.stats.attempts++;s.stats[out.ok?'accepted':'blocked']++;if(out.ok)s.stats.roomChanges+=chosen?chosen.trial.actions.filter(x=>x.op==='world').length:a.op==='world'?1:0;
  if(out.ok)boundedPush(s.archive,after,LIMIT);
- const row={cycle:s.cycle,action:chosen?{op:'skill',steps:chosen.trial.actions}:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:chosen?null:distance(p,after),...(chosen?{skill:{id:chosen.skill.id,gain:chosen.gain,controlGain:chosen.controlGain,origin:chosen.skill.origin}}:{})};
+ const row={cycle:s.cycle,action:chosen?{op:'skill',steps:chosen.trial.actions}:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:chosen?null:distance(p,after),...(chosen?{skill:{id:chosen.skill.id,gain:chosen.gain,controlGain:chosen.controlGain,controlActions:chosen.controlActions,origin:chosen.skill.origin}}:{})};
  boundedPush(s.trace,row,250);s.last=row;return row;
 }
 function feedback(s,sign){if(sign!==1&&sign!==-1)return false;boundedPush(s.feedback,{vector:observe(s),sign,cycle:s.cycle},100);s.stats.feedback++;return true;}
-function erase(s,id){const out=apply(s,{op:'erase',id});if(out.ok){s.stats.erased++;boundedPush(s.trace,{cycle:s.cycle,key:'observador:erase',ok:true,reason:'remoção manual',id},250);}return out.ok;}
+function erase(s,id){const out=apply(s,{op:'erase',id});if(out.ok){s.episodes=[];s.stats.erased++;boundedPush(s.trace,{cycle:s.cycle,key:'observador:erase',ok:true,reason:'remoção manual',id},250);}return out.ok;}
 function setStimulus(s,f){if(!f||!['warm','diversity','brightness'].every(k=>finite(f[k])&&f[k]>=0&&f[k]<=1))return false;s.stimulus={features:{warm:f.warm,diversity:f.diversity,brightness:f.brightness}};return true;}
 function restore(raw){
  if(!raw||raw.version!==1||!raw.world||!Array.isArray(raw.objects)||raw.objects.length>MAX||!ROOM.every(k=>finite(raw.world[k])&&raw.world[k]>=(k==='gravity'?0:4)&&raw.world[k]<=12))throw Error('sessão inválida');
