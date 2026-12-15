@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),A=require('./core');
+const assert=require('node:assert/strict'),A=require('../programa/motores/core');
 let reports=[];
 for(const seed of [17,29,47]){
  const s=A.state(seed);let maxDepth=1,maxSteps=2,compound=0,compositions=0;
