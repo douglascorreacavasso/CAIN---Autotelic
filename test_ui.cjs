@@ -58,25 +58,26 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   const image=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.fillStyle='#f05020';g.fillRect(0,0,16,16);return c.toDataURL().split(',')[1];});
   await page.locator('#image').setInputFiles([
    {name:'foto.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')},
+   {name:'foto2.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')},
    {name:'dados.csv',mimeType:'text/csv',buffer:Buffer.from('nome,valor\nesfera,12\nanel,4')},
    {name:'desconhecido.bin',mimeType:'application/octet-stream',buffer:Buffer.from([1,2,3,4])}
   ]);
   await page.waitForFunction(()=>document.querySelector('[data-status="flying"]')!==null);
   await page.screenshot({path:'release/entrada-flutuando.png'});
-  await page.waitForFunction(()=>document.querySelectorAll('[data-status="ready"]').length===2&&document.querySelectorAll('[data-status="metadata"]').length===1,{},{timeout:30000});
+  await page.waitForFunction(()=>document.querySelectorAll('[data-status="ready"]').length===3&&document.querySelectorAll('[data-status="metadata"]').length===1,{},{timeout:30000});
   await page.locator('#freeText').fill('Dados adicionais: azul azul esfera');
   await page.click('#sendText');
-  await page.waitForFunction(()=>document.querySelectorAll('[data-status="ready"]').length===3);
+  await page.waitForFunction(()=>document.querySelectorAll('[data-status="ready"]').length===4);
   await page.click('#batch100');
   await page.waitForFunction(()=>document.getElementById('status').textContent==='PAUSADO'&&Number(document.querySelector('#metrics .metric strong').textContent)===200,{},{timeout:60000});
   const fed=await page.evaluate(()=>JSON.parse(localStorage.getItem('cain-autotelic-v1')));
-  assert.deepEqual(fed.inbox.map(x=>x.name),['foto.png','dados.csv','desconhecido.bin','Texto livre.txt']);
-  assert(fed.inbox.filter(x=>x.status==='ready').every(x=>x.exposures>0));assert.equal(fed.inbox[2].exposures,0);
+  assert.deepEqual(fed.inbox.map(x=>x.name),['foto.png','foto2.png','dados.csv','desconhecido.bin','Texto livre.txt']);
+  assert(fed.inbox.filter(x=>x.status==='ready').every(x=>x.exposures>0));assert.equal(fed.inbox[3].exposures,0);assert(fed.inbox.filter(x=>x.status==='ready').every(x=>x.evaluated<=x.exposures&&x.decisionChanges<=x.evaluated));
   await page.screenshot({path:'release/historico-entradas.png'});
   await page.reload();
-  assert.equal(await page.locator('#receipts .receipt').count(),4);
+  assert.equal(await page.locator('#receipts .receipt').count(),5);
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('cain-autotelic-v1')).inbox),fed.inbox);
-  fs.writeFileSync('release/intake-test.json',JSON.stringify({ok:true,order:fed.inbox.map(x=>x.name),statuses:fed.inbox.map(x=>x.status),exposures:fed.inbox.map(x=>x.exposures),restored:true},null,2));
+  fs.writeFileSync('release/intake-test.json',JSON.stringify({ok:true,order:fed.inbox.map(x=>x.name),statuses:fed.inbox.map(x=>x.status),exposures:fed.inbox.map(x=>x.exposures),evaluated:fed.inbox.map(x=>x.evaluated),decisionChanges:fed.inbox.map(x=>x.decisionChanges),restored:true},null,2));
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
  }finally{if(browser)await browser.close();server.close();}
