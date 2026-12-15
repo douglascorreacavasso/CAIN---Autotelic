@@ -1,0 +1,10 @@
+{
+  "sha256": "7e956135f8bc0c52178fbea4bd27f10a28b94ab26952b0aeef318fd5c9fdfc04",
+  "arch": "x64",
+  "status": "candidato_testado_ci",
+  "source_commit": "b2a1ddcb36f175c9707fcbe6b4d973bde12e2d8a",
+  "bytes": 14850058,
+  "version": "0.1.2-test6",
+  "os": "windows",
+  "artifact": "Instalar_Windows.exe"
+}
