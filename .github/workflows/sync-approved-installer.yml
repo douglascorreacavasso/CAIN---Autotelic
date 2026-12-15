@@ -16,6 +16,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verificar iniciador raiz em caminho com espacos
+        shell: pwsh
+        run: |
+          $fixture = Join-Path $env:RUNNER_TEMP 'CAIN - Teste Iniciador'
+          New-Item -ItemType Directory -Path "$fixture\scripts" -Force | Out-Null
+          Copy-Item INICIAR_WINDOWS.bat $fixture
+          Set-Content -Path "$fixture\scripts\INICIAR_WINDOWS.bat" -Value '@echo off','exit /b 23' -Encoding ascii
+          Push-Location $fixture
+          try {
+            cmd.exe /d /c INICIAR_WINDOWS.bat
+            if ($LASTEXITCODE -ne 23) { throw 'Iniciador nao preserva caminho ou retorno' }
+          } finally { Pop-Location }
+          $global:LASTEXITCODE = 0
       - name: Verificar release aprovada e sincronizar EXE
         env:
           GH_TOKEN: ${{ github.token }}
