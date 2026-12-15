@@ -136,17 +136,21 @@ function trainContext(rows){
  const data=rows.filter(eligibleExperience).sort((a,b)=>a.cycle-b.cycle);
  if(data.length<240)throw Error('São necessárias 240 experiências primitivas livres válidas');
  if(new Set(data.map(e=>e.cycle)).size!==data.length)throw Error('Ciclos duplicados ou sessões misturadas');
- const split=Math.floor(data.length*.75),groups={};for(const e of data.slice(0,split))(groups[actionClass(e.action)]||=[]).push(e);
+ const split=Math.floor(data.length*.60),validationEnd=Math.floor(data.length*.80),groups={};for(const e of data.slice(0,split))(groups[actionClass(e.action)]||=[]).push(e);
  const models={};for(const [key,items] of Object.entries(groups))if(items.length>=16)models[key]=ridge(items);
- const sums={};for(const e of data.slice(split)){const k=actionClass(e.action),m=models[k];if(!m)continue;const v=contextualOutput(m,e.before),base=e.before.map((x,j)=>clamp01(x+m.avg[j]));const s=sums[k]||(sums[k]={n:0,baseline:0,error:0});s.n++;for(let j=0;j<9;j++){s.baseline+=(base[j]-e.after[j])**2/9;s.error+=(v[j]-e.after[j])**2/9;}}
- const selected={};let n=0,base=0,error=0,qualified=0;
- for(const [k,s] of Object.entries(sums)){const pass=s.n>=8&&s.baseline>1e-12&&s.error<=s.baseline*.98;n+=s.n;base+=s.baseline;error+=pass?s.error:s.baseline;if(pass){selected[k]=models[k];qualified+=s.n;}}
- const report={schema:'cain-context-1',trained:data.length,trainEnd:data[split-1].cycle,testEnd:data[data.length-1].cycle,holdout:data.length-split,compared:n,qualified,baselineMSE:n?base/n:0,selectedMSE:n?error/n:0,classes:Object.keys(selected).length};
+ function evaluate(rows){const sums={};for(const e of rows){const k=actionClass(e.action),m=models[k];if(!m)continue;const v=contextualOutput(m,e.before),base=e.before.map((x,j)=>clamp01(x+m.avg[j]));const s=sums[k]||(sums[k]={n:0,baseline:0,error:0});s.n++;for(let j=0;j<9;j++){s.baseline+=(base[j]-e.after[j])**2/9;s.error+=(v[j]-e.after[j])**2/9;}}return sums;}
+ const validation=evaluate(data.slice(split,validationEnd)),selected={};
+ for(const [k,s] of Object.entries(validation))if(s.n>=8&&s.baseline>1e-12&&s.error<=s.baseline*.98)selected[k]=models[k];
+ const test=evaluate(data.slice(validationEnd));let n=0,base=0,error=0,qualified=0;
+ for(const [k,s] of Object.entries(test)){n+=s.n;base+=s.baseline;error+=selected[k]?s.error:s.baseline;if(selected[k])qualified+=s.n;}
+ const passed=qualified>=20&&base>1e-12&&error<=base*.98;
+ const report={schema:'cain-context-1',trained:data.length,trainEnd:data[split-1].cycle,validationEnd:data[validationEnd-1].cycle,testEnd:data[data.length-1].cycle,holdout:data.length-validationEnd,compared:n,qualified,baselineMSE:n?base/n:0,selectedMSE:n?error/n:0,classes:passed?Object.keys(selected).length:0,passed};
+ if(!passed)for(const key of Object.keys(selected))delete selected[key];
  return {models:selected,report};
 }
 function validateContext(c){
  if(c===null)return null;
- if(!c||!c.models||Array.isArray(c.models)||Object.keys(c.models).length>23||!c.report||c.report.schema!=='cain-context-1'||!['trained','trainEnd','testEnd','holdout','compared','qualified','classes'].every(k=>Number.isSafeInteger(c.report[k])&&c.report[k]>=0)||c.report.trained>5000||c.report.classes!==Object.keys(c.models).length||c.report.qualified>c.report.compared||c.report.compared>c.report.holdout||c.report.holdout>c.report.trained||c.report.trainEnd>=c.report.testEnd||!numeric(c.report.baselineMSE,0,1)||!numeric(c.report.selectedMSE,0,1))throw Error('Previsor contextual inválido');
+ if(!c||!c.models||Array.isArray(c.models)||Object.keys(c.models).length>23||!c.report||c.report.schema!=='cain-context-1'||!['trained','trainEnd','validationEnd','testEnd','holdout','compared','qualified','classes'].every(k=>Number.isSafeInteger(c.report[k])&&c.report[k]>=0)||c.report.trained>5000||c.report.classes!==Object.keys(c.models).length||c.report.qualified>c.report.compared||c.report.compared>c.report.holdout||c.report.holdout>c.report.trained||c.report.trainEnd>=c.report.validationEnd||c.report.validationEnd>=c.report.testEnd||typeof c.report.passed!=='boolean'||c.report.passed!==(c.report.classes>0)||!numeric(c.report.baselineMSE,0,1)||!numeric(c.report.selectedMSE,0,1))throw Error('Previsor contextual inválido');
  for(const [k,m] of Object.entries(c.models))if(!/^(new|copy|erase|world:(x|y|z|gravity):-?1|edit:(x|y|z|r|hue|kind):-?1)$/.test(k)||!m||!Number.isSafeInteger(m.n)||m.n<16||m.n>5000||!contextVector(m.mean)||!Array.isArray(m.avg)||m.avg.length!==9||!m.avg.every(x=>numeric(x,-1,1))||!Array.isArray(m.weights)||m.weights.length!==9||!m.weights.every(v=>Array.isArray(v)&&v.length===9&&v.every(x=>numeric(x,-100,100))))throw Error('Coeficientes inválidos');
  return clone(c);
 }
