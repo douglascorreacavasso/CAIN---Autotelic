@@ -28,16 +28,19 @@
   "missionSummary": {
     "cold": {
       "late": 0.4387495243903934,
+      "best": 0.795791582765652,
       "completed": 4,
       "importedUses": 0
     },
     "warm": {
       "late": 0.5716562171175971,
+      "best": 0.7953886514512473,
       "completed": 4,
       "importedUses": 0
     },
     "neural": {
       "late": 0.36710065488341903,
+      "best": 0.7928824520671846,
       "completed": 4,
       "importedUses": 0
     }
@@ -407,12 +410,12 @@
     }
   ],
   "transfer": {
-    "tested": 0,
-    "qualified": 0,
-    "reason": "São necessários três estados distintos de exploração livre."
+    "tested": 4,
+    "qualified": 0
   },
   "admitted": 0,
   "malformedRejected": 6,
+  "admissionFixture": true,
   "worlds": 16,
   "isolated": true,
   "migration": true,
