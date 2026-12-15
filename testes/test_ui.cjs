@@ -118,7 +118,7 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await page.selectOption('#count','8');assert.equal(await page.locator('.worldCard').count(),8);
   await page.selectOption('#count','16');assert.equal(await page.locator('.worldCard').count(),16);
   await page.screenshot({path:'release/multiverso-16.png'});
-  await page.selectOption('#count','4');await page.click('#missionAll');await page.click('#batchAll');
+  await page.selectOption('#count','4');await page.selectOption('#shape','sphere3d');await page.click('#missionAll');assert.match(await page.locator('.worldCard .readout').first().textContent(),/Esfera 3D/);await page.selectOption('#shape','triangle');await page.click('#missionAll');await page.click('#batchAll');
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('.worldCard canvas')).every(c=>c.dataset.cycle==='100'),{},{timeout:120000});
   await page.screenshot({path:'release/multiverso-4.png'});
   await page.click('#saveLab');await page.waitForFunction(()=>document.getElementById('storageStatus').textContent.includes('salva'));
