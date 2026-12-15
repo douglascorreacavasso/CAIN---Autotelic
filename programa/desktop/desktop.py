@@ -10,6 +10,8 @@ import json
 import os
 import sys
 import threading
+import subprocess
+import tempfile
 import traceback
 from extract_input import extract_document
 
@@ -21,6 +23,10 @@ def asset_path(name):
 ASSETS = {"lab.html", "style.css", "app.js", "core.js", "multiverse.html", "multiverse.js", "laboratory.js"}
 DATA = Path.home() / ".cain-autotelic"
 URL = "http://127.0.0.1:8765/lab.html"
+MODEL_DIR = DATA / "models"
+MODEL_EXE = MODEL_DIR / "perception" / "CAIN-Percepcao.exe"
+MODEL_WEIGHTS = MODEL_DIR / "dinov2-small-int8.onnx"
+MODEL_LOCK = threading.Lock()
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
@@ -41,11 +47,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
     def do_POST(self):
-        if self.path != "/extract" or self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}" or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}":
+        if self.path not in {"/extract", "/perceive"} or self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}" or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}":
             self.send_error(403)
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
+            if self.path == "/perceive":
+                self.perceive(length)
+                return
             kind = self.headers.get("X-CAIN-Format", "")
             if not 0 < length <= 20 * 1024 * 1024 or kind not in {"pdf", "docx", "xlsx", "pptx"}:
                 self.send_error(400)
@@ -61,6 +70,42 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         except Exception:
             self.send_error(422, "Falha na extracao")
+    def perceive(self, length):
+        if not 0 < length <= 20 * 1024 * 1024 or self.headers.get("Content-Type") != "application/octet-stream":
+            self.send_error(400)
+            return
+        if not MODEL_EXE.is_file() or not MODEL_WEIGHTS.is_file():
+            self.send_error(503, "Pacote DINOv2 nao instalado")
+            return
+        if not MODEL_LOCK.acquire(blocking=False):
+            self.send_error(429, "Modelo ocupado")
+            return
+        try:
+            self.connection.settimeout(60)
+            with tempfile.TemporaryDirectory(prefix="cain-input-") as folder:
+                source, output = Path(folder) / "input.img", Path(folder) / "ref.json"
+                data = self.rfile.read(length)
+                if len(data) != length:
+                    raise ValueError("Leitura incompleta")
+                source.write_bytes(data)
+                # Fixed executable and arguments; no shell, no user-controlled executable.
+                subprocess.run([str(MODEL_EXE), "--model", str(MODEL_WEIGHTS), "--image", str(source), "--output", str(output)], check=True, timeout=75, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                body = output.read_bytes()
+                if len(body) > 20000:
+                    raise ValueError("Mapa muito grande")
+                result = json.loads(body)
+                if result.get("provenance", {}).get("sha256") != "7cfc69bd1874d20b9dbecdab057f21aeac7b90c2f560bd0fb66af86c78024f62":
+                    raise ValueError("Proveniencia invalida")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+        except Exception:
+            self.send_error(422, "Inferencia local falhou")
+        finally:
+            MODEL_LOCK.release()
     def log_message(self, *args):
         pass
 
