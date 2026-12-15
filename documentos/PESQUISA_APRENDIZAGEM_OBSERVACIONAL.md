@@ -1,0 +1,31 @@
+# Pesquisa V2 — aprendizagem por observação e criação aberta (15/12/2026)
+
+## Hipótese
+Modelos heterogêneos podem ensinar pelo comportamento observável (estados sucessivos e efeitos) sem mesclar tensores de pesos. O aluno aprende uma política própria, condicionada ao contexto e validada por física. Não equivale a recuperar todos os pesos, a base original de treinamento ou conhecimento não demonstrado.
+
+## Fundamentação
+- Rusu et al., Policy Distillation (2015), https://arxiv.org/abs/1511.06295
+- Liu et al., Behavioral Cloning from Observation (2018), https://ijcai.org/proceedings/2018/687
+- Third-Person Imitation Learning (2017), https://arxiv.org/abs/1703.01703
+- Reinforced Imitation in Heterogeneous Action Space (2019), https://arxiv.org/abs/1904.03438
+- Sikchi et al., A Dual Approach to Imitation Learning from Observations with Offline Datasets (2025), https://proceedings.mlr.press/v270/sikchi25a.html
+- Forestier et al., IMGEP (2022), https://www.jmlr.org/papers/v23/21-0808.html
+- Ellis et al., DreamCoder (2023), https://doi.org/10.1098/rsta.2022.0050
+- DeepMind, Open-Ended Learning Leads to Generally Capable Agents (2021), https://arxiv.org/abs/2107.12808
+- QDAIF (2024), https://proceedings.iclr.cc/paper_files/paper/2024/hash/5b9bef4eae0f574cedbf9f4bf29d8ae7-Abstract-Conference.html
+
+## Experimentos reproduzíveis
+Motor de referência: commit 2990b330c26f4a68b013d8a69c715fff3d0e0aa4, branch v2/laboratorio-multiverso. Executados em V8 a partir dos arquivos reais do conector GitHub. Não foram executados checkpoints criativos externos nesta rodada. Os professores são duas variantes reais do motor CAIN (cobertura e percepção); estados antes/depois são observados para inferir nascimentos de corpos, sem copiar ações dos professores. Rede treinada 12→12→1, 6000 atualizações por modelo, exemplos positivos e alternativas sintéticas. Pesos, métricas por semente e detalhes em JSON. O aluno ainda usa o avaliador comum de missão e o modelo físico do CAIN, a rede apenas prioriza propostas de criação. 
+- `node testes/experimento_observacao.js`: 1440 ciclos professores + 10800 aluno. Média dos últimos 50 ciclos dirigidos (300 por condição): frio .6461, final .6929, trajetória .7288, mistura .6792. Missões concluídas 0/6, 1/6, 2/6, 1/6. Após retirar referência e política, 150 ciclos livres: nenhum modelo demonstrou melhora da diversidade medida (1.33–1.83 células vs 2 no frio). O modelo não continua ativo nessa fase: teste de efeito residual, não autonomia da rede.
+- `node testes/experimento_observacao_ponderada.js`: novo conjunto de sementes e silhuetas; estrela reaparece com novas sementes. 1440 + 10800 ciclos. Frio .6317, trajetória .6852, mistura .7213, ponderada .7431; conclusões 0/6, 2/6, 3/6, 2/6. Ponderação pelo cubo da qualidade média dos professores no treinamento: 0.7298 e 0.3195. Ganho médio, mas mistura simples concluiu mais missões. Não prova universal de superioridade.
+- `node testes/experimento_criatividade_livre.js`: 10800 ciclos sem metas/referências externas, 6 sementes, 600 ciclos/condição. Células estruturais médias 17.67 (original), 35.50 (novidade), 15.33 (mistura temporal fixa). Gravidade 8.55%, 0.72%, 8.09% das ações primitivas. Operações descobertas 45.33, 68.50, 35.83. Novidade venceu em células nas 6 sementes, mas um mundo terminou vazio e outro saturado; distância percorrida no descritor caiu, e o descritor otimizado também define as células. Não é medida independente de criatividade.
+Total 35280 ciclos executados, não todos sementes independentes; custos de sandbox e passos físicos não equalizados. Testes verificam A.check a cada ciclo observado. Não demonstram ausência de colisão contínua, generalização ampla, criatividade superior ou domínio de modelos externos.
+ 
+## Proposta para implementação futura (sem ativar pesos experimentais por padrão)
+1. Observatório de professores independentes: DINOv2 já instalado é percepção, não política criativa. Sketch-RNN e Learning to Paint candidatos a demonstrações temporais; verificar licença dos pesos, formato seguro e executabilidade antes de integrar. DreamCoder oferece abstrações declarativas. Adaptadores locais produzem registros de estados, mudanças, referências, tempo, procedência, falhas e confiança. Observação não executa código vindo do modelo.
+2. Representação comum: mapa de cor/forma, contornos, relações espaciais, transformações relativas; descritores aprendidos sem nomes. Modelos inversos do aluno inferem propostas de ações possíveis a partir dos efeitos, sem impor as ações originais do professor.
+3. Estudante: rede própria com módulos de previsão de efeitos, propostas e reutilização; treinamento por exemplos, contraexemplos e experiências próprias; validação cruzada por contexto, replay equilibrado, versões e rollback. Professores são fontes opcionais, não controladores.
+4. Criatividade livre: objetivos autogerados por progresso; novidade de relações estruturais com arquivo QD; evitar premiar vazio, saturação, mudança repetitiva de ambiente e oscilações. Manter métricas independentes, composições preservadas e avaliações de utilidade fora do objetivo usado na busca. Não tornar professor obrigatório no modo livre.
+5. Mundo: ampliar a linguagem de operações seguras (arestas, curvas, malhas, materiais, ligações, articulações, grupos, transformação e criação de novas abstrações), com validação geométrica, limites de recursos e teste físico. A V2 atual tem quatro primitivas, não capacidade ilimitada. Não liberar autoexecução de código arbitrário.
+6. Laboratório: 4–16 mundos, comparação A/B com mesmas sementes e orçamento, professores como fluxos externos, aluno que pode parar de observá-los, checkpoint e relatórios de aprendizagem e de novidade. Mistura/coabitação dos agentes somente após isolamento e testes de transferência. Fazer interface com indicação clara de observação, hipótese, teste, retenção e exploração sem professor.
+7. Critérios de aceitação: ganho consistente em tarefas e referências não vistas, retenção após retirar professor, redução de dependência de missões, diversidade medida também fora do descritor treinado e ausência de regressão física. Não ativar automaticamente redes experimentais antes de validar.
