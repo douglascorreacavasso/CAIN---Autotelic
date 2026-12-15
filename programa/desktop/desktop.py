@@ -17,8 +17,8 @@ ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 def asset_path(name):
     if getattr(sys, "frozen", False):
         return ROOT / name
-    return ROOT / ("motores" if name == "core.js" else "interface") / name
-ASSETS = {"lab.html", "style.css", "app.js", "core.js"}
+    return ROOT / ("motores" if name in {"core.js", "laboratory.js"} else "interface") / name
+ASSETS = {"lab.html", "style.css", "app.js", "core.js", "multiverse.html", "multiverse.js", "laboratory.js"}
 DATA = Path.home() / ".cain-autotelic"
 URL = "http://127.0.0.1:8765/lab.html"
 
@@ -34,7 +34,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         self.send_response(200)
-        self.send_header("Content-Type", {"lab.html": "text/html; charset=utf-8", "style.css": "text/css; charset=utf-8", "app.js": "application/javascript; charset=utf-8", "core.js": "application/javascript; charset=utf-8"}[name])
+        self.send_header("Content-Type", {"lab.html": "text/html; charset=utf-8", "style.css": "text/css; charset=utf-8", "app.js": "application/javascript; charset=utf-8", "core.js": "application/javascript; charset=utf-8", "laboratory.js": "application/javascript; charset=utf-8", "multiverse.js": "application/javascript; charset=utf-8", "multiverse.html": "text/html; charset=utf-8"}[name])
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
