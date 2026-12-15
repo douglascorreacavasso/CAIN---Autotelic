@@ -1,4 +1,4 @@
-name: Windows - primeiro teste V0.1.2
+name: Windows - V0.1.2 teste 2
 on:
   push:
     branches: [main]
@@ -56,9 +56,15 @@ jobs:
           if ($setup.ExitCode -ne 0) { throw "Installation failed" }
           $exe = "$env:LOCALAPPDATA\Programs\CAIN Autotelic\CAIN-Autotelic.exe"
           if (!(Test-Path $exe)) { throw "Installed executable missing" }
+          Remove-Item "$HOME\.cain-autotelic\test-profile" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "$HOME\.cain-autotelic\gui-test.json","$HOME\.cain-autotelic\persistence-test.json" -Force -ErrorAction SilentlyContinue
           $p = Start-Process $exe -ArgumentList "--gui-test" -PassThru
           if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw "GUI timeout" }
           if ($p.ExitCode -ne 0 -or !(Test-Path "$HOME\.cain-autotelic\gui-test.json")) { throw "GUI verification failed" }
+          $p = Start-Process $exe -ArgumentList "--gui-reopen" -PassThru
+          if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw "Reopen timeout" }
+          if ($p.ExitCode -ne 0 -or !(Test-Path "$HOME\.cain-autotelic\persistence-test.json")) { throw "Persistence verification failed" }
+          Copy-Item "$HOME\.cain-autotelic\persistence-test.json" release/
           Copy-Item "$HOME\.cain-autotelic\self-test.json" release/
           Copy-Item "$HOME\.cain-autotelic\gui-test.json" release/
           (Get-FileHash "release\CAIN-Autotelic-Setup-x64.exe" -Algorithm SHA256).Hash | Set-Content "release\SHA256.txt"
@@ -71,9 +77,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.1.2-test *> $null
+          gh release view v0.1.2-test2 *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create v0.1.2-test --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - primeiro teste Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Motor criativo preservado." --prerelease
+            gh release create v0.1.2-test2 --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - teste 2 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Motor criativo preservado. Teste de persistência em dois processos." --prerelease
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          gh release upload v0.1.2-test release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json --clobber
+          gh release upload v0.1.2-test2 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json
