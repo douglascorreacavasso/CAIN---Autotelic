@@ -1,0 +1,230 @@
+{
+  "cycles": 10800,
+  "rows": [
+    {
+      "seed": 17,
+      "mode": "baseline",
+      "structuralBins": 22,
+      "descriptorTravel": 34.835186239368724,
+      "gravityRate": 0.06514657980456026,
+      "objects": 16,
+      "accepted": 585,
+      "skills": 29,
+      "physicalSteps": 614
+    },
+    {
+      "seed": 17,
+      "mode": "novelty",
+      "structuralBins": 37,
+      "descriptorTravel": 35.53115754006499,
+      "gravityRate": 0.0033277870216306157,
+      "objects": 0,
+      "accepted": 591,
+      "skills": 73,
+      "physicalSteps": 601
+    },
+    {
+      "seed": 17,
+      "mode": "mixed",
+      "structuralBins": 10,
+      "descriptorTravel": 6.967291221980043,
+      "gravityRate": 0.056572379367720464,
+      "objects": 96,
+      "accepted": 561,
+      "skills": 33,
+      "physicalSteps": 601
+    },
+    {
+      "seed": 29,
+      "mode": "baseline",
+      "structuralBins": 21,
+      "descriptorTravel": 57.308266886463315,
+      "gravityRate": 0.08103727714748785,
+      "objects": 6,
+      "accepted": 569,
+      "skills": 65,
+      "physicalSteps": 617
+    },
+    {
+      "seed": 29,
+      "mode": "novelty",
+      "structuralBins": 43,
+      "descriptorTravel": 27.382750744742612,
+      "gravityRate": 0.008319467554076539,
+      "objects": 53,
+      "accepted": 595,
+      "skills": 70,
+      "physicalSteps": 601
+    },
+    {
+      "seed": 29,
+      "mode": "mixed",
+      "structuralBins": 17,
+      "descriptorTravel": 12.368175918846015,
+      "gravityRate": 0.08099173553719008,
+      "objects": 94,
+      "accepted": 567,
+      "skills": 36,
+      "physicalSteps": 605
+    },
+    {
+      "seed": 47,
+      "mode": "baseline",
+      "structuralBins": 4,
+      "descriptorTravel": 66.69387986023972,
+      "gravityRate": 0.1423841059602649,
+      "objects": 18,
+      "accepted": 590,
+      "skills": 11,
+      "physicalSteps": 604
+    },
+    {
+      "seed": 47,
+      "mode": "novelty",
+      "structuralBins": 29,
+      "descriptorTravel": 24.202928933094867,
+      "gravityRate": 0.009950248756218905,
+      "objects": 96,
+      "accepted": 592,
+      "skills": 75,
+      "physicalSteps": 603
+    },
+    {
+      "seed": 47,
+      "mode": "mixed",
+      "structuralBins": 17,
+      "descriptorTravel": 14.616868534879218,
+      "gravityRate": 0.08660130718954248,
+      "objects": 56,
+      "accepted": 570,
+      "skills": 46,
+      "physicalSteps": 612
+    },
+    {
+      "seed": 93,
+      "mode": "baseline",
+      "structuralBins": 23,
+      "descriptorTravel": 31.799628198630163,
+      "gravityRate": 0.05492730210016155,
+      "objects": 9,
+      "accepted": 578,
+      "skills": 73,
+      "physicalSteps": 619
+    },
+    {
+      "seed": 93,
+      "mode": "novelty",
+      "structuralBins": 41,
+      "descriptorTravel": 42.584773146017916,
+      "gravityRate": 0.011589403973509934,
+      "objects": 13,
+      "accepted": 593,
+      "skills": 68,
+      "physicalSteps": 604
+    },
+    {
+      "seed": 93,
+      "mode": "mixed",
+      "structuralBins": 10,
+      "descriptorTravel": 9.521796032087483,
+      "gravityRate": 0.09151414309484193,
+      "objects": 91,
+      "accepted": 575,
+      "skills": 39,
+      "physicalSteps": 601
+    },
+    {
+      "seed": 113,
+      "mode": "baseline",
+      "structuralBins": 17,
+      "descriptorTravel": 14.333463744397676,
+      "gravityRate": 0.08278145695364239,
+      "objects": 12,
+      "accepted": 566,
+      "skills": 23,
+      "physicalSteps": 604
+    },
+    {
+      "seed": 113,
+      "mode": "novelty",
+      "structuralBins": 24,
+      "descriptorTravel": 25.916920172208084,
+      "gravityRate": 0.008319467554076539,
+      "objects": 68,
+      "accepted": 586,
+      "skills": 57,
+      "physicalSteps": 601
+    },
+    {
+      "seed": 113,
+      "mode": "mixed",
+      "structuralBins": 19,
+      "descriptorTravel": 16.193361070269344,
+      "gravityRate": 0.07820299500831947,
+      "objects": 53,
+      "accepted": 571,
+      "skills": 29,
+      "physicalSteps": 601
+    },
+    {
+      "seed": 197,
+      "mode": "baseline",
+      "structuralBins": 19,
+      "descriptorTravel": 30.494404744867673,
+      "gravityRate": 0.0867430441898527,
+      "objects": 20,
+      "accepted": 583,
+      "skills": 71,
+      "physicalSteps": 611
+    },
+    {
+      "seed": 197,
+      "mode": "novelty",
+      "structuralBins": 39,
+      "descriptorTravel": 23.503925439432333,
+      "gravityRate": 0.0016611295681063123,
+      "objects": 87,
+      "accepted": 591,
+      "skills": 68,
+      "physicalSteps": 602
+    },
+    {
+      "seed": 197,
+      "mode": "mixed",
+      "structuralBins": 19,
+      "descriptorTravel": 10.96969323633384,
+      "gravityRate": 0.09151414309484193,
+      "objects": 81,
+      "accepted": 580,
+      "skills": 32,
+      "physicalSteps": 601
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "bins": 17.666666666666668,
+      "travel": 39.24413827899455,
+      "gravityRate": 0.08550329435932828,
+      "skills": 45.333333333333336,
+      "objects": 13.5,
+      "physicalSteps": 611.5
+    },
+    "novelty": {
+      "bins": 35.5,
+      "travel": 29.853742662593465,
+      "gravityRate": 0.007194584071269807,
+      "skills": 68.5,
+      "objects": 52.833333333333336,
+      "physicalSteps": 602
+    },
+    "mixed": {
+      "bins": 15.333333333333334,
+      "travel": 11.772864335732658,
+      "gravityRate": 0.08089945054874272,
+      "skills": 35.833333333333336,
+      "objects": 78.5,
+      "physicalSteps": 603.5
+    }
+  },
+  "notes": "No external target. Structural descriptor ignores room dimensions and gravity directly, measures relative distances, contacts, orientation, color relations and shape diversity. Bins derived from same descriptor used in novelty reward; not independent proof of creativity. Equal ticks, not exactly equal sandbox or primitive compute. Mixed uses novelty for 35 of each 100 ticks; no teacher weights."
+}
