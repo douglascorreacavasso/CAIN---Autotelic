@@ -1,3 +1,7 @@
+# CAIN 2.0 alpha.5 — aprendizado contextual pelo histórico
+
+Previsor de efeitos treinado localmente, com divisão cronológica, validação e ativação reversível. [Manual e evidências](documentos/ALPHA5_APRENDIZADO_CONTEXTUAL.md). [Alpha 4 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.4). [CI Alpha 5](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49618609153).
+
 # CAIN Autotelic 2.0.0-alpha.3 — conhecimento inicial
 
 Base nativa importável, estratégia de novidade equilibrada, observatório opt-in de até quatro professores por mundo, quarentena e auditoria. [Manual e resultados](documentos/ALPHA3_CONHECIMENTO.md). [Instalador Windows testado e evidências](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49595444776). Branch experimental preserva o instalador estável anterior.
