@@ -8,7 +8,7 @@ DefaultGroupName=CAIN Autotelic
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-OutputDir=release
+OutputDir=..\release
 OutputBaseFilename=CAIN-Autotelic-Setup-x64
 Compression=lzma2
 SolidCompression=yes
@@ -18,8 +18,8 @@ CloseApplications=yes
 [Languages]
 Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 [Files]
-Source: "dist\CAIN-Autotelic\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "build\MicrosoftEdgeWebview2Setup.exe"; Flags: dontcopy
+Source: "..\dist\CAIN-Autotelic\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\build\MicrosoftEdgeWebview2Setup.exe"; Flags: dontcopy
 [Icons]
 Name: "{group}\CAIN Autotelic"; Filename: "{app}\CAIN-Autotelic.exe"
 Name: "{userdesktop}\CAIN Autotelic"; Filename: "{app}\CAIN-Autotelic.exe"
