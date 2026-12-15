@@ -247,8 +247,12 @@ function rigOK(r){
 }
 function captureMechanics(w){
  if(!w.mechanics||!w.mesh||!geometryOK(w.mesh))return false;
- const m=w.mesh,ids=components(m).filter(x=>x.length>=2&&x.length<=12&&m.edges.filter(e=>e.every(id=>x.includes(id))).length<=24).sort((a,b)=>b.length-a.length)[0];
- if(!ids)return false;
+ const m=w.mesh,group=components(m).filter(x=>x.length>=2).sort((a,b)=>b.length-a.length)[0];
+ if(!group)return false;
+ // Take a connected induced fragment when the discovered component exceeds
+ // the bench budget; never discard edges between selected nodes.
+ const ids=[group[0]];while(ids.length<12){const candidate=group.find(id=>!ids.includes(id)&&m.edges.some(e=>e.includes(id)&&e.some(x=>ids.includes(x)))&&m.edges.filter(e=>e.every(x=>x===id||ids.includes(x))).length<=24);if(candidate===undefined)break;ids.push(candidate);}
+ if(ids.length<2)return false;
  const nodes=m.nodes.filter(p=>ids.includes(p.id)).map(p=>({...p,v:[0,0,0],mass:1,pin:false})),map=new Map(nodes.map(p=>[p.id,p]));
  const edges=m.edges.filter(e=>e.every(id=>map.has(id))).map(([a,b])=>({a,b,rest:gap(map.get(a),map.get(b)),stiff:.65,motor:0}));
  const rig={nodes,edges,time:0,sourceCycle:w.agent.cycle};if(!rigOK(rig))return false;
