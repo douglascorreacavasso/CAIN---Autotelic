@@ -1,4 +1,4 @@
-name: Windows - V0.1.2 teste 4
+name: Windows - V0.1.2 teste 5
 on:
   push:
     branches: [main]
@@ -32,6 +32,8 @@ jobs:
       - name: Construir aplicativo
         run: |
           python -m pip install -r requirements.txt pyinstaller
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python test_extract.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m PyInstaller --noconfirm --clean --onedir --windowed --name CAIN-Autotelic --add-data "lab.html:." --add-data "style.css:." --add-data "app.js:." --add-data "core.js:." desktop.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -87,9 +89,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.1.2-test4 *> $null
+          gh release view v0.1.2-test5 *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create v0.1.2-test4 --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - teste 4 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Motor criativo preservado. CAIN visível no centro desde o ciclo zero. Testes de pixels, persistência e capturas." --prerelease
+            gh release create v0.1.2-test5 --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - teste 5 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Motor criativo preservado. Fila de estímulos multimodal, histórico e extração local." --prerelease
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          gh release upload v0.1.2-test4 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png release/cain-inicial.png release/cain-janela-menor.png release/cain-windows-inicial.png release/cain-windows-50.png
+          gh release upload v0.1.2-test5 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png release/cain-inicial.png release/cain-janela-menor.png release/cain-windows-inicial.png release/cain-windows-50.png release/entrada-flutuando.png release/historico-entradas.png release/intake-test.json
