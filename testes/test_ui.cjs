@@ -26,6 +26,7 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
    return result;
   };
   const initial=await visible(0);
+  assert.equal(await page.locator('#scienceEnabled').isChecked(),false);
   assert.match(await page.locator('#memoryDetail').textContent(),/Ativas: 0 · históricas: 0/);
   await page.screenshot({path:'release/cain-inicial.png'});
   await page.selectOption('#pace','40');
@@ -73,6 +74,7 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await page.waitForFunction(()=>document.getElementById('status').textContent==='PAUSADO'&&Number(document.querySelector('#metrics .metric strong').textContent)===200,{},{timeout:60000});
   const fed=await page.evaluate(()=>JSON.parse(localStorage.getItem('cain-autotelic-v1')));
   assert.deepEqual(fed.inbox.map(x=>x.name),['foto.png','foto2.png','dados.csv','desconhecido.bin','Texto livre.txt']);
+  assert(fed.inbox.filter(x=>x.kind==='image').every(x=>x.visual?.mass.length===64));
   assert(fed.inbox.filter(x=>x.status==='ready').every(x=>x.exposures>0));assert.equal(fed.inbox[3].exposures,0);assert(fed.inbox.filter(x=>x.status==='ready').every(x=>x.evaluated<=x.exposures&&x.decisionChanges<=x.evaluated));
   await page.screenshot({path:'release/historico-entradas.png'});
   await page.reload();
