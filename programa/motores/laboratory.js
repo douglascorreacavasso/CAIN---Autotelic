@@ -6,7 +6,7 @@ const A=typeof module!=='undefined'?require('./core'):root.Autotelic;
 const N=32,LIMIT=16,COUNTS=[1,4,8,16],clone=x=>JSON.parse(JSON.stringify(x));
 const kinds=['sphere','cube','ring','pyramid'],MISSIONS=['triangle','square','circle','star','silhouette','sphere3d','cube3d'];
 const volume=m=>m.kind.endsWith('3d');
-function world(i,seed){return {name:'CAIN '+String.fromCharCode(65+i),seed,agent:A.state(seed),mode:'learn',mission:null,reference:null,referenceReview:null,curriculum:null,archive:{},transferLog:[],evaluations:[],gravityActions:0,steps:0};}
+function world(i,seed){return {name:'CAIN '+String.fromCharCode(65+i),seed,agent:A.state(seed),mode:'learn',mission:null,reference:null,referenceReview:null,curriculum:null,archive:{},transferLog:[],material:null,materialStats:{trials:0,accepted:0,changed:0},evaluations:[],gravityActions:0,steps:0};}
 function create(seed=17,count=4){if(!COUNTS.includes(count))throw Error('Quantidade inválida');return {schema:2,count,worlds:Array.from({length:count},(_,i)=>world(i,(seed+i*2654435761)>>>0||1))};}
 function resize(lab,count){if(!COUNTS.includes(count))throw Error('Quantidade inválida');while(lab.worlds.length<count)lab.worlds.push(world(lab.worlds.length,(lab.worlds[0].seed+lab.worlds.length*2654435761)>>>0||1));lab.count=count;return lab;}
 function targetAt(kind,x,y,z=0,mask=null){if(kind==='triangle')return y>=-1&&y<=1&&Math.abs(x)<=(1-y)/2;if(kind==='square')return Math.abs(x)<=1&&Math.abs(y)<=1;if(kind==='circle')return x*x+y*y<=1;if(kind==='star')return Math.hypot(x,y)<=.7+.3*Math.cos(5*(Math.atan2(y,x)-Math.PI/2));if(kind==='sphere3d')return x*x+y*y+z*z<=1;if(kind==='cube3d')return Math.max(Math.abs(x),Math.abs(y),Math.abs(z))<=1;if(kind==='silhouette'&&mask&&Math.abs(x)<1&&Math.abs(y)<1)return mask[Math.min(7,Math.floor((1-y)*4))*8+Math.min(7,Math.floor((x+1)*4))]>=.35;return false;}
@@ -112,6 +112,27 @@ function reviewReference(w){
  v.score=A.visualScore(w.agent,w.reference);v.best=Math.max(v.best,v.score);v.hold=v.score>=.7&&w.agent.objects.length>=5&&A.check(w.agent)?v.hold+1:0;
  if(!v.validated&&v.hold>=3){v.validated=true;if(w.mode==='learn'){A.feedback(w.agent,1);v.feedbacks++;}w.evaluations.push({cycle:w.agent.cycle,reference:true,reward:w.mode==='learn'?1:0,score:v.score});if(w.evaluations.length>100)w.evaluations.shift();}
 }
+// Image matter: a separate, non-solid collage layer bound to existing bodies.
+// Every tile preserves real sampled RGBA pixels from its source. The core
+// still owns all solid geometry and collision rules.
+function setMaterial(w,rgba){
+ if(!rgba||rgba.length!==1024||!Array.from(rgba).every(v=>Number.isInteger(v)&&v>=0&&v<=255))throw Error('Material inválido');
+ w.material={pixels:Array.from(rgba),bindings:{},revision:0};w.materialStats={trials:0,accepted:0,changed:0};
+}
+function materialTrial(w){
+ const m=w.material,s=w.agent;if(!m||!s.objects.length||w.mode!=='learn')return;
+ const rand=()=>{let x=s.seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0||1;return s.seed/4294967296;};
+ for(const id of Object.keys(m.bindings))if(!s.objects.some(o=>String(o.id)===id))delete m.bindings[id];
+ const o=s.objects[Math.floor(rand()*s.objects.length)],old=m.bindings[o.id],tile=Math.floor(rand()*16),turn=Math.floor(rand()*4);
+ const cost=(id,t)=>{let h=0,sat=0;const x=(t%4)*4,y=Math.floor(t/4)*4;for(let j=0;j<4;j++)for(let i=0;i<4;i++){const k=((y+j)*16+x+i)*4,r=m.pixels[k],g=m.pixels[k+1],b=m.pixels[k+2];h+=(r-b)/255;sat+=(Math.max(r,g,b)-Math.min(r,g,b))/255;}
+ const body=s.objects.find(q=>q.id===id);const warmth=Math.cos(body.hue*Math.PI/180);const uses=Object.values(m.bindings).filter(b=>b.tile===t).length;return .6*(1-Math.abs(h/16-warmth)/2)+.25*sat/16-.04*uses;};
+ w.materialStats.trials++;
+ // Stochastic local evaluation. Rotations remain exploratory; do not claim
+ // they improve the metric (the metric is invariant to rotation).
+ if(!old||cost(o.id,tile)>cost(o.id,old.tile)+.015||rand()<.08){
+  m.bindings[o.id]={tile,turn};m.revision++;w.materialStats.accepted++;if(!old||old.tile!==tile||old.turn!==turn)w.materialStats.changed++;
+ }
+}
 function startCurriculum(w){w.curriculum={index:0,completed:[],order:['triangle','square','circle','star','sphere3d','cube3d'],finished:false};makeMission(w,w.curriculum.order[0],1);}
 function advanceCurriculum(w){const c=w.curriculum;if(!c||c.finished||w.mission?.status!=='complete')return;c.completed.push({kind:w.mission.kind,cycle:w.agent.cycle,solutions:clone(w.mission.solutions)});c.index++;if(c.index>=c.order.length){c.finished=true;return;}makeMission(w,c.order[c.index],1);}
 function tick(w){
@@ -119,10 +140,10 @@ function tick(w){
  const policy=w.mode==='learn'&&w.mission?.status==='pending'?missionPolicy(w):null;
  const row=A.tick(s,w.mode,policy),actions=row.action.op==='skill'?row.action.steps:[row.action];
  w.steps+=actions.length;w.gravityActions+=actions.filter(a=>a.op==='world'&&a.field==='gravity').length;
- evaluate(w);reviewReference(w);
+ evaluate(w);reviewReference(w);if(s.cycle%3===0)materialTrial(w);
  if(s.cycle%25===0)remember(w);advanceCurriculum(w);return row;
 }
-function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),evaluations:clone(w.evaluations),archive:clone(w.archive)};}
+function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),materialStats:clone(w.materialStats||null),materialBindings:w.material?Object.keys(w.material.bindings).length:0,evaluations:clone(w.evaluations),archive:clone(w.archive)};}
 function restore(lab){
  if(!lab||lab.schema!==2||!COUNTS.includes(lab.count)||!Array.isArray(lab.worlds)||lab.worlds.length<lab.count||lab.worlds.length>LIMIT)throw Error('Laboratório inválido');
  return {schema:2,count:lab.count,worlds:lab.worlds.map(w=>{
@@ -131,8 +152,9 @@ function restore(lab){
   const agent=A.restore(w.agent);
   if(w.mission&&(!MISSIONS.includes(w.mission.kind)||![1,3,5,10].includes(w.mission.repeat)||!Number.isFinite(w.mission.scale)||w.mission.scale<=0||w.mission.scale>3||!Array.isArray(w.mission.solutions)||w.mission.solutions.length>w.mission.repeat||!['pending','complete'].includes(w.mission.status)))throw Error('Missão inválida');
   if(!w.archive||typeof w.archive!=='object'||Object.keys(w.archive).length>64||!Array.isArray(w.evaluations)||w.evaluations.length>100)throw Error('Histórico inválido');
-  return {...clone(w),referenceReview:w.referenceReview||null,curriculum:w.curriculum||null,transferLog:w.transferLog||[],agent};
+  if(w.material&&(!Array.isArray(w.material.pixels)||w.material.pixels.length!==1024||!w.material.pixels.every(v=>Number.isInteger(v)&&v>=0&&v<=255)||!w.material.bindings||Object.keys(w.material.bindings).length>A.MAX||!Object.values(w.material.bindings).every(v=>v&&Number.isInteger(v.tile)&&v.tile>=0&&v.tile<16&&Number.isInteger(v.turn)&&v.turn>=0&&v.turn<4)))throw Error('Material inválido');
+  return {...clone(w),material:w.material||null,materialStats:w.materialStats||{trials:0,accepted:0,changed:0},referenceReview:w.referenceReview||null,curriculum:w.curriculum||null,transferLog:w.transferLog||[],agent};
  })};
 }
-const api={create,resize,makeMission,startCurriculum,measure,missionReference,evaluate,tick,setReference,report,restore,targetAt,MISSIONS,COUNTS,LIMIT};if(typeof module!=='undefined')module.exports=api;else root.CainLab=api;
+const api={create,resize,makeMission,startCurriculum,setMaterial,measure,missionReference,evaluate,tick,setReference,report,restore,targetAt,MISSIONS,COUNTS,LIMIT};if(typeof module!=='undefined')module.exports=api;else root.CainLab=api;
 })(globalThis);
