@@ -161,6 +161,34 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   const last=records.records.slice(-400);for(let i=0;i<4;i++){const v=last.filter(x=>x.worldIndex===i);assert.equal(v.length,100);assert.equal(v[0].cycle,101);assert.equal(v[99].cycle,200);}
   const secondWait=page.waitForEvent('download');await page.click('#exportJournal');const second=await secondWait;await second.saveAs('release/historico-pagina-vazia.json');assert.equal(JSON.parse(fs.readFileSync('release/historico-pagina-vazia.json','utf8')).count,0);
   fs.writeFileSync('release/parallel-test.json',JSON.stringify({ok:true,workers:workers.length,cycles:400,deterministic:true,cancelAtomic:true,reopen:true,journalRecords:countAfter,pagination:true},null,2));
+  // Stress test: a v1 IndexedDB session is upgraded in a fresh browser profile.
+  const legacy=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true});
+  const lp=await legacy.newPage();lp.on('pageerror',e=>errors.push(e.message));
+  await lp.goto('http://127.0.0.1:'+server.address().port+'/lab.html');
+  const legacyState=await page.evaluate(()=>CainLab.create(1301,16));
+  await lp.evaluate(initial=>new Promise((ok,fail)=>{const q=indexedDB.open('cain-autotelic-multiverse',1);q.onupgradeneeded=()=>q.result.createObjectStore('sessions');q.onerror=()=>fail(q.error);q.onsuccess=()=>{const d=q.result,tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').put(initial,'lab');tx.oncomplete=()=>{d.close();ok();};tx.onerror=()=>fail(tx.error);};}),legacyState);
+  await lp.goto('http://127.0.0.1:'+server.address().port+'/multiverse.html');
+  await lp.waitForFunction(()=>ready&&document.querySelectorAll('.worldCard').length===16);
+  assert.equal(await lp.evaluate(()=>db.version),2);assert.equal(await lp.evaluate(()=>JSON.stringify(lab)),JSON.stringify(legacyState));
+  const stressStart=Date.now(),times=[];
+  for(let i=0;i<4;i++){const start=Date.now();await lp.click('#parallelBatch');await lp.waitForFunction(n=>!parallel&&lab.worlds.every(w=>w.agent.cycle===n)&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),(i+1)*100,{timeout:180000});times.push(Date.now()-start);}
+  assert.equal(await lp.evaluate(()=>journalCount),6400);
+  const stressState=await lp.evaluate(()=>JSON.stringify(lab));
+  const cancelled=await lp.evaluate(async()=>{const promise=parallelBatch();while(parallel&&!parallel.jobs.size&&!parallel.committing)await new Promise(r=>setTimeout(r,5));const running=!!parallel?.jobs.size&&!parallel.committing;cancelParallel();await promise;return running;});
+  assert(cancelled,'cancel must reach running workers');assert.equal(await lp.evaluate(()=>JSON.stringify(lab)),stressState);assert.equal(await lp.evaluate(()=>journalCount),6400);
+  await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds.length===16);assert.equal(await lp.evaluate(()=>JSON.stringify(lab)),stressState);assert.equal(await lp.evaluate(()=>journalCount),6400);
+  const pages=[];for(let i=0;i<2;i++){const wait=lp.waitForEvent('download');await lp.click('#exportJournal');const dl=await wait;const dest='release/historico-estresse-'+(i+1)+'.json';await dl.saveAs(dest);const data=JSON.parse(fs.readFileSync(dest,'utf8'));pages.push(data);assert.equal(data.count,i===0?5000:1400);}
+  const ids=pages.flatMap(p=>p.records.map(x=>x.id));assert.equal(new Set(ids).size,6400);assert.equal(pages[0].nextAfter,pages[1].after);assert.equal(pages[1].nextAfter,6400);
+  const lineageBefore=await lp.evaluate(()=>lineage);lp.once('dialog',dialog=>dialog.accept());
+  await lp.locator('#restoreLab').setInputFiles({name:'restore.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacyState))});
+  await lp.waitForFunction(old=>lineage!==old&&lab.worlds.every(w=>w.agent.cycle===0),lineageBefore);
+  await lp.click('#saveLab');await lp.waitForFunction(()=>!savePending);
+  assert.equal(await lp.evaluate(()=>journalCount),6400);
+  await lp.locator('.worldCard').first().getByRole('button',{name:'Passo',exact:true}).click();await lp.waitForFunction(()=>journalCount===6401);
+  const newLineage=await lp.evaluate(()=>lineage);assert.notEqual(newLineage,lineageBefore);
+  await lp.screenshot({path:'release/paralelo-16.png'});
+  fs.writeFileSync('release/parallel-stress.json',JSON.stringify({ok:true,worlds:16,cycles:6400,elapsedMs:Date.now()-stressStart,batchMs:times,migrationV1:true,cancelDuringWorkers:true,journalRecords:6401,pages:[5000,1400],restorePreservesJournal:true,newLineage:true},null,2));
+  await legacy.close();
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
  }finally{if(browser)await browser.close();server.close();}
