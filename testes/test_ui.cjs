@@ -206,6 +206,22 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await lp.click('#parallelBatch');await lp.waitForFunction(()=>!parallel&&lab.worlds[0].agent.cycle===1000&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),{},{timeout:180000});
   await lp.getByRole('button',{name:'Desativar previsor contextual',exact:true}).click();await lp.waitForFunction(()=>!lab.worlds[0].learning.contextActive&&!savePending);
   fs.writeFileSync('release/context-ui-test.json',JSON.stringify({ok:true,report:contextReport,agentPreserved:true,workerWithPredictor:true,restore:true,rollback:true,dbVersion:3},null,2));
+  // Geometric matter is a separate opt-in layer, including worker persistence.
+  await lp.getByRole('button',{name:'Ativar matéria geométrica',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].mesh?.enabled&&!savePending);
+  const meshStart=await lp.evaluate(()=>lab.worlds[0].agent.cycle);
+  for(let i=0;i<2;i++){await lp.click('#parallelBatch');await lp.waitForFunction(n=>!parallel&&lab.worlds[0].agent.cycle===n&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),meshStart+(i+1)*100,{timeout:180000});}
+  const meshState=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mesh));
+  assert(await lp.evaluate(()=>CainLab.geometryOK(lab.worlds[0].mesh)&&lab.worlds[0].mesh.nodes.length>0&&lab.worlds[0].mesh.stats.attempts===200));
+  await lp.screenshot({path:'release/materia-geometrica.png'});
+  const objWait=lp.waitForEvent('download');await lp.getByRole('button',{name:'Exportar OBJ',exact:true}).click();const obj=await objWait;await obj.saveAs('release/materia-exemplo.obj');
+  assert(fs.readFileSync('release/materia-exemplo.obj','utf8').includes('\nv '));
+  await lp.reload();await lp.waitForFunction(()=>ready&&!!lab.worlds[0].mesh);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mesh)),meshState);
+  await lp.getByRole('button',{name:'Pausar matéria geométrica',exact:true}).click();await lp.waitForFunction(()=>!lab.worlds[0].mesh.enabled&&!savePending);
+  const pausedMesh=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mesh));await lp.getByRole('button',{name:'Passo',exact:true}).click();await lp.waitForFunction(()=>!savePending);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mesh)),pausedMesh);
+  fs.writeFileSync('release/mesh-ui-test.json',JSON.stringify({ok:true,workerCycles:200,exportOBJ:true,reopen:true,pausePreserved:true},null,2));
   await legacy.close();
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
