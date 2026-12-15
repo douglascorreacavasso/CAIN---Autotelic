@@ -7,7 +7,7 @@ const MAX=96, DIM=9, LIMIT=600;
 const clone=x=>JSON.parse(JSON.stringify(x));
 function rnd(s){let x=s.seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0||1;return s.seed/4294967296;}
 function pick(s,a){return a[Math.floor(rnd(s)*a.length)];}
-function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,more:0,stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
+function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,more:0,skills:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
 function inside(o,w){return ['x','y','z'].every(k=>Math.abs(o[k])+o.r<=w[k]+1e-8);}
 function validObject(o){return o&&KINDS.includes(o.kind)&&['x','y','z','r','hue'].every(k=>finite(o[k]))&&o.r>=.18&&o.r<=1.2&&o.hue>=0&&o.hue<360;}
 function fits(o,w,objects,ignore){return validObject(o)&&inside(o,w)&&objects.every(p=>p.id===ignore||Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z)>=o.r+p.r+.035-1e-8);}
@@ -114,22 +114,105 @@ function select(s,obs,mode){
  };
  return options.map(a=>({a,score:score(a)})).sort((a,b)=>b.score-a.score)[0].a;
 }
+
+// A discovered operation is a bounded declarative sequence, not generated code.
+// Selectors use relative object age; positions of new objects use room fractions.
+const SKILL_LIMIT=32;
+function template(s,a){
+ if(a.op==='world')return {op:a.op,field:a.field,delta:a.delta};
+ if(a.op==='new'){
+  const o=a.object;if(!validObject(o))return null;
+  return {op:'new',object:{kind:o.kind,r:o.r,hue:o.hue,x:o.x/s.world.x,y:o.y/s.world.y,z:o.z/s.world.z}};
+ }
+ if(a.op==='copy'||a.op==='edit'){
+  const rank=s.objects.slice().sort((a,b)=>b.id-a.id).findIndex(o=>o.id===a.id);
+  if(rank<0||rank>=MAX)return null;
+  return a.op==='copy'?{op:a.op,rank,axis:a.axis,delta:a.delta}:{op:a.op,rank,field:a.field,delta:a.delta};
+ }
+ return null; // Do not package destructive actions into automatic sequences.
+}
+function validTemplate(t){
+ if(!t||typeof t!=='object')return false;
+ if(t.op==='world')return ROOM.includes(t.field)&&finite(t.delta)&&Math.abs(t.delta)<=1;
+ if(t.op==='new')return validObject(t.object)&&['x','y','z'].every(k=>Math.abs(t.object[k])<=1);
+ if(!Number.isInteger(t.rank)||t.rank<0||t.rank>=MAX||!finite(t.delta))return false;
+ return t.op==='copy'?['x','y','z'].includes(t.axis)&&Math.abs(t.delta)<=5:t.op==='edit'&&FIELDS.includes(t.field)&&Math.abs(t.delta)<=1;
+}
+function instantiate(s,t){
+ if(!validTemplate(t))return null;
+ if(t.op==='world')return {op:t.op,field:t.field,delta:t.delta};
+ if(t.op==='new'){const o={...t.object};for(const k of ['x','y','z'])o[k]*=s.world[k];return {op:'new',object:o};}
+ const p=s.objects.slice().sort((a,b)=>b.id-a.id)[t.rank];if(!p)return null;
+ return t.op==='copy'?{op:t.op,id:p.id,axis:t.axis,delta:t.delta}:{op:t.op,id:p.id,field:t.field,delta:t.delta};
+}
+function signature(steps){
+ return JSON.stringify(steps.map(t=>JSON.parse(JSON.stringify(t,(k,v)=>typeof v==='number'?Math.round(v*100)/100:v))));
+}
+function skillTrial(s,steps){
+ if(!Array.isArray(steps)||steps.length!==2||!steps.every(validTemplate))return {ok:false,reason:'sequência inválida'};
+ const sandbox={world:{...s.world},objects:s.objects.map(o=>({...o})),serial:s.serial};
+ const actions=[];
+ for(const t of steps){
+  const a=instantiate(sandbox,t);if(!a)return {ok:false,reason:'alvo indisponível'};
+  const out=apply(sandbox,a);if(!out.ok)return {ok:false,reason:out.reason};
+  physics(sandbox);actions.push(a);
+ }
+ if(!check(sandbox))return {ok:false,reason:'invariante física'};
+ return {ok:true,world:sandbox.world,objects:sandbox.objects,serial:sandbox.serial,after:observe(sandbox),actions};
+}
+function learnEpisode(s,t,before,after,goalId){
+ if(!t||!validTemplate(t)){s.episodes=[];return;}
+ const prev=s.episodes[s.episodes.length-1];
+ if(prev&&prev.goal===goalId&&prev.cycle===s.cycle-1){
+  const gain=distance(prev.before,s.goal.vector)-distance(after,s.goal.vector);
+  if(gain>.012){
+   const steps=[prev.template,t],id=signature(steps);
+   if(!s.skills.some(x=>x.id===id)){
+    boundedPush(s.skills,{id,steps:clone(steps),origin:[prev.cycle,s.cycle],gain,tests:0,wins:0,mean:0},SKILL_LIMIT);
+    s.skillStats.discovered++;
+   }
+  }
+ }
+ s.episodes=[{template:t,before:before.slice(),goal:goalId,cycle:s.cycle}];
+}
+function selectSkill(s,before,primitive){
+ if(!s.skills.length||rnd(s)>=.3)return null;
+ const possible=s.skills.slice().sort((a,b)=>(a.tests? a.mean:.015)+.03/Math.sqrt(a.tests+1) < (b.tests?b.mean:.015)+.03/Math.sqrt(b.tests+1)?1:-1).slice(0,6);
+ const skill=pick(s,possible);s.skillStats.proposed++;
+ const trial=skillTrial(s,skill.steps);skill.tests++;
+ const base=distance(before,s.goal.vector);
+ // Compare with the actual one-step alternative in the same starting state.
+ const control={world:{...s.world},objects:s.objects.map(o=>({...o})),serial:s.serial};
+ apply(control,primitive);physics(control);
+ const controlGain=base-distance(observe(control),s.goal.vector);
+ const gain=trial.ok?base-distance(trial.after,s.goal.vector):0;
+ const win=trial.ok&&gain>.008&&gain>controlGain+.004;
+ skill.mean+=(gain-skill.mean)/skill.tests;if(win){skill.wins++;s.skillStats.executed++;return {skill,trial,gain,controlGain};}
+ s.skillStats.rejected++;return null;
+}
+
 function tick(s,mode='learn'){
  const before=observe(s);if(!s.goal||s.cycle-s.goal.start>=45||s.goal.best<.035){if(s.goal){boundedPush(s.goals,{...s.goal,ended:s.cycle},120);}s.goal=target(s,before);}
- const a=select(s,before,mode),p=prediction(s,a,before),out=apply(s,a);physics(s);s.cycle++;
- const after=observe(s),k=key(a),delta=after.map((v,i)=>v-before[i]);
- if(mode!=='random'){
+ const a=select(s,before,mode),p=prediction(s,a,before),t=template(s,a);
+ const chosen=mode==='learn'?selectSkill(s,before,a):null;
+ let out,k;
+ if(chosen){const q=chosen.trial;s.world=q.world;s.objects=q.objects;s.serial=q.serial;out={ok:true,reason:'sequência aprendida · 2 passos'};k='skill';}
+ else{out=apply(s,a);physics(s);k=key(a);}
+ s.cycle++;
+ const after=observe(s),delta=after.map((v,i)=>v-before[i]);
+ if(mode!=='random'&&!chosen){
   const m=s.model[k]||(s.model[k]={n:0,delta:Array(DIM).fill(0),success:.5,error:0});
   m.n++;const rate=Math.max(.025,1/m.n);
   for(let i=0;i<DIM;i++)m.delta[i]+=(delta[i]-m.delta[i])*rate;
   m.success+=((out.ok?1:0)-m.success)*rate;m.error+=(distance(p,after)-m.error)*rate;
  }
+ if(mode==='learn'&&!chosen&&out.ok)learnEpisode(s,t,before,after,s.goal.id);else s.episodes=[];
  const d=distance(after,s.goal.vector),old=s.goal.best;
  s.goal.best=Math.min(d,old);s.goal.progress=s.goal.initial-s.goal.best;
  if(old>=.035&&d<.035)s.stats.goalHits++;
- s.stats.attempts++;s.stats[out.ok?'accepted':'blocked']++;if(out.ok&&a.op==='world')s.stats.roomChanges++;
+ s.stats.attempts++;s.stats[out.ok?'accepted':'blocked']++;if(out.ok)s.stats.roomChanges+=chosen?chosen.trial.actions.filter(x=>x.op==='world').length:a.op==='world'?1:0;
  if(out.ok)boundedPush(s.archive,after,LIMIT);
- const row={cycle:s.cycle,action:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:distance(p,after)};
+ const row={cycle:s.cycle,action:chosen?{op:'skill',steps:chosen.trial.actions}:a,key:k,ok:out.ok,reason:out.reason,goal:s.goal.id,progress:old-d,predictionError:chosen?null:distance(p,after),...(chosen?{skill:{id:chosen.skill.id,gain:chosen.gain,controlGain:chosen.controlGain,origin:chosen.skill.origin}}:{})};
  boundedPush(s.trace,row,250);s.last=row;return row;
 }
 function feedback(s,sign){if(sign!==1&&sign!==-1)return false;boundedPush(s.feedback,{vector:observe(s),sign,cycle:s.cycle},100);s.stats.feedback++;return true;}
@@ -144,7 +227,11 @@ function restore(raw){
  s.archive=s.archive.slice(-LIMIT);s.feedback=s.feedback.slice(-100);s.trace=s.trace.slice(-250);s.goals=s.goals.slice(-120);
  if(s.goal&&(!vec(s.goal.vector)||!finite(s.goal.best)||!finite(s.goal.initial)||!finite(s.goal.start)))s.goal=null;
  const m={};for(const [k,v] of Object.entries(s.model))if(/^(new|copy|erase|(?:world|edit):[a-z]+:[-]?1)$/.test(k)&&v&&Number.isSafeInteger(v.n)&&v.n>0&&Array.isArray(v.delta)&&v.delta.length===DIM&&v.delta.every(x=>finite(x)&&Math.abs(x)<=1)&&finite(v.success)&&finite(v.error))m[k]=v;
- s.model=m;return s;
+ s.model=m;
+ s.skills=Array.isArray(s.skills)?s.skills.slice(-SKILL_LIMIT).filter(x=>x&&Array.isArray(x.steps)&&x.steps.length===2&&x.steps.every(validTemplate)&&x.id===signature(x.steps)&&Array.isArray(x.origin)&&x.origin.length===2&&x.origin.every(Number.isSafeInteger)&&Number.isSafeInteger(x.tests)&&x.tests>=0&&Number.isSafeInteger(x.wins)&&x.wins>=0&&x.wins<=x.tests&&finite(x.mean)&&finite(x.gain)): [];
+ s.episodes=Array.isArray(s.episodes)?s.episodes.slice(-1).filter(x=>x&&validTemplate(x.template)&&vec(x.before)&&Number.isSafeInteger(x.goal)&&Number.isSafeInteger(x.cycle)): [];
+ const defaults=state().skillStats;for(const k of Object.keys(defaults)){const n=s.skillStats?.[k];defaults[k]=Number.isSafeInteger(n)&&n>=0?n:0;}s.skillStats=defaults;
+ return s;
 }
-const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
+const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,skillTrial,SKILL_LIMIT,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
 })(globalThis);
