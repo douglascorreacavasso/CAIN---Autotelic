@@ -154,17 +154,19 @@ function visualGain(s,a,before){
  if(!apply(q,a).ok)return -.08;
  return visualScore(q,s.visualRef)-before;
 }
-function prediction(s,a,obs){
- const m=s.model[key(a)];return m?obs.map((v,i)=>clamp(v+m.delta[i],0,1)):obs;
+function prediction(s,a,obs,predictor=null){
+ const m=s.model[key(a)],base=m?obs.map((v,i)=>clamp(v+m.delta[i],0,1)):obs;
+ if(predictor){const v=predictor(a,obs,base);if(Array.isArray(v)&&v.length===DIM&&v.every(x=>finite(x)&&x>=0&&x<=1))return v;}
+ return base;
 }
-function select(s,obs,mode,audit=null,policy=null){
+function select(s,obs,mode,audit=null,policy=null,predictor=null){
  const perceptual=mode==='learn'&&validVisual(s.visualRef);
  const directed=mode==='learn'&&policy;
  const options=Array.from({length:12},(_,i)=>directed&&i>=3&&policy.propose?policy.propose(s,()=>rnd(s),()=>candidate(s)):perceptual&&i>=8?visualCandidate(s,s.visualRef):candidate(s));
  if(mode==='random'||rnd(s)<(directed?.10:.32))return options[0];
  const visualBefore=perceptual&&!directed?visualScore(s):0,taskBefore=directed?policy.score(s):0;
  const score=a=>{
-  const m=s.model[key(a)],p=prediction(s,a,obs);
+  const m=s.model[key(a)],p=prediction(s,a,obs,predictor);
   const progress=distance(obs,s.goal.vector)-distance(p,s.goal.vector);
   const novelty=s.archive.length?Math.min(...s.archive.slice(-60).map(v=>distance(v,p))):distance(obs,p);
   const uncertainty=m?.n?1/Math.sqrt(m.n):1;
@@ -256,7 +258,7 @@ function learnEpisode(s,steps,before,after,goalId,parent=null,taskBefore=null,ta
  }
  s.episodes=[{steps:clone(steps),before:before.slice(),goal:goalId,cycle:s.cycle,parent:parent?{id:parent.id,depth:parent.depth}:null,depth:parent?.depth||0, ...(Number.isFinite(taskBefore)?{taskBefore}:{})}];
 }
-function selectSkill(s,before,primitive,policy=null){
+function selectSkill(s,before,primitive,policy=null,predictor=null){
  if(!s.skills.length||rnd(s)>=.3)return null;
  const score=x=>(x.tests?x.mean:.015)+.03/Math.sqrt(x.tests+1)-.002*(x.steps.length-2);
  const possible=s.skills.slice().sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id)).slice(0,6);
@@ -267,7 +269,7 @@ function selectSkill(s,before,primitive,policy=null){
  // Equal horizon: the alternative takes exactly the same number of primitive steps.
  const control={...s,world:{...s.world},objects:s.objects.map(o=>({...o}))},controlActions=[];
  for(let i=0;i<skill.steps.length;i++){
-  const a=i===0?primitive:select(control,observe(control),'learn',null,policy);controlActions.push(a);apply(control,a);physics(control);
+  const a=i===0?primitive:select(control,observe(control),'learn',null,policy,predictor);controlActions.push(a);apply(control,a);physics(control);
  }
  const controlGain=policy?policy.score(control)-policy.score(s):base-distance(observe(control),s.goal.vector);
  const gain=trial.ok?(policy?policy.score(trial)-policy.score(s):base-distance(trial.after,s.goal.vector)):0;
@@ -277,12 +279,12 @@ function selectSkill(s,before,primitive,policy=null){
  s.skillStats.rejected++;return null;
 }
 
-function tick(s,mode='learn',policy=null){
+function tick(s,mode='learn',policy=null,predictor=null){
  const taskBefore=mode==='learn'&&policy?policy.score(s):null;
  const before=observe(s);if(!s.goal||s.cycle-s.goal.start>=45||s.goal.best<.035){if(s.goal){boundedPush(s.goals,{...s.goal,ended:s.cycle},120);}s.goal=target(s,before);}
  const inputAudit=mode==='learn'&&s.activeInput!==null?{id:s.activeInput,evaluated:false,changed:false}:null;
- const a=select(s,before,mode,inputAudit,policy),p=prediction(s,a,before),t=template(s,a);
- const chosen=mode==='learn'?selectSkill(s,before,a,policy):null;
+ const a=select(s,before,mode,inputAudit,policy,predictor),p=prediction(s,a,before,predictor),t=template(s,a);
+ const chosen=mode==='learn'?selectSkill(s,before,a,policy,predictor):null;
  let out,k;
  if(chosen){const q=chosen.trial;s.world=q.world;s.objects=q.objects;s.serial=q.serial;out={ok:true,reason:'sequência aprendida · '+q.actions.length+' passos'};k='skill';}
  else{out=apply(s,a);physics(s);k=key(a);}
