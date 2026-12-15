@@ -7,7 +7,7 @@ const MAX=96, DIM=9, LIMIT=600;
 const clone=x=>JSON.parse(JSON.stringify(x));
 function rnd(s){let x=s.seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0||1;return s.seed/4294967296;}
 function pick(s,a){return a[Math.floor(rnd(s)*a.length)];}
-function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,inbox:[],activeInput:null,inputSignal:null,more:0,skills:[],skillMemory:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0,composed:0,compoundExecuted:0,physicalSteps:0,archived:0,recallTrials:0,recallWins:0,memoryEvictions:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
+function state(seed=12345){return {version:1,seed:seed>>>0||1,world:{x:5,y:5,z:5,gravity:0},objects:[],serial:0,cycle:0,model:{},goals:[],goal:null,archive:[],trace:[],feedback:[],stimulus:null,inbox:[],activeInput:null,inputSignal:null,visualRef:null,scienceEnabled:false,more:0,skills:[],skillMemory:[],episodes:[],skillStats:{discovered:0,proposed:0,executed:0,rejected:0,composed:0,compoundExecuted:0,physicalSteps:0,archived:0,recallTrials:0,recallWins:0,memoryEvictions:0},stats:{attempts:0,accepted:0,blocked:0,roomChanges:0,goalHits:0,feedback:0,erased:0},last:null};}
 function inside(o,w){return ['x','y','z'].every(k=>Math.abs(o[k])+o.r<=w[k]+1e-8);}
 function validObject(o){return o&&KINDS.includes(o.kind)&&['x','y','z','r','hue'].every(k=>finite(o[k]))&&o.r>=.18&&o.r<=1.2&&o.hue>=0&&o.hue<360;}
 function fits(o,w,objects,ignore){return validObject(o)&&inside(o,w)&&objects.every(p=>p.id===ignore||Math.hypot(o.x-p.x,o.y-p.y,o.z-p.z)>=o.r+p.r+.035-1e-8);}
@@ -100,19 +100,73 @@ function stimulusScore(s,v){
  const f=s.stimulus.features;
  return 1-(Math.abs(v[4]-f.warm)+Math.abs(v[2]-f.diversity)+Math.abs(v[5]-f.brightness))/3;
 }
+// Independent implementation inspired by Primitive and Learning to Paint.
+// UCI Optical Recognition of Handwritten Digits, DOI 10.24432/C50P49, CC BY 4.0.
+// scikit-learn 1.8.0 load_digits, 12 unlabelled diversity exemplars from 1797 images.
+// Source row indices: 424,1626,1308,447,734,194,1595,1259,527,1311,1078,1264.
+const SCIENCE_PATTERNS=["004fd30001gdgf1006f04g4003fege00004ggb0000bc8g5000gacg30007gd700","000b9000000be000000bd000000fd000000dd000000d9000000aa0000009b000","00005f100000bg100008fg3002df5g0008e23g0000004f0000005f0000005g10","000acfgd006f64e900a603e201e10c6000305d000001d3000006d000000e6000","00083000002g8000009f100000ca000000e7000000afgge1004g14f60005efa0","0000b5000008g200004fg30000c6g30005f0f53006gggb400000e0000000c200","02fg5000004b9000000d7210018gega00agf710000e8000001g3000002f10000","07ggggb008g9601003g3000000bc0000004g1000040e4000099g300005fd0000","006d0000008g2000006g3000003f6000000aa0000003f000007aec51006ggggc","0001g300000ab000001e3000007c039000e20a7006d5be100bggg9000121e100","020890000d5e87000c5209000750035003a002a001d001c0005d59d00009gg70","000ea00003egd0002ggg50001bef1000008g1000007g1000001f5000000dd000"];
+function scienceRef(index){return {mass:Array.from(SCIENCE_PATTERNS[index%SCIENCE_PATTERNS.length],v=>parseInt(v,17)/16),hues:Array(64).fill(-1)};}
+function validVisual(ref){return !!ref&&Array.isArray(ref.mass)&&ref.mass.length===64&&ref.mass.every(v=>finite(v)&&v>=0&&v<=1)&&ref.mass.some(v=>v>0)&&Array.isArray(ref.hues)&&ref.hues.length===64&&ref.hues.every(v=>finite(v)&&(v===-1||v>=0&&v<360));}
+function visualFromPixels(rgba){
+ if(!rgba||rgba.length!==1024)return null;
+ const cells=[],border=[];
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+  let rgb=[0,0,0];for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const k=((y*2+dy)*16+x*2+dx)*4;for(let j=0;j<3;j++)rgb[j]+=rgba[k+j]/4;}
+  cells.push(rgb);if(x===0||x===7||y===0||y===7)border.push(rgb);
+ }
+ const bg=[0,1,2].map(j=>border.reduce((sum,p)=>sum+p[j],0)/border.length);
+ let mass=cells.map(p=>Math.hypot(...p.map((v,j)=>v-bg[j]))/(255*Math.sqrt(3)));
+ const max=Math.max(...mass);mass=max<.025?mass.map(()=>1):mass.map(v=>v/max);
+ const hues=cells.map(([r,g,b])=>{const hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo;if(d<20)return -1;const h=hi===r?(g-b)/d:hi===g?2+(b-r)/d:4+(r-g)/d;return (h*60+360)%360;});
+ return {mass,hues};
+}
+// Fixed front projection, independent of camera; density proxy, not an exact rendering.
+function visualScore(s,ref=s.visualRef){
+ if(!validVisual(ref)||!s.objects.length)return 0;
+ const mass=Array(64).fill(0),colors=Array(64).fill(0),w=s.world;
+ for(const o of s.objects){
+  const cx=(o.x/w.x+1)*4-.5,cy=(1-o.y/w.y)*4-.5,sigma=Math.max(.38,o.r*4/Math.min(w.x,w.y));
+  for(let y=Math.max(0,Math.floor(cy-2));y<=Math.min(7,Math.ceil(cy+2));y++)for(let x=Math.max(0,Math.floor(cx-2));x<=Math.min(7,Math.ceil(cx+2));x++){
+   const i=y*8+x,k=Math.exp(-((x-cx)**2+(y-cy)**2)/(2*sigma*sigma))*o.r;
+   mass[i]+=k;colors[i]+=k*(ref.hues[i]<0?1:(1+Math.cos((o.hue-ref.hues[i])*Math.PI/180))/2);
+  }
+ }
+ const total=mass.reduce((a,b)=>a+b,0),target=ref.mass.reduce((a,b)=>a+b,0);let score=0;
+ if(!total||!target)return 0;
+ for(let i=0;i<64;i++)if(mass[i])score+=Math.min(mass[i]/total,ref.mass[i]/target)*(.7+.3*colors[i]/mass[i]);
+ return clamp(score,0,1);
+}
+function visualCandidate(s,ref){
+ const a=candidate(s);if(a.op!=='new')return a;
+ let u=rnd(s)*ref.mass.reduce((a,b)=>a+b,0),i=0;
+ while(i<63&&u>ref.mass[i]){u-=ref.mass[i];i++;}
+ const o=a.object,w=s.world;
+ o.x=clamp(((i%8+rnd(s))/4-1)*w.x,-w.x+o.r,w.x-o.r);
+ o.y=clamp((1-(Math.floor(i/8)+rnd(s))/4)*w.y,-w.y+o.r,w.y-o.r);
+ if(ref.hues[i]>=0)o.hue=(ref.hues[i]+(rnd(s)-.5)*30+360)%360;
+ return a;
+}
+function visualGain(s,a,before){
+ if(a.op==='world')return 0;
+ const q={world:{...s.world},objects:s.objects.map(o=>({...o})),serial:s.serial};
+ if(!apply(q,a).ok)return -.08;
+ return visualScore(q,s.visualRef)-before;
+}
 function prediction(s,a,obs){
  const m=s.model[key(a)];return m?obs.map((v,i)=>clamp(v+m.delta[i],0,1)):obs;
 }
 function select(s,obs,mode,audit=null){
- const options=Array.from({length:12},()=>candidate(s));
+ const perceptual=mode==='learn'&&validVisual(s.visualRef);
+ const options=Array.from({length:12},(_,i)=>perceptual&&i>=8?visualCandidate(s,s.visualRef):candidate(s));
  if(mode==='random'||rnd(s)<.32)return options[0];
+ const visualBefore=perceptual?visualScore(s):0;
  const score=a=>{
   const m=s.model[key(a)],p=prediction(s,a,obs);
   const progress=distance(obs,s.goal.vector)-distance(p,s.goal.vector);
   const novelty=s.archive.length?Math.min(...s.archive.slice(-60).map(v=>distance(v,p))):distance(obs,p);
   const uncertainty=m?.n?1/Math.sqrt(m.n):1;
   const neutral=progress*4+novelty*.8+uncertainty*.25+(m?.success??.5)*.15+preference(s,p)*.12;
-  return {neutral,total:neutral+stimulusScore(s,p)*.14};
+  return {neutral,total:neutral+stimulusScore(s,p)*.14+(perceptual?3.5*visualGain(s,a,visualBefore):0)};
  };
  const ranked=options.map((a,i)=>({a,i,...score(a)}));
  const winner=ranked.slice().sort((a,b)=>b.total-a.total||a.i-b.i)[0];
@@ -213,7 +267,8 @@ function selectSkill(s,before,primitive){
  }
  const controlGain=base-distance(observe(control),s.goal.vector);
  const gain=trial.ok?base-distance(trial.after,s.goal.vector):0;
- const win=trial.ok&&gain>.008&&gain>controlGain+.004;
+ const visualOK=!validVisual(s.visualRef)||!trial.ok||visualScore(trial,s.visualRef)>=visualScore(s)-.025;
+ const win=trial.ok&&gain>.008&&gain>controlGain+.004&&visualOK;
  skill.mean+=(gain-skill.mean)/skill.tests;if(win){skill.wins++;s.skillStats.executed++;if(skill.steps.length>2)s.skillStats.compoundExecuted++;if(recall){s.skillStats.recallWins++;s.skillMemory.splice(s.skillMemory.indexOf(skill),1);rememberSkill(s,skill);}return {skill,trial,gain,controlGain,controlActions,recall};}
  s.skillStats.rejected++;return null;
 }
@@ -257,6 +312,7 @@ function restore(raw){
  if(s.goal&&(!vec(s.goal.vector)||!finite(s.goal.best)||!finite(s.goal.initial)||!finite(s.goal.start)))s.goal=null;
  const m={};for(const [k,v] of Object.entries(s.model))if(/^(new|copy|erase|(?:world|edit):[a-z]+:[-]?1)$/.test(k)&&v&&Number.isSafeInteger(v.n)&&v.n>0&&Array.isArray(v.delta)&&v.delta.length===DIM&&v.delta.every(x=>finite(x)&&Math.abs(x)<=1)&&finite(v.success)&&finite(v.error))m[k]=v;
  s.model=m;
+ s.scienceEnabled=s.scienceEnabled===true;s.visualRef=validVisual(s.visualRef)?s.visualRef:null;
  const validSkill=x=>x&&Array.isArray(x.steps)&&x.steps.length>=2&&x.steps.length<=MAX_SKILL_STEPS&&x.steps.every(validTemplate)&&x.id===signature(x.steps)&&Array.isArray(x.origin)&&x.origin.length===2&&x.origin.every(Number.isSafeInteger)&&Number.isSafeInteger(x.tests)&&x.tests>=0&&Number.isSafeInteger(x.wins)&&x.wins>=0&&x.wins<=x.tests&&finite(x.mean)&&finite(x.gain);
  const normalizeSkill=x=>({...x,depth:Number.isInteger(x.depth)&&x.depth>=1&&x.depth<=MAX_SKILL_STEPS?x.depth:1,parents:Array.isArray(x.parents)?x.parents.slice(0,2).filter(p=>p&&typeof p.id==='string'&&p.id.length<4096&&Number.isInteger(p.depth)&&p.depth>=1&&p.depth<MAX_SKILL_STEPS):[]});
  const seen=new Set();
@@ -267,5 +323,5 @@ function restore(raw){
  const defaults=state().skillStats;for(const k of Object.keys(defaults)){const n=s.skillStats?.[k];defaults[k]=Number.isSafeInteger(n)&&n>=0?n:0;}s.skillStats=defaults;
  return s;
 }
-const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,stimulusScore,skillTrial,SKILL_LIMIT,MEMORY_LIMIT,MAX_SKILL_STEPS,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
+const api={state,observe,tick,apply,physics,check,fits,feedback,erase,setStimulus,restore,stimulusScore,visualScore,visualFromPixels,validVisual,scienceRef,SCIENCE_COUNT:SCIENCE_PATTERNS.length,skillTrial,SKILL_LIMIT,MEMORY_LIMIT,MAX_SKILL_STEPS,MAX,DIM,distance};if(typeof module!=='undefined')module.exports=api;else root.Autotelic=api;
 })(globalThis);
