@@ -41,7 +41,8 @@ def main():
         if not (ROOT / name).is_file():
             raise RuntimeError("Arquivo ausente: " + name)
     test = "--self-test" in sys.argv
-    gui_test = "--gui-test" in sys.argv
+    gui_test = "--gui-test" in sys.argv or "--gui-reopen" in sys.argv
+    reopen = "--gui-reopen" in sys.argv
     # Keep the established origin for localStorage; do not silently change ports.
     server = ThreadingHTTPServer(("127.0.0.1", 0 if test else 8765), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -65,17 +66,39 @@ def main():
             try:
                 if not window.events.loaded.wait(30):
                     raise RuntimeError("Timeout da interface")
-                result = window.evaluate_js("""(() => {
+                script = """(() => {
                   if (!window.Autotelic || !document.getElementById('step')) throw Error('interface incompleta');
-                  const initial = Autotelic.state(17);
-                  for(let i=0;i<50;i++) Autotelic.tick(initial);
-                  if(!Autotelic.check(initial)) throw Error('geometria inválida');
-                  document.getElementById('step').click();
-                  return {ok:true,cycle:initial.cycle,objects:initial.objects.length};
-                })()""")
-                if not result or not result.get("ok"):
+                  const raw = localStorage.getItem('cain-autotelic-v1');
+                  const first = document.querySelector('#metrics .metric strong');
+                  if (!first) throw Error('métricas ausentes');
+                  const initialCycle = Number(first.textContent);
+                  if (REOPEN) {
+                    if (!raw || Autotelic.restore(JSON.parse(raw)).cycle !== initialCycle) throw Error('estado não restaurado na tela');
+                    return {ok:true,raw,initialCycle,paused:document.getElementById('status').textContent==='PAUSADO'};
+                  }
+                  if (initialCycle !== 0) throw Error('perfil de teste não está vazio');
+                  for(let i=0;i<50;i++) document.getElementById('step').click();
+                  document.getElementById('yes').click();
+                  document.getElementById('no').click();
+                  const g=document.getElementById('gravity');g.value='3';g.dispatchEvent(new Event('input'));
+                  const saved=localStorage.getItem('cain-autotelic-v1'),state=Autotelic.restore(JSON.parse(saved));
+                  if(state.cycle!==50 || state.feedback.length!==2 || state.world.gravity!==3 || !Autotelic.check(state)) throw Error('sessão de teste inválida');
+                  return {ok:true,raw:saved,cycle:state.cycle,objects:state.objects.length,feedback:state.feedback.length,gravity:state.world.gravity};
+                })()""".replace("REOPEN", "true" if reopen else "false")
+                result = window.evaluate_js(script)
+                if not result or not result.get("ok") or not isinstance(result.get("raw"), str):
                     raise RuntimeError("Teste JS sem confirmação")
-                (DATA / "gui-test.json").write_text(json.dumps(result), encoding="utf-8")
+                digest = hashlib.sha256(result.pop("raw").encode("utf-8")).hexdigest()
+                if reopen:
+                    original = json.loads((DATA / "gui-test.json").read_text(encoding="utf-8"))
+                    if digest != original["sha256"] or result["initialCycle"] != original["cycle"] or not result["paused"]:
+                        raise RuntimeError("Sessão alterada após reiniciar")
+                    result["sha256"] = digest
+                    result["exactMatch"] = True
+                    (DATA / "persistence-test.json").write_text(json.dumps(result), encoding="utf-8")
+                else:
+                    result["sha256"] = digest
+                    (DATA / "gui-test.json").write_text(json.dumps(result), encoding="utf-8")
             except Exception as exc:
                 errors.append(str(exc))
             finally:
@@ -101,7 +124,7 @@ if __name__ == "__main__":
         message = traceback.format_exc()
         DATA.mkdir(parents=True, exist_ok=True)
         (DATA / "erro-inicializacao.txt").write_text(message, encoding="utf-8")
-        if sys.platform == "win32" and not any(x in sys.argv for x in ("--self-test", "--gui-test")):
+        if sys.platform == "win32" and not any(x in sys.argv for x in ("--self-test", "--gui-test", "--gui-reopen")):
             import ctypes
             ctypes.windll.user32.MessageBoxW(None, "Falha ao iniciar CAIN. Consulte " + str(DATA / "erro-inicializacao.txt"), "CAIN — Autotelic", 16)
         sys.exit(1)
