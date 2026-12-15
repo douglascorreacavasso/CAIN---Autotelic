@@ -1,3 +1,7 @@
+# CAIN 2.0 alpha.6 — matéria geométrica
+
+Camada opcional de nós, arestas e superfícies triangulares, com componentes reutilizáveis e exportação OBJ. Não sólida; preserva o motor anterior. [Manual e evidências](documentos/ALPHA6_MATERIA_GEOMETRICA.md). [Alpha 5 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.5). [Validação Alpha 6](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49631483581).
+
 # CAIN 2.0 alpha.5 — aprendizado contextual pelo histórico
 
 Previsor de efeitos treinado localmente, com divisão cronológica, validação e ativação reversível. [Manual e evidências](documentos/ALPHA5_APRENDIZADO_CONTEXTUAL.md). [Alpha 4 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.4). [CI Alpha 5](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49618609153).
