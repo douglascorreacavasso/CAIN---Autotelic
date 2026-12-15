@@ -38,7 +38,7 @@ def extract_document(data, kind):
                 break
             total += info.file_size
             raw = z.read(info)
-            if b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
+            if b"<!DOCTYPE" in raw.replace(b"\x00", b"").upper() or b"<!ENTITY" in raw.replace(b"\x00", b"").upper():
                 raise ValueError("XML com entidades não permitido")
             root = ET.fromstring(raw)
             for node in root.iter():
