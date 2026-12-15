@@ -31,10 +31,10 @@ function actionText(row){
  const action=row.action;
  const names={new:'Criar corpo',copy:'Duplicar corpo',edit:'Alterar corpo',erase:'Retirar corpo',world:'Alterar ambiente',skill:'Operação aprendida'};
  if(!action)return '#'+row.cycle+' · '+row.reason;
- const describe=x=>(names[x.op]||x.op)+(x.field?' · '+x.field:'')+(Number.isFinite(x.delta)?' '+x.delta.toFixed(3):'')+(x.id?' · corpo #'+x.id:'');
+ const describe=x=>!x||typeof x!=='object'?'ação não identificada':(names[x.op]||String(x.op||'ação'))+(x.field?' · '+x.field:'')+(Number.isFinite(x.delta)?' '+x.delta.toFixed(3):'')+(x.id?' · corpo #'+x.id:'');
  let out='#'+row.cycle+' · '+describe(action)+' · '+(row.ok?'aceita':'bloqueada')+'\n'+row.reason;
  if(Array.isArray(action.steps))out+='\n'+action.steps.map(describe).join(' → ');
- if(Number.isFinite(row.progress))out+='\nVariação da distância à meta: '+row.progress.toFixed(4);
+ if(Number.isFinite(row.progress))out+='\nGanho em relação à melhor distância anterior: '+row.progress.toFixed(4);
  if(row.skill&&Number.isFinite(row.skill.gain)&&Number.isFinite(row.skill.controlGain))out+='\nGanho da sequência: '+row.skill.gain.toFixed(4)+' · alternativa: '+row.skill.controlGain.toFixed(4);
  return out;
 }
@@ -90,7 +90,7 @@ $('mode').onchange=()=>{start(false);mode=$('mode').value;s.episodes=[];save();u
 $('image').onchange=()=>{const f=$('image').files[0];if(!f)return;if(f.size>20*1024*1024){$('stimulus').textContent='Imagem acima de 20 MB.';return;}const ticket=++imageRequest,revision=sessionRevision,url=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{if(ticket!==imageRequest||revision!==sessionRevision||saveBlocked)return;const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let warm=0,brightness=0,counts=[0,0,0];for(let i=0;i<d.length;i+=4){const [r,g,b]=[d[i],d[i+1],d[i+2]];warm+=(1+(r-b)/255)/2;brightness+=(r+g+b)/765;counts[r>=g&&r>=b?0:g>=b?1:2]++;}const diversity=counts.reduce((a,n)=>a+(n?-n/256*Math.log(n/256):0),0)/Math.log(3);A.setStimulus(s,{warm:warm/256,brightness:brightness/256,diversity});$('preview').src=c.toDataURL();$('preview').hidden=false;update();save();}finally{URL.revokeObjectURL(url);}};im.onerror=()=>{URL.revokeObjectURL(url);if(ticket===imageRequest&&revision===sessionRevision)$('stimulus').textContent='Imagem inválida.';};im.src=url;};
 $('save').onclick=()=>{save();const url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='CAIN-Autotelic-'+s.cycle+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 function downloadText(raw,name){const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-$('capture').onclick=()=>{start(false);update();paint();canvas.toBlob(blob=>{if(!blob){$('saveStatus').textContent='Captura indisponível.';return;}const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='CAIN-universo-'+s.cycle+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');};
+$('capture').onclick=()=>{start(false);update();paint();const capturedCycle=s.cycle;canvas.toBlob(blob=>{if(!blob){$('saveStatus').textContent='Captura indisponível.';return;}const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='CAIN-universo-'+capturedCycle+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');};
 $('recover').onclick=()=>{if(recoveryRaw!==null)downloadText(recoveryRaw,'CAIN-sessao-anterior.json');};
 $('import').onclick=()=>$('sessionFile').click();
 $('sessionFile').onchange=async()=>{
