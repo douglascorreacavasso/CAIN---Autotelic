@@ -1,3 +1,7 @@
+# Teste 8 — percepção visual apoiada em pesquisa
+
+Consulte [base científica e procedência](documentos/BASE_CIENTIFICA.md). A nova comparação espacial é experimental; mantém as versões e instalador anteriores até CI aprovada.
+
 # V0.1.2 — teste 7: memória histórica recuperável
 
 A biblioteca ativa permanece com 48 operações. Ao sair dela, operações vão para uma memória de até 256 registros (304 no total). A cada quinta proposta de sequência, se houver histórico, uma sequência histórica é escolhida para reteste em sandbox com alternativa de igual horizonte. Só volta à memória ativa se superar a alternativa e respeitar todas as regras físicas. Ao lotar, a memória privilegia operações com reutilização comprovada; descartes são contabilizados. Não há expansão ilimitada nem prova de melhora global; a recuperação pode falhar e usa simulação adicional já prevista no motor. Sessões anteriores são migradas sem perda das operações ativas; operações perdidas em versões antigas não podem ser recuperadas. A memória histórica é salva no JSON da sessão. Testes: 18.000 ciclos específicos, invariantes, restauração determinística e migração, além de regressão anterior. A organização PTSA e o instalador anterior na raiz permanecem até aprovação da CI.
