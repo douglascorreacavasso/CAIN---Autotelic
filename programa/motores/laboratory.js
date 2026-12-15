@@ -55,18 +55,21 @@ function distanceSignature(a,b){return a.reduce((sum,v,i)=>sum+Math.abs(v-(b[i]|
 function missionPolicy(w){
  const m=w.mission;
  const score=s=>{
-  const q=measure(s,m,true);
+  const q=measure(s,m);
   if(!m.armed)return 1-q.score;
   const novelty=m.solutions.length?Math.min(...m.solutions.map(p=>distanceSignature(q.signature,p.signature))):1;
-  return q.coverage*.72+q.score*.28-.3*Math.max(0,.8-q.precision)+(m.solutions.length?Math.min(.5,novelty)*.22:0);
+  return q.coverage*.65+q.score*.35-.85*Math.max(0,.8-q.precision)+(m.solutions.length?Math.min(.5,novelty)*.22:0);
  };
  let cacheState=null,cache=null;
  function propose(s,rnd,fallback){
   if(cacheState!==s){cacheState=s;cache=measure(s,m,true);}
   const q=cache,missing=[];for(let i=0;i<q.target.length;i++)if(q.target[i]&&!q.occ[i])missing.push(i);
-  if(!m.armed||rnd()<.24||!missing.length)return fallback();
+  if(!m.armed)return fallback();
+  const outside=s.objects.filter(o=>Math.abs(o.x)>m.scale*1.05||Math.abs(o.y)>m.scale*1.05||(volume(m)&&Math.abs(o.z)>m.scale*1.05)||(!volume(m)&&Math.abs(o.z)>o.r+.35));
+  if(outside.length&&rnd()<.3)return {op:'erase',id:outside[Math.floor(rnd()*outside.length)].id};
+  if(rnd()<.16||!missing.length)return fallback();
   const cell=missing[Math.floor(rnd()*missing.length)],x=cell%q.n,y=Math.floor(cell/q.n)%q.n,z=Math.floor(cell/(q.n*q.n)),unit=2*q.span/q.n,pos=i=>-q.span+(i+rnd())*unit;
-  const radius=.24+.67*rnd(),o={kind:kinds[Math.floor(rnd()*kinds.length)],r:radius,x:pos(x),y:pos(y),z:volume(m)?pos(z):(rnd()-.5)*Math.min(1.6,radius*2+.65),hue:rnd()*360};
+  const radius=.30+.65*rnd(),o={kind:kinds[Math.floor(rnd()*kinds.length)],r:radius,x:pos(x),y:pos(y),z:volume(m)?pos(z):(rnd()-.5)*Math.min(1.6,radius*2+.65),hue:rnd()*360};
   if(rnd()<.22&&s.objects.length){const a=s.objects[Math.floor(rnd()*s.objects.length)],field=['x','y','z'][Math.floor(rnd()*3)];return {op:'edit',id:a.id,field,delta:Math.max(-1,Math.min(1,o[field]-a[field]))};}
   return {op:'new',object:o};
  }
