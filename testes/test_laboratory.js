@@ -9,4 +9,9 @@ for(let i=0;i<6;i++)for(let j=0;j<6;j++)assert(A.apply(z.agent,{op:'new',object:
 const achieved=L.measure(z.agent,z.mission);assert(achieved.coverage>=.75&&achieved.precision>=.8,JSON.stringify({coverage:achieved.coverage,precision:achieved.precision}));
 z.agent.world.x=12;z.agent.world.y=12;assert.deepEqual(L.measure(z.agent,z.mission),achieved);
 for(let i=0;i<3;i++){z.agent.cycle++;L.evaluate(z);}assert.equal(z.mission.status,'complete');assert.equal(z.mission.solutions.length,1);for(let i=0;i<10;i++){z.agent.cycle++;L.evaluate(z);}assert.equal(z.mission.solutions.length,1);
-console.log(JSON.stringify({cycles,worlds:16,isolated:true,resizePreserves:true,deterministicRestore:true,missionFixture:{coverage:achieved.coverage,precision:achieved.precision},autoFeedback:true,noDuplicate:true}));
+const repeat=L.create(8,1).worlds[0];L.makeMission(repeat,'square',10);repeat.agent.objects=JSON.parse(JSON.stringify(z.agent.objects));repeat.agent.serial=z.agent.serial;
+for(let i=0;i<3;i++){repeat.agent.cycle++;L.evaluate(repeat);}assert.equal(repeat.mission.solutions.length,1);
+const same=JSON.parse(JSON.stringify(repeat.agent.objects));repeat.agent.objects=[];repeat.agent.cycle++;L.evaluate(repeat);repeat.agent.objects=same;
+for(let i=0;i<8;i++){repeat.agent.cycle++;L.evaluate(repeat);}assert.equal(repeat.mission.solutions.length,1);assert.equal(repeat.mission.status,'pending');
+const control=L.create(8,1).worlds[0];control.mode='random';L.makeMission(control,'square',1);control.agent.objects=same;control.agent.serial=z.agent.serial;for(let i=0;i<3;i++){control.agent.cycle++;L.evaluate(control);}assert.equal(control.mission.status,'complete');assert.equal(control.agent.stats.feedback,0);
+console.log(JSON.stringify({cycles,worlds:16,isolated:true,resizePreserves:true,deterministicRestore:true,missionFixture:{coverage:achieved.coverage,precision:achieved.precision},autoFeedback:true,noDuplicate:true,repeatedSolutionRejected:true,controlNoFeedback:true}));
