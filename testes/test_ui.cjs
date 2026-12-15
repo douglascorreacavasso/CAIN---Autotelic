@@ -169,7 +169,7 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await lp.evaluate(initial=>new Promise((ok,fail)=>{const q=indexedDB.open('cain-autotelic-multiverse',1);q.onupgradeneeded=()=>q.result.createObjectStore('sessions');q.onerror=()=>fail(q.error);q.onsuccess=()=>{const d=q.result,tx=d.transaction('sessions','readwrite');tx.objectStore('sessions').put(initial,'lab');tx.oncomplete=()=>{d.close();ok();};tx.onerror=()=>fail(tx.error);};}),legacyState);
   await lp.goto('http://127.0.0.1:'+server.address().port+'/multiverse.html');
   await lp.waitForFunction(()=>ready&&document.querySelectorAll('.worldCard').length===16);
-  assert.equal(await lp.evaluate(()=>db.version),2);assert.equal(await lp.evaluate(()=>JSON.stringify(lab)),JSON.stringify(legacyState));
+  assert.equal(await lp.evaluate(()=>db.version),3);assert.equal(await lp.evaluate(()=>JSON.stringify(lab)),JSON.stringify(legacyState));
   const stressStart=Date.now(),times=[];
   for(let i=0;i<4;i++){const start=Date.now();await lp.click('#parallelBatch');await lp.waitForFunction(n=>!parallel&&lab.worlds.every(w=>w.agent.cycle===n)&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),(i+1)*100,{timeout:180000});times.push(Date.now()-start);}
   assert.equal(await lp.evaluate(()=>journalCount),6400);
@@ -188,6 +188,24 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   const newLineage=await lp.evaluate(()=>lineage);assert.notEqual(newLineage,lineageBefore);
   await lp.screenshot({path:'release/paralelo-16.png'});
   fs.writeFileSync('release/parallel-stress.json',JSON.stringify({ok:true,worlds:16,cycles:6400,elapsedMs:Date.now()-stressStart,batchMs:times,migrationV1:true,cancelDuringWorkers:true,journalRecords:6401,pages:[5000,1400],restorePreservesJournal:true,newLineage:true},null,2));
+  // Exercise the real journal -> training -> activation -> persistence path.
+  const learningState=await lp.evaluate(()=>CainLab.create(1409,1));
+  lp.once('dialog',dialog=>dialog.accept());await lp.locator('#restoreLab').setInputFiles({name:'context.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(learningState))});
+  await lp.waitForFunction(()=>lab.count===1&&lab.worlds[0].seed===1409&&!savePending);
+  await lp.evaluate(async()=>{for(let i=0;i<900;i++)recordedTick(lab.worlds[0],0);await save();refresh();});
+  const beforeTrain=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].agent));
+  await lp.getByRole('button',{name:'Treinar histórico',exact:true}).click();
+  await lp.waitForFunction(()=>!exporting&&lab.worlds[0].learning.contextCandidate?.report.passed===true,{},{timeout:60000});
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].agent)),beforeTrain);
+  const contextReport=await lp.evaluate(()=>lab.worlds[0].learning.contextCandidate.report);
+  assert.equal(contextReport.testEnd,900);assert(contextReport.trained<=900&&contextReport.trained>=240);
+  await lp.getByRole('button',{name:'Ativar previsor contextual',exact:true}).click();
+  await lp.waitForFunction(()=>!!lab.worlds[0].learning.contextActive&&!savePending);
+  await lp.screenshot({path:'release/previsor-contextual.png'});
+  await lp.reload();await lp.waitForFunction(()=>ready&&!!lab.worlds[0].learning.contextActive);
+  await lp.click('#parallelBatch');await lp.waitForFunction(()=>!parallel&&lab.worlds[0].agent.cycle===1000&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),{},{timeout:180000});
+  await lp.getByRole('button',{name:'Desativar previsor contextual',exact:true}).click();await lp.waitForFunction(()=>!lab.worlds[0].learning.contextActive&&!savePending);
+  fs.writeFileSync('release/context-ui-test.json',JSON.stringify({ok:true,report:contextReport,agentPreserved:true,workerWithPredictor:true,restore:true,rollback:true,dbVersion:3},null,2));
   await legacy.close();
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
