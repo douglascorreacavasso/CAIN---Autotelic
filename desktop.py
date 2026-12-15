@@ -3,6 +3,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.request import urlopen
 import hashlib
+import base64
 import json
 import os
 import sys
@@ -68,6 +69,11 @@ def main():
                     raise RuntimeError("Timeout da interface")
                 script = """(() => {
                   if (!window.Autotelic || !document.getElementById('step')) throw Error('interface incompleta');
+                  const canvas=document.getElementById('world');
+                  paint();
+                  const center=canvas.getContext('2d').getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;
+                  if(canvas.width<100||canvas.height<100||center[1]<180||center[2]<180||center[3]!==255) throw Error('CAIN central invisível');
+                  const initialImage=canvas.toDataURL('image/png');
                   const raw = localStorage.getItem('cain-autotelic-v1');
                   const first = document.querySelector('#metrics .metric strong');
                   if (!first) throw Error('métricas ausentes');
@@ -85,7 +91,10 @@ def main():
                   const g=document.getElementById('gravity');g.value='3';g.dispatchEvent(new Event('input'));
                   const saved=localStorage.getItem('cain-autotelic-v1'),state=Autotelic.restore(JSON.parse(saved));
                   if(state.cycle!==50 || state.feedback.length!==2 || state.world.gravity!==3 || !Autotelic.check(state)) throw Error('sessão de teste inválida');
-                  return {ok:true,raw:saved,cycle:state.cycle,objects:state.objects.length,feedback:state.feedback.length,gravity:state.world.gravity,observationPanel:true};
+                  paint();
+                  const pixel=canvas.getContext('2d').getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;
+                  if(pixel[1]<180||pixel[2]<180||pixel[3]!==255)throw Error('CAIN desapareceu durante o teste');
+                  return {ok:true,raw:saved,cycle:state.cycle,objects:state.objects.length,feedback:state.feedback.length,gravity:state.world.gravity,observationPanel:true,cainVisible:true,initialImage,finalImage:canvas.toDataURL('image/png')};
                 })()""".replace("REOPEN", "true" if reopen else "false")
                 result = window.evaluate_js(script)
                 if not result or not result.get("ok") or not isinstance(result.get("raw"), str):
@@ -99,6 +108,14 @@ def main():
                     result["exactMatch"] = True
                     (DATA / "persistence-test.json").write_text(json.dumps(result), encoding="utf-8")
                 else:
+                    for key, filename in (("initialImage", "cain-windows-inicial.png"), ("finalImage", "cain-windows-50.png")):
+                        data = result.pop(key)
+                        if not data.startswith("data:image/png;base64,"):
+                            raise RuntimeError("Captura Windows inválida")
+                        pixels = base64.b64decode(data.split(",", 1)[1], validate=True)
+                        if not pixels.startswith(b"\x89PNG\r\n\x1a\n") or len(pixels) < 1000:
+                            raise RuntimeError("PNG Windows inválido")
+                        (DATA / filename).write_bytes(pixels)
                     result["sha256"] = digest
                     (DATA / "gui-test.json").write_text(json.dumps(result), encoding="utf-8")
             except Exception as exc:
