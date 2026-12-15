@@ -72,8 +72,13 @@ function update(){
  $('log').textContent=s.trace.slice(-18).reverse().map(t=>'#'+t.cycle+' '+(t.ok?'✓':'×')+' '+t.key+' · '+t.reason).join('\n');
  $('room').textContent=[s.world.x,s.world.y,s.world.z].map(x=>(2*x).toFixed(1)).join(' × ')+' · g '+s.world.gravity.toFixed(1);
  $('gravity').value=s.world.gravity;$('gval').textContent='Atual: '+s.world.gravity.toFixed(1);
- $('scienceEnabled').checked=s.scienceEnabled;$('visualStatus').textContent=s.visualRef?'Semelhança frontal: '+(100*A.visualScore(s)).toFixed(1)+'% · '+(s.activeInput===null?'referência científica sem rótulo':'imagem enviada'):'Sem mapa espacial ativo.';
+ $('scienceEnabled').checked=s.scienceEnabled;renderVisualReference();$('visualStatus').textContent=s.visualRef?'Semelhança frontal: '+(100*A.visualScore(s)).toFixed(1)+'% · '+(s.activeInput===null?'referência científica sem rótulo':'imagem enviada'):'Sem mapa espacial ativo.';
  const active=s.inbox.find(x=>x.id===s.activeInput);$('stimulus').textContent=active?'Entrada ativa: '+active.name+' · '+active.exposures+' ciclos de exposição':s.stimulus?'Imagem anterior: características visuais incorporadas.':'Sem estímulo ativo. O agente pode explorar sozinho.';
+}
+function renderVisualReference(){
+ const ref=s.visualRef,c=$('visualMap'),g=c.getContext('2d');g.clearRect(0,0,128,128);g.fillStyle='#091421';g.fillRect(0,0,128,128);
+ if(!ref){c.hidden=true;return;}c.hidden=false;
+ for(let i=0;i<64;i++){const hue=ref.hues[i],v=ref.mass[i];g.fillStyle=hue<0?'rgba(220,240,255,'+v+')':'hsla('+hue+',85%,55%,'+v+')';g.fillRect(i%8*16,Math.floor(i/8)*16,15,15);}
 }
 function project(x,y,z,W,H){
  const xx=x*Math.cos(yaw)-z*Math.sin(yaw),zz=x*Math.sin(yaw)+z*Math.cos(yaw);
@@ -140,7 +145,7 @@ for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,()=
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
 $('run').onclick=()=>{start(!running);update();};$('batch100').onclick=()=>batch(100);$('step').onclick=()=>{if(saveBlocked)return;start(false);tick();update();save();};
 $('erase').onclick=()=>{eraser=!eraser;$('erase').setAttribute('aria-pressed',String(eraser));canvas.classList.toggle('erasing',eraser);};
-$('resetView').onclick=()=>{yaw=.65;pitch=.35;zoom=1;};
+$('resetView').onclick=()=>{yaw=.65;pitch=.35;zoom=1;paint();};$('frontView').onclick=()=>{yaw=0;pitch=0;zoom=1;paint();};
 $('yes').onclick=()=>{A.feedback(s,1);update();save();};$('no').onclick=()=>{A.feedback(s,-1);update();save();};
 $('more').onclick=()=>{if(saveBlocked)return;batchEnd=null;s.more=Math.min(500,s.more+100);start(true);save();};
 $('gravity').oninput=()=>{s.world.gravity=Number($('gravity').value);s.episodes=[];update();save();};
@@ -244,7 +249,7 @@ function advanceInbox(t){
 function prepareInput(){
  if(mode!=='learn')return;
  const ready=s.inbox.filter(x=>x.status==='ready'&&x.enabled);
- if(!ready.length){if(s.activeInput!==null||s.inbox.some(x=>x.status==='ready')&&(s.inputSignal||s.stimulus||s.visualRef))clearActiveInput();if(s.scienceEnabled&&!s.inbox.some(x=>x.status==='ready'))s.visualRef=A.scienceRef(Math.floor(s.cycle/200)%A.SCIENCE_COUNT);else s.visualRef=null;return;}
+ if(!ready.length){if(s.activeInput!==null||s.inbox.some(x=>x.status==='ready')&&(s.inputSignal||s.stimulus||s.visualRef))clearActiveInput();if(s.scienceEnabled&&!s.inbox.some(x=>x.status==='ready')){if(s.cycle%200===0)s.episodes=[];s.visualRef=A.scienceRef(Math.floor(s.cycle/200)%A.SCIENCE_COUNT);}else s.visualRef=null;return;}
  let row=ready.find(x=>x.id===s.activeInput);
  if(!row||row.exposures%INPUT_TURNS===0){row=ready.slice().sort((a,b)=>a.exposures-b.exposures||a.id-b.id)[0];}
  if(s.activeInput!==row.id)s.episodes=[];
