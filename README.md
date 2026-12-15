@@ -1,3 +1,6 @@
+# V0.1.2 — teste 6: controle de estímulos
+Busca pelo nome, filtros, identificação da entrada em uso, desativação e reativação individual ou em lote, relatório JSON de recibos sem miniaturas ou trechos brutos. Desativar uma entrada preserva seu recibo e contadores, mas impede novas exposições; quando todas são desativadas, os sinais de entrada são removidos. Não desfaz aprendizagem anterior. A troca de estímulo encerra o episódio em curso para não atribuir uma composição a dois contextos consecutivos. O motor core.js não muda. Sessões antigas assumem entradas habilitadas. A seleção automática continua por exposição acumulada. Não é isolamento experimental de agentes, nem prova de compreensão. CI testa a ausência de novas exposições, reabertura, reativação, busca e relatório, além dos testes anteriores.
+
 O recibo também informa quantas decisões primitivas realmente avaliaram o estímulo e quantas teriam escolhido outra ação sem o termo de estímulo, comparando as mesmas 12 candidatas sem consumir outra semente. É evidência local de influência na escolha, não de ganho de inteligência ou resultado melhor. Decisões de exploração aleatória e substituições por operações compostas não entram nessa contagem.
 
 # V0.1.2 — teste 5: alimentação em lote e rastreável
