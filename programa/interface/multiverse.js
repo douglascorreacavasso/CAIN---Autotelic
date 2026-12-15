@@ -4,7 +4,7 @@ let lab=L.create(17,4),db=null,ready=false,active=new Set(),ends=new Map(),cards
 const label={triangle:'Triângulo',square:'Quadrado',circle:'Círculo',star:'Estrela',silhouette:'Silhueta',sphere3d:'Esfera 3D',cube3d:'Cubo 3D'};
 function status(t){$('storageStatus').textContent=t;}
 let lineage=crypto.randomUUID(),pending=[],journalCount=0,parallel=null,imports=0,exporting=false;
-function openDB(){return new Promise((ok,fail)=>{const q=indexedDB.open('cain-autotelic-multiverse',2);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('sessions'))q.result.createObjectStore('sessions');if(!q.result.objectStoreNames.contains('journal'))q.result.createObjectStore('journal',{keyPath:'id',autoIncrement:true});};q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);});}
+function openDB(){return new Promise((ok,fail)=>{const q=indexedDB.open('cain-autotelic-multiverse',3);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('sessions'))q.result.createObjectStore('sessions');const journal=q.result.objectStoreNames.contains('journal')?q.transaction.objectStore('journal'):q.result.createObjectStore('journal',{keyPath:'id',autoIncrement:true});if(!journal.indexNames.contains('byWorldCycle'))journal.createIndex('byWorldCycle',['lineage','worldIndex','cycle']);};q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);});}
 function readMeta(key,store='sessions'){return new Promise((ok,fail)=>{const q=key===null?db.transaction(store).objectStore(store).count():db.transaction(store).objectStore(store).get(key);q.onsuccess=()=>ok(q.result);q.onerror=()=>fail(q.error);});}
 function journalStatus(){$('journalStatus').textContent=journalCount+' registros gravados · '+pending.length+' aguardando gravação';}
 function envelope(w,index,event){return {...event,worldIndex:index,worldName:w.name,seed:w.seed,lineage};}
@@ -27,7 +27,7 @@ async function trainJournal(i){
  active.clear();ends.clear();exporting=true;const target=lab.worlds[i],initialLineage=lineage;
  $('grid').inert=true;$('tools').inert=true;$('back').disabled=true;
  try{if(!(await save()))throw Error('Histórico não gravado');
- const rows=await new Promise((ok,fail)=>{const a=[],q=db.transaction('journal').objectStore('journal').openCursor(null,'prev');q.onerror=()=>fail(q.error);q.onsuccess=()=>{const c=q.result;if(!c||a.length>=5000){ok(a);return;}const e=c.value;if(e.lineage===initialLineage&&e.worldIndex===i&&e.cycle<=target.agent.cycle&&e.mode==='learn'&&e.context==='free'&&e.action?.op!=='skill')a.push(e);c.continue();};});
+ const rows=await new Promise((ok,fail)=>{const a=[],range=IDBKeyRange.bound([initialLineage,i,0],[initialLineage,i,target.agent.cycle]),q=db.transaction('journal').objectStore('journal').index('byWorldCycle').openCursor(range,'prev');q.onerror=()=>fail(q.error);q.onsuccess=()=>{const c=q.result;if(!c||a.length>=5000){ok(a);return;}const e=c.value;if(e.lineage===initialLineage&&e.worldIndex===i&&e.cycle<=target.agent.cycle&&e.mode==='learn'&&e.context==='free'&&e.action?.op!=='skill')a.push(e);c.continue();};});
  if(lab.worlds[i]!==target||lineage!==initialLineage)throw Error('Sessão mudou');
  const result=L.fitContext(target,rows);if(!(await save()))throw Error('Candidato não gravado; exporte a sessão');
  status(result.passed?'Previsor validado: '+result.classes+' classes. Ative manualmente.':'Candidato reprovado; previsor ativo anterior preservado.');
