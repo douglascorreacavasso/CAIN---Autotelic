@@ -1,3 +1,7 @@
+# V0.1.1 — operações descobertas
+
+O agente registra pares de ações primitivas consecutivas bem-sucedidas que reduziram a distância da meta interna em mais de 0,012. Generaliza referências para idade relativa dos objetos e coordenadas de criação para frações da sala. Até 32 sequências recentes, nenhuma escrita manual de receita. Em cada tentativa de reutilização (até 30% dos ciclos, quando há candidatas), ensaia uma sequência de dois passos em cópia isolada, compara com uma ação primitiva alternativa e adota somente se ambas as etapas forem válidas e o ganho de meta superar a alternativa em 0,004 e for maior que 0,008. Cada etapa tem um passo de gravidade, inclusive na cópia. A comparação tem horizontes diferentes (dois passos contra um); ainda não demonstra superioridade com orçamento igual. Ações destrutivas não são empacotadas em sequências nesta fase; a borracha e retirada primitiva permanecem. Reprovações não alteram o mundo; o ciclo normal continua. Os pares não são ainda recursivamente compostos. Sessões v1 continuam compatíveis. Teste: node test_skills.js. Interface mostra origem e retestes. O modo aleatório não aprende nem usa sequências.
+
 # CAIN — Autotelic · V0.1.0
 
 Laboratório independente do CAIN_Lab, inspirado no paradigma de agentes autotélicos: escolher metas internas, experimentar ações, aprender consequências e tentar atingir objetivos sem roteiro de criação. **Protótipo**, não uma reprodução completa de um artigo científico nem consciência artificial.
