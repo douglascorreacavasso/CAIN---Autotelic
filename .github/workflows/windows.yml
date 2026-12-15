@@ -102,7 +102,7 @@ jobs:
             gh release create v0.1.2-test8 --target "${{ github.sha }}" --title "CAIN Autotelic 0.1.2 - teste 8 Windows" --notes "Versão experimental para avaliação. Instalador não assinado. WebView2 instalado se necessário. Percepção espacial e base científica sem rótulos." --prerelease
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
-          gh release upload v0.1.2-test8 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png release/cain-inicial.png release/cain-janela-menor.png release/cain-windows-inicial.png release/cain-windows-50.png release/entrada-flutuando.png release/historico-entradas.png release/intake-test.json release/control-test.json release/controle-estimulos.png release/relatorio-estimulos-exemplo.json release/memory-test.json release/visual-test.json
+          gh release upload v0.1.2-test8 release/CAIN-Autotelic-Setup-x64.exe release/SHA256.txt release/self-test.json release/gui-test.json release/persistence-test.json release/observation-test.json release/observacao.png release/ultima-acao.png release/universo.png release/cain-inicial.png release/cain-janela-menor.png release/cain-windows-inicial.png release/cain-windows-50.png release/entrada-flutuando.png release/historico-entradas.png release/intake-test.json release/control-test.json release/controle-estimulos.png release/relatorio-estimulos-exemplo.json release/memory-test.json release/visual-test.json release/referencia-cientifica.png
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Registrar instalador candidato na raiz
