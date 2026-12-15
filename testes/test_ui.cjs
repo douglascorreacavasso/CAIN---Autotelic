@@ -26,6 +26,7 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
    return result;
   };
   const initial=await visible(0);
+  assert.match(await page.locator('#memoryDetail').textContent(),/Ativas: 0 · históricas: 0/);
   await page.screenshot({path:'release/cain-inicial.png'});
   await page.selectOption('#pace','40');
   await page.click('#batch100');
