@@ -1,0 +1,540 @@
+{
+  "cycles": 9000,
+  "rows": [
+    {
+      "seed": 911,
+      "ticks": 3000,
+      "teacherCycles": [
+        500,
+        500,
+        500,
+        500
+      ],
+      "studentCycles": 500,
+      "observations": [
+        {
+          "cycle": 100,
+          "teacher": "CAIN B",
+          "teacherCycle": 100,
+          "tested": 0,
+          "qualified": 0,
+          "reason": "São necessários três estados distintos de exploração livre."
+        },
+        {
+          "cycle": 200,
+          "teacher": "CAIN C",
+          "teacherCycle": 200,
+          "tested": 0,
+          "qualified": 0,
+          "reason": null
+        },
+        {
+          "cycle": 300,
+          "teacher": "CAIN D",
+          "teacherCycle": 300,
+          "tested": 1,
+          "qualified": 0,
+          "reason": null
+        },
+        {
+          "cycle": 400,
+          "teacher": "CAIN E",
+          "teacherCycle": 400,
+          "tested": 0,
+          "qualified": 0,
+          "reason": "São necessários três estados distintos de exploração livre."
+        },
+        {
+          "cycle": 500,
+          "teacher": "CAIN B",
+          "teacherCycle": 500,
+          "tested": 3,
+          "qualified": 0,
+          "reason": null
+        }
+      ],
+      "quarantine": [
+        {
+          "source": "CAIN D",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": 0.000007188142404634945,
+              "gain": -0.007377500814111704
+            },
+            {
+              "ok": true,
+              "own": -0.00023514044538087975,
+              "gain": -0.0030210610227227735
+            },
+            {
+              "ok": true,
+              "own": 0.000012166042255984388,
+              "gain": -0.0073205284385804426
+            }
+          ]
+        },
+        {
+          "source": "CAIN B",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": 0.000006078225732314424,
+              "gain": -0.009177202627059317
+            },
+            {
+              "ok": true,
+              "own": 0.00003240106039995028,
+              "gain": -0.0021799193338524203
+            },
+            {
+              "ok": true,
+              "own": -0.000013773492158641876,
+              "gain": -0.0057753646589934204
+            }
+          ]
+        },
+        {
+          "source": "CAIN B",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": true,
+              "own": 0.004397180875969076,
+              "gain": 0.002184860481716705
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            }
+          ]
+        },
+        {
+          "source": "CAIN B",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": -0.000021265423592486954,
+              "gain": -0.009204546276384118
+            },
+            {
+              "ok": true,
+              "own": -0.0000354247824255749,
+              "gain": -0.0022477451766779455
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            }
+          ]
+        }
+      ],
+      "trials": 12,
+      "qualified": 0,
+      "admitted": 0,
+      "controlIdentical": true
+    },
+    {
+      "seed": 919,
+      "ticks": 3000,
+      "teacherCycles": [
+        500,
+        500,
+        500,
+        500
+      ],
+      "studentCycles": 500,
+      "observations": [
+        {
+          "cycle": 100,
+          "teacher": "CAIN B",
+          "teacherCycle": 100,
+          "tested": 1,
+          "qualified": 0,
+          "reason": null
+        },
+        {
+          "cycle": 200,
+          "teacher": "CAIN C",
+          "teacherCycle": 200,
+          "tested": 0,
+          "qualified": 0,
+          "reason": "São necessários três estados distintos de exploração livre."
+        },
+        {
+          "cycle": 300,
+          "teacher": "CAIN D",
+          "teacherCycle": 300,
+          "tested": 2,
+          "qualified": 0,
+          "reason": null
+        },
+        {
+          "cycle": 400,
+          "teacher": "CAIN E",
+          "teacherCycle": 400,
+          "tested": 1,
+          "qualified": 0,
+          "reason": null
+        },
+        {
+          "cycle": 500,
+          "teacher": "CAIN B",
+          "teacherCycle": 500,
+          "tested": 2,
+          "qualified": 0,
+          "reason": null
+        }
+      ],
+      "quarantine": [
+        {
+          "source": "CAIN B",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": -0.004308658561700596,
+              "gain": -0.008182333663211638
+            },
+            {
+              "ok": true,
+              "own": -0.0010757328479241157,
+              "gain": -0.001397903652123278
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            }
+          ]
+        },
+        {
+          "source": "CAIN D",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            }
+          ]
+        },
+        {
+          "source": "CAIN D",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": -0.039110770023256414,
+              "gain": -0.05775264194972582
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            }
+          ]
+        },
+        {
+          "source": "CAIN E",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": true,
+              "own": -0.00003476253502382454,
+              "gain": -0.010600038481960672
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            }
+          ]
+        },
+        {
+          "source": "CAIN B",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": 0,
+              "gain": 0.000026004467154616684
+            },
+            {
+              "ok": true,
+              "own": 0,
+              "gain": -0.01824188334006077
+            },
+            {
+              "ok": true,
+              "own": 0,
+              "gain": -0.03293990556501189
+            }
+          ]
+        },
+        {
+          "source": "CAIN B",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": true,
+              "own": -0.0063019906295123385,
+              "gain": -0.03924189619452423
+            }
+          ]
+        }
+      ],
+      "trials": 18,
+      "qualified": 0,
+      "admitted": 0,
+      "controlIdentical": true
+    },
+    {
+      "seed": 929,
+      "ticks": 3000,
+      "teacherCycles": [
+        500,
+        500,
+        500,
+        500
+      ],
+      "studentCycles": 500,
+      "observations": [
+        {
+          "cycle": 100,
+          "teacher": "CAIN B",
+          "teacherCycle": 100,
+          "tested": 0,
+          "qualified": 0,
+          "reason": "São necessários três estados distintos de exploração livre."
+        },
+        {
+          "cycle": 200,
+          "teacher": "CAIN C",
+          "teacherCycle": 200,
+          "tested": 0,
+          "qualified": 0,
+          "reason": null
+        },
+        {
+          "cycle": 300,
+          "teacher": "CAIN D",
+          "teacherCycle": 300,
+          "tested": 4,
+          "qualified": 0,
+          "reason": null
+        },
+        {
+          "cycle": 400,
+          "teacher": "CAIN E",
+          "teacherCycle": 400,
+          "tested": 3,
+          "qualified": 0,
+          "reason": null
+        },
+        {
+          "cycle": 500,
+          "teacher": "CAIN B",
+          "teacherCycle": 500,
+          "tested": 0,
+          "qualified": 0,
+          "reason": null
+        }
+      ],
+      "quarantine": [
+        {
+          "source": "CAIN D",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            }
+          ]
+        },
+        {
+          "source": "CAIN D",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": -0.007965850442526956,
+              "gain": -0.008889812814070808
+            },
+            {
+              "ok": true,
+              "own": 0.027793534266638303,
+              "gain": -0.020472667610965944
+            },
+            {
+              "ok": true,
+              "own": -0.007572501318256902,
+              "gain": -0.014551739849582385
+            }
+          ]
+        },
+        {
+          "source": "CAIN D",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": -0.00794778573626953,
+              "gain": -0.008874234185782426
+            },
+            {
+              "ok": true,
+              "own": 0.027793534266638303,
+              "gain": -0.02120695576547721
+            },
+            {
+              "ok": true,
+              "own": -0.007572501318256902,
+              "gain": -0.01504997565947222
+            }
+          ]
+        },
+        {
+          "source": "CAIN D",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": -0.00016185920416034172,
+              "gain": -0.0004943826172527088
+            },
+            {
+              "ok": true,
+              "own": 0.0032094043089456736,
+              "gain": -0.045661787401641535
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            }
+          ]
+        },
+        {
+          "source": "CAIN E",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": -0.0067392958998884755,
+              "gain": -0.01466689363968049
+            },
+            {
+              "ok": true,
+              "own": 0.06455690721672622,
+              "gain": 0.02299240631718452
+            },
+            {
+              "ok": true,
+              "own": -0.009311825000520385,
+              "gain": -0.03488547541338832
+            }
+          ]
+        },
+        {
+          "source": "CAIN E",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": true,
+              "own": -0.00034959158798753,
+              "gain": -0.008277189327779544
+            },
+            {
+              "ok": true,
+              "own": 0.00007021228361436815,
+              "gain": -0.04149428861592733
+            },
+            {
+              "ok": true,
+              "own": -0.02407690737176757,
+              "gain": -0.04965055778463551
+            }
+          ]
+        },
+        {
+          "source": "CAIN E",
+          "status": "rejected",
+          "results": [
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            },
+            {
+              "ok": false,
+              "own": null,
+              "gain": null
+            }
+          ]
+        }
+      ],
+      "trials": 21,
+      "qualified": 0,
+      "admitted": 0,
+      "controlIdentical": true
+    }
+  ],
+  "note": "Four native CAIN teachers, one student and paired control per seed; interleaved ticks. Automatic examination only; no adoption, so equal student/control trajectory is expected. Not external creative neural inference."
+}
