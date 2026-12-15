@@ -1,9 +1,12 @@
 'use strict';
 const A=Autotelic,$=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d');
 const storageKey='cain-autotelic-v1';let s=A.state(Date.now()),running=false,eraser=false,mode='learn',yaw=.65,pitch=.35,zoom=1,drag=null,projected=[],lastTick=0,lastPaint=0,lastSave=0;
-try{const v=localStorage.getItem(storageKey);if(v)s=A.restore(JSON.parse(v));}catch(e){$('saveStatus').textContent='Sessão anterior não carregada: '+e.message;}
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(s));$('saveStatus').textContent='Memória gravada localmente · ciclo '+s.cycle;}catch(e){$('saveStatus').textContent='Não foi possível gravar: exporte JSON.';}}
-function start(v){running=v;$('run').textContent=v?'Ⅱ Pausar':'▶ Iniciar';$('status').textContent=v?'EXPLORANDO':'PAUSADO';if(!v)save();}
+let saveBlocked=false,recoveryRaw=null;
+function protection(message){saveBlocked=true;$('saveStatus').textContent=message+' · Sessão protegida. Exporte o conteúdo anterior ou importe uma cópia válida.';$('recover').hidden=recoveryRaw===null;$('run').disabled=true;$('step').disabled=true;$('more').disabled=true;}
+function unlock(){saveBlocked=false;recoveryRaw=null;$('recover').hidden=true;$('run').disabled=false;$('step').disabled=false;$('more').disabled=false;}
+try{recoveryRaw=localStorage.getItem(storageKey);if(recoveryRaw!==null)s=A.restore(JSON.parse(recoveryRaw));recoveryRaw=null;}catch(e){protection('Sessão anterior não carregada: '+e.message);}
+function save(){if(saveBlocked)return false;try{localStorage.setItem(storageKey,JSON.stringify(s));$('saveStatus').textContent='Memória gravada localmente · ciclo '+s.cycle;return true;}catch(e){$('saveStatus').textContent='Não foi possível gravar: exporte JSON. '+e.message;return false;}}
+function start(v){if(v&&saveBlocked)return;running=v;$('run').textContent=v?'Ⅱ Pausar':'▶ Iniciar';$('status').textContent=v?'EXPLORANDO':'PAUSADO';if(!v)save();}
 function tick(){A.tick(s,mode);if(s.more>0)s.more--;if(s.cycle%5===0)update();}
 function update(){
  const st=s.stats,metrics=[['Ciclos',s.cycle],['Objetos',s.objects.length+'/'+A.MAX],['Aceitos',st.accepted],['Bloqueados',st.blocked],['Alterações do mundo',st.roomChanges],['Metas atingidas',st.goalHits],['Relações',Object.keys(s.model).length],['Feedback',st.feedback],['Operações aprendidas',s.skills.length],['Sequências executadas',s.skillStats.executed],['Novas composições',s.skillStats.composed],['Compostas executadas',s.skillStats.compoundExecuted],['Passos físicos',s.skillStats.physicalSteps]];
@@ -46,16 +49,31 @@ canvas.addEventListener('pointerdown',e=>{if(eraser){const box=canvas.getBoundin
 canvas.addEventListener('pointermove',e=>{if(drag){yaw+=(e.clientX-drag.x)*.008;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag.y)*.008));drag={x:e.clientX,y:e.clientY};}});
 for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,()=>drag=null);
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*Math.exp(-e.deltaY*.001)));},{passive:false});
-$('run').onclick=()=>start(!running);$('step').onclick=()=>{start(false);tick();update();save();};
+$('run').onclick=()=>start(!running);$('step').onclick=()=>{if(saveBlocked)return;start(false);tick();update();save();};
 $('erase').onclick=()=>{eraser=!eraser;$('erase').setAttribute('aria-pressed',String(eraser));canvas.classList.toggle('erasing',eraser);};
 $('resetView').onclick=()=>{yaw=.65;pitch=.35;zoom=1;};
 $('yes').onclick=()=>{A.feedback(s,1);update();save();};$('no').onclick=()=>{A.feedback(s,-1);update();save();};
-$('more').onclick=()=>{s.more=Math.min(500,s.more+100);start(true);save();};
+$('more').onclick=()=>{if(saveBlocked)return;s.more=Math.min(500,s.more+100);start(true);save();};
 $('gravity').oninput=()=>{s.world.gravity=Number($('gravity').value);s.episodes=[];update();save();};
 $('mode').onchange=()=>{start(false);mode=$('mode').value;};
 $('image').onchange=()=>{const f=$('image').files[0];if(!f)return;if(f.size>20*1024*1024){$('stimulus').textContent='Imagem acima de 20 MB.';return;}const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let warm=0,brightness=0,counts=[0,0,0];for(let i=0;i<d.length;i+=4){const [r,g,b]=[d[i],d[i+1],d[i+2]];warm+=(1+(r-b)/255)/2;brightness+=(r+g+b)/765;counts[r>=g&&r>=b?0:g>=b?1:2]++;}const diversity=counts.reduce((a,n)=>a+(n?-n/256*Math.log(n/256):0),0)/Math.log(3);A.setStimulus(s,{warm:warm/256,brightness:brightness/256,diversity});$('preview').src=c.toDataURL();$('preview').hidden=false;update();save();}finally{URL.revokeObjectURL(url);}};im.onerror=()=>{URL.revokeObjectURL(url);$('stimulus').textContent='Imagem inválida.';};im.src=url;};
 $('save').onclick=()=>{save();const url=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='CAIN-Autotelic-'+s.cycle+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-$('clear').onclick=()=>{if(confirm('Iniciar um novo experimento? Exporte a sessão atual antes de apagar a memória.')){start(false);s=A.state(Date.now());$('preview').hidden=true;save();update();}};
+function downloadText(raw,name){const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('recover').onclick=()=>{if(recoveryRaw!==null)downloadText(recoveryRaw,'CAIN-sessao-anterior.json');};
+$('import').onclick=()=>$('sessionFile').click();
+$('sessionFile').onchange=async()=>{
+ const input=$('sessionFile'),file=input.files[0];input.value='';if(!file)return;
+ start(false);
+ try{
+  if(file.size>10*1024*1024)throw Error('Arquivo acima de 10 MB.');
+  const next=A.restore(JSON.parse(await file.text()));
+  if(!confirm('Carregar esta sessão no lugar da atual? Exporte a sessão atual antes de substituir.'))return;
+  const raw=JSON.stringify(next);
+  localStorage.setItem(storageKey,raw); // Commit only after successful validation and storage.
+  s=next;unlock();$('preview').hidden=true;update();save();
+ }catch(e){$('saveStatus').textContent='Importação recusada; memória anterior preservada. '+e.message;}
+};
+$('clear').onclick=()=>{if(confirm('Iniciar um novo experimento? Exporte a sessão atual antes de apagar a memória.')){start(false);try{const next=A.state(Date.now());localStorage.setItem(storageKey,JSON.stringify(next));s=next;unlock();$('preview').hidden=true;save();update();}catch(e){$('saveStatus').textContent='Não foi possível criar uma nova sessão. '+e.message;}}};
 window.addEventListener('pagehide',save);update();
 function frame(t){if(running&&t-lastTick>= (s.more>0?40:Number($('pace').value))){lastTick=t;tick();}if(t-lastPaint>=33){lastPaint=t;paint();}if(t-lastSave>=5000){lastSave=t;if(running)save();}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
