@@ -5,7 +5,7 @@
 const A=typeof module!=='undefined'?require('./core'):root.Autotelic;
 const N=32,LIMIT=16,COUNTS=[1,4,8,16],clone=x=>JSON.parse(JSON.stringify(x));
 const kinds=['sphere','cube','ring','pyramid'];
-function world(i,seed){return {name:'CAIN '+String.fromCharCode(65+i),seed,agent:A.state(seed),mode:'learn',mission:null,reference:null,archive:{},evaluations:[],gravityActions:0,steps:0};}
+function world(i,seed){return {name:'CAIN '+String.fromCharCode(65+i),seed,agent:A.state(seed),mode:'learn',mission:null,reference:null,referenceReview:null,archive:{},evaluations:[],gravityActions:0,steps:0};}
 function create(seed=17,count=4){if(!COUNTS.includes(count))throw Error('Quantidade inválida');return {schema:2,count,worlds:Array.from({length:count},(_,i)=>world(i,(seed+i*2654435761)>>>0||1))};}
 function resize(lab,count){if(!COUNTS.includes(count))throw Error('Quantidade inválida');while(lab.worlds.length<count)lab.worlds.push(world(lab.worlds.length,(lab.worlds[0].seed+lab.worlds.length*2654435761)>>>0||1));lab.count=count;return lab;}
 function targetAt(kind,x,y){if(kind==='triangle')return y>=-1&&y<=1&&Math.abs(x)<=(1-y)/2;if(kind==='square')return Math.abs(x)<=1&&Math.abs(y)<=1;if(kind==='circle')return x*x+y*y<=1;return false;}
@@ -49,8 +49,8 @@ function evaluate(w){
  m.hold=qualifies?m.hold+1:0;
  if(m.armed&&m.hold>=3){
   const different=m.solutions.every(p=>p.signature.reduce((a,v,i)=>a+Math.abs(v-q.signature[i]),0)>=.5);
-  if(different){m.solutions.push({cycle:w.agent.cycle,coverage:q.coverage,precision:q.precision,signature:q.signature,objects:clone(w.agent.objects),room:clone(w.agent.world)});m.armed=false;m.feedbacks++;A.feedback(w.agent,1);
-   w.evaluations.push({cycle:w.agent.cycle,mission:m.kind,reward:1,coverage:q.coverage,precision:q.precision,solution:m.solutions.length});if(w.evaluations.length>100)w.evaluations.shift();
+  if(different){m.solutions.push({cycle:w.agent.cycle,coverage:q.coverage,precision:q.precision,signature:q.signature,objects:clone(w.agent.objects),room:clone(w.agent.world)});m.armed=false;if(w.mode==='learn'){m.feedbacks++;A.feedback(w.agent,1);}
+   w.evaluations.push({cycle:w.agent.cycle,mission:m.kind,reward:w.mode==='learn'?1:0,coverage:q.coverage,precision:q.precision,solution:m.solutions.length});if(w.evaluations.length>100)w.evaluations.shift();
    if(m.solutions.length>=m.repeat)m.status='complete';
   }
  }
@@ -63,15 +63,21 @@ function remember(w){
  if(score===null&&w.archive[bin])return;
  w.archive[bin]={cycle:w.agent.cycle,score,context:w.mission?'mission:'+w.mission.kind:w.reference?'reference':'free',objects:clone(w.agent.objects),room:clone(w.agent.world),vector:v};
 }
-function setReference(w,ref){if(!A.validVisual(ref))throw Error('Referência inválida');w.reference=clone(ref);w.archive={};w.agent.episodes=[];}
+function setReference(w,ref){if(!A.validVisual(ref))throw Error('Referência inválida');w.reference=clone(ref);w.referenceReview={score:0,best:0,hold:0,validated:false,feedbacks:0};w.archive={};w.agent.episodes=[];}
+function reviewReference(w){
+ if(!w.reference||w.mission?.status==='pending')return;
+ const v=w.referenceReview||(w.referenceReview={score:0,best:0,hold:0,validated:false,feedbacks:0});
+ v.score=A.visualScore(w.agent,w.reference);v.best=Math.max(v.best,v.score);v.hold=v.score>=.7&&w.agent.objects.length>=5&&A.check(w.agent)?v.hold+1:0;
+ if(!v.validated&&v.hold>=3){v.validated=true;if(w.mode==='learn'){A.feedback(w.agent,1);v.feedbacks++;}w.evaluations.push({cycle:w.agent.cycle,reference:true,reward:w.mode==='learn'?1:0,score:v.score});if(w.evaluations.length>100)w.evaluations.shift();}
+}
 function tick(w){
  const s=w.agent;s.visualPlane=!!(w.mission?.status==='pending');s.visualRef=s.visualPlane?missionReference(s,w.mission):w.reference;
  const row=A.tick(s,w.mode),actions=row.action.op==='skill'?row.action.steps:[row.action];
  w.steps+=actions.length;w.gravityActions+=actions.filter(a=>a.op==='world'&&a.field==='gravity').length;
- if(w.mode==='learn')evaluate(w);
+ evaluate(w);reviewReference(w);
  if(s.cycle%25===0)remember(w);return row;
 }
-function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference?A.visualScore(w.agent,w.reference):null,mission:clone(w.mission),evaluations:clone(w.evaluations),archive:clone(w.archive)};}
+function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),mission:clone(w.mission),evaluations:clone(w.evaluations),archive:clone(w.archive)};}
 function restore(lab){
  if(!lab||lab.schema!==2||!COUNTS.includes(lab.count)||!Array.isArray(lab.worlds)||lab.worlds.length<lab.count||lab.worlds.length>LIMIT)throw Error('Laboratório inválido');
  return {schema:2,count:lab.count,worlds:lab.worlds.map(w=>{
@@ -80,7 +86,7 @@ function restore(lab){
   const agent=A.restore(w.agent);
   if(w.mission&&(!['triangle','square','circle'].includes(w.mission.kind)||![1,3,5,10].includes(w.mission.repeat)||!Number.isFinite(w.mission.scale)||w.mission.scale<=0||w.mission.scale>3||!Array.isArray(w.mission.solutions)||w.mission.solutions.length>w.mission.repeat||!['pending','complete'].includes(w.mission.status)))throw Error('Missão inválida');
   if(!w.archive||typeof w.archive!=='object'||Object.keys(w.archive).length>64||!Array.isArray(w.evaluations)||w.evaluations.length>100)throw Error('Histórico inválido');
-  return {...clone(w),agent};
+  return {...clone(w),referenceReview:w.referenceReview||null,agent};
  })};
 }
 const api={create,resize,makeMission,measure,missionReference,evaluate,tick,setReference,report,restore,targetAt,COUNTS,LIMIT};if(typeof module!=='undefined')module.exports=api;else root.CainLab=api;
