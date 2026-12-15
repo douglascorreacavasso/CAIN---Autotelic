@@ -1,3 +1,7 @@
+# CAIN Autotelic 2.0.0-alpha.3 — conhecimento inicial
+
+Base nativa importável, estratégia de novidade equilibrada, observatório opt-in de até quatro professores por mundo, quarentena e auditoria. [Manual e resultados](documentos/ALPHA3_CONHECIMENTO.md). [Instalador Windows testado e evidências](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49595444776). Branch experimental preserva o instalador estável anterior.
+
 # V2.0.0 alpha.2 — professor geométrico ampliado
 
 Busca por avaliação real de cobertura e precisão em sandbox, preservando exploração aleatória e reteste de operações; novas missões estrela, silhueta, cubo e esfera volumétricos experimentais. As metas 3D continuam pendentes nos ensaios. Consulte documentação e testes. Instalador anterior preservado.
