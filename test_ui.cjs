@@ -62,7 +62,7 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
    {name:'dados.csv',mimeType:'text/csv',buffer:Buffer.from('nome,valor\nesfera,12\nanel,4')},
    {name:'desconhecido.bin',mimeType:'application/octet-stream',buffer:Buffer.from([1,2,3,4])}
   ]);
-  await page.waitForFunction(()=>document.querySelector('[data-status="flying"]')!==null);
+  await page.waitForFunction(()=>{const c=document.getElementById('world');return c.dataset.incoming==='1'&&Number(c.dataset.flightProgress)>.22&&Number(c.dataset.flightProgress)<.88;});
   await page.screenshot({path:'release/entrada-flutuando.png'});
   await page.waitForFunction(()=>document.querySelectorAll('[data-status="ready"]').length===3&&document.querySelectorAll('[data-status="metadata"]').length===1,{},{timeout:30000});
   await page.locator('#freeText').fill('Dados adicionais: azul azul esfera');
