@@ -1,12 +1,12 @@
 {
-  "sha256": "374463e6762480e9cf3a3c471382c179111d13cd71b517f594a665ccf3b7b988",
   "artifact": "Instalar_Windows.exe",
+  "version": "2.0.0-alpha.8",
+  "ci_run": 49880652044,
+  "release_tag": "v2.0.0-alpha.8",
+  "sha256": "99f16772feed0fa21bc16fed8141823c32374aa051a18caf7d5fdb1338693b83",
   "status": "aprovado_ci",
-  "version": "2.0.0-alpha.7",
-  "release_tag": "v2.0.0-alpha.7",
-  "ci_run": 49637813049,
   "os": "windows",
   "arch": "x64",
-  "source_commit": "25abd043f3957c4b2f3a4a543b1623833e98fd4f",
-  "bytes": 14877324
+  "source_commit": "a4394abbe2ba86de0204d0128e0071767b8e2965",
+  "bytes": 14885633
 }
