@@ -312,7 +312,77 @@ function restoreMechanics(m){
  return clone(m);
 }
 
-function world(i,seed){return {name:'CAIN '+String.fromCharCode(65+i),seed,agent:A.state(seed),learning:freshLearning(),mode:'learn',mission:null,reference:null,referenceReview:null,curriculum:null,archive:{},transferLog:[],material:null,materialStats:{trials:0,accepted:0,changed:0},evaluations:[],gravityActions:0,steps:0,mesh:null,mechanics:null};}
+// Functional assays: identical starting states and matched-duration controls.
+// Independent of the novelty score and the existing physics decision policy.
+const FUNCTION_LIMIT=12,FUNCTION_STEPS=120;
+function functionalEnable(w,on){if(on&&!w.functional)w.functional={enabled:true,tests:0,qualified:0,saved:0,reused:0,last:null,library:[]};if(w.functional)w.functional.enabled=!!on;}
+function functionalAssay(r){
+ if(!rigOK(r))throw Error('Estrutura mecânica inválida');
+ const base=clone(r);base.time=0;for(const p of base.nodes)p.v=[0,0,0];
+ const active=clone(base),passive=clone(base),loaded=clone(base),unloaded=clone(base);
+ for(const q of [passive,loaded,unloaded])for(const e of q.edges)e.motor=0;
+ const direct=new Set(base.edges.filter(e=>e.motor>0).flatMap(e=>[e.a,e.b]));
+ const remote=base.nodes.map((p,i)=>!p.pin&&!direct.has(p.id)?i:-1).filter(i=>i>=0);
+ const payload=base.nodes.map((p,i)=>!p.pin&&p.mass<=1.5&&p.y>-2.8?i:-1).filter(i=>i>=0);
+ // Extra payload is represented by doubling selected masses within solver bounds.
+ for(const i of payload)loaded.nodes[i].mass*=2;
+ let motion2=0,peak=0,strain=0,loadStrain=0,loadDrop=0,baselineDrop=0,above=true,samples=0;
+ for(let k=0;k<FUNCTION_STEPS;k++){
+  for(const q of [active,passive,loaded,unloaded])mechStep(q);
+  strain=Math.max(strain,mechMetrics(active).maxStrain);loadStrain=Math.max(loadStrain,mechMetrics(loaded).maxStrain);
+  if(k>=60){
+   samples++;
+   for(const i of remote){const d=gap(active.nodes[i],passive.nodes[i]);motion2+=d*d;peak=Math.max(peak,d);}
+   for(const i of payload){loadDrop=Math.max(loadDrop,base.nodes[i].y-loaded.nodes[i].y);baselineDrop=Math.max(baselineDrop,base.nodes[i].y-unloaded.nodes[i].y);if(loaded.nodes[i].y<=-3.7)above=false;}
+  }
+ }
+ const valid=[active,passive,loaded,unloaded].every(rigOK);
+ const rms=remote.length?Math.sqrt(motion2/(samples*remote.length)):0;
+ const transmission=valid&&direct.size>0&&remote.length>0&&rms>=.035&&strain<=.25;
+ const support=valid&&payload.length>0&&base.nodes.some(p=>p.pin)&&above&&loadDrop<=.25&&loadStrain<=.15;
+ return {steps:FUNCTION_STEPS,valid,remote:remote.length,payload:payload.length,rms,peak,strain,loadStrain,loadDrop,baselineDrop,transmission,support};
+}
+function functionalKey(r){
+ // Exact parameter/geometry identity; this does not claim shape equivalence.
+ return JSON.stringify([r.nodes.map(p=>[p.id,...xyz(p).map(v=>Math.round(v*100)),p.pin,Math.round(p.mass*100)]),r.edges.map(e=>[e.a,e.b,Math.round(e.rest*100),Math.round(e.stiff*100),Math.round(e.motor*100)])]);
+}
+function functionalTest(w){
+ const f=w.functional,r=w.mechanics?.rig;if(!f||!r)throw Error('Ative a avaliação e capture um componente');
+ const evidence=functionalAssay(r);f.tests++;f.last={cycle:w.agent.cycle,...evidence};
+ if(evidence.transmission||evidence.support){
+  f.qualified++;
+  const key=functionalKey(r);
+  if(!f.library.some(x=>x.key===key)){
+   const item={key,cycle:w.agent.cycle,rig:clone(r),evidence};
+   // Bounded archive with distinct function classes; replace only a weaker
+   // item in the same class, never erase the only example of another class.
+   const kind=e=>String(e.transmission)+':'+String(e.support);
+   const value=e=>(e.transmission?Math.min(1,e.rms):0)+(e.support?1-Math.min(1,e.loadDrop):0)-.2*e.strain;
+   if(f.library.length<FUNCTION_LIMIT){f.library.push(item);f.saved++;}
+   else {const candidates=f.library.map((x,i)=>({x,i})).filter(x=>kind(x.x.evidence)===kind(evidence)).sort((a,b)=>value(a.x.evidence)-value(b.x.evidence));const weakest=candidates[0];
+    if(weakest&&value(evidence)>value(weakest.x.evidence)+.001){f.library[weakest.i]=item;f.saved++;}
+    else if(!weakest){const counts={};for(const x of f.library)counts[kind(x.evidence)]=(counts[kind(x.evidence)]||0)+1;const replace=f.library.map((x,i)=>({x,i})).filter(x=>counts[kind(x.x.evidence)]>1).sort((a,b)=>value(a.x.evidence)-value(b.x.evidence))[0];if(replace){f.library[replace.i]=item;f.saved++;}}
+   }
+  }
+ }
+ return clone(f.last);
+}
+function functionalReuse(w,index){
+ const f=w.functional,item=f?.library[index];if(!item||!w.mechanics)throw Error('Descoberta inexistente');
+ const evidence=functionalAssay(item.rig);
+ if(!evidence.valid||(!evidence.transmission&&!evidence.support)||evidence.transmission!==item.evidence.transmission||evidence.support!==item.evidence.support)throw Error('Reteste funcional reprovado');
+ w.mechanics.rig=clone(item.rig);w.mechanics.archive=[];f.reused++;return evidence;
+}
+function functionalEvidenceOK(e){
+ return e&&e.steps===FUNCTION_STEPS&&typeof e.valid==='boolean'&&typeof e.transmission==='boolean'&&typeof e.support==='boolean'&&['remote','payload'].every(k=>Number.isInteger(e[k])&&e[k]>=0&&e[k]<=12)&&['rms','peak','strain','loadStrain','loadDrop','baselineDrop'].every(k=>Number.isFinite(e[k])&&e[k]>=0&&e[k]<=200)&&(!e.transmission||(e.valid&&e.remote>0&&e.rms>=.035&&e.strain<=.25))&&(!e.support||(e.valid&&e.payload>0&&e.loadDrop<=.25&&e.loadStrain<=.15));
+}
+function restoreFunctional(f){
+ if(f==null)return null;
+ if(typeof f.enabled!=='boolean'||!['tests','qualified','saved','reused'].every(k=>Number.isSafeInteger(f[k])&&f[k]>=0)||f.qualified>f.tests||f.saved>f.qualified||!Array.isArray(f.library)||f.library.length>FUNCTION_LIMIT||f.library.length>f.saved||f.last!==null&&(!functionalEvidenceOK(f.last)||!Number.isSafeInteger(f.last.cycle)||f.last.cycle<0)||!f.library.every(x=>x&&rigOK(x.rig)&&functionalEvidenceOK(x.evidence)&&(x.evidence.transmission||x.evidence.support)&&x.key===functionalKey(x.rig)&&Number.isSafeInteger(x.cycle)&&x.cycle>=0)||new Set(f.library.map(x=>x.key)).size!==f.library.length)throw Error('Memória funcional inválida');
+ return clone(f);
+}
+
+function world(i,seed){return {name:'CAIN '+String.fromCharCode(65+i),seed,agent:A.state(seed),learning:freshLearning(),mode:'learn',mission:null,reference:null,referenceReview:null,curriculum:null,archive:{},transferLog:[],material:null,materialStats:{trials:0,accepted:0,changed:0},evaluations:[],gravityActions:0,steps:0,mesh:null,mechanics:null,functional:null};}
 function create(seed=17,count=4){if(!COUNTS.includes(count))throw Error('Quantidade inválida');return {schema:2,count,worlds:Array.from({length:count},(_,i)=>world(i,(seed+i*2654435761)>>>0||1))};}
 function resize(lab,count){if(!COUNTS.includes(count))throw Error('Quantidade inválida');while(lab.worlds.length<count)lab.worlds.push(world(lab.worlds.length,(lab.worlds[0].seed+lab.worlds.length*2654435761)>>>0||1));lab.count=count;return lab;}
 function targetAt(kind,x,y,z=0,mask=null){if(kind==='triangle')return y>=-1&&y<=1&&Math.abs(x)<=(1-y)/2;if(kind==='square')return Math.abs(x)<=1&&Math.abs(y)<=1;if(kind==='circle')return x*x+y*y<=1;if(kind==='star')return Math.hypot(x,y)<=.7+.3*Math.cos(5*(Math.atan2(y,x)-Math.PI/2));if(kind==='sphere3d')return x*x+y*y+z*z<=1;if(kind==='cube3d')return Math.max(Math.abs(x),Math.abs(y),Math.abs(z))<=1;if(kind==='silhouette'&&mask&&Math.abs(x)<1&&Math.abs(y)<1)return mask[Math.min(7,Math.floor((1-y)*4))*8+Math.min(7,Math.floor((x+1)*4))]>=.35;return false;}
@@ -453,9 +523,10 @@ function tick(w){
  evaluate(w);reviewReference(w);if(w.material){for(const id of Object.keys(w.material.bindings))if(!s.objects.some(o=>String(o.id)===id))delete w.material.bindings[id];if(s.cycle%3===0)materialTrial(w);}
  const meshEvent=w.mesh?.enabled&&!s.visualPlane&&!w.reference?meshTick(w.mesh,s.cycle,w.mode==='learn'):null;
  const mechanical=w.mechanics?.enabled&&!s.visualPlane&&!w.reference?mechanicsTick(w):null;
- if(s.cycle%25===0)remember(w);advanceCurriculum(w);return meshEvent||mechanical?{...row,...(meshEvent?{mesh:meshEvent}:{}),...(mechanical?{mechanical}: {})}:row;
+ const functional=mechanical&&w.functional?.enabled&&w.mode==='learn'&&s.cycle%50===0?functionalTest(w):null;
+ if(s.cycle%25===0)remember(w);advanceCurriculum(w);return meshEvent||mechanical||functional?{...row,...(meshEvent?{mesh:meshEvent}:{}),...(mechanical?{mechanical}: {}),...(functional?{functional}:{})}:row;
 }
-function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),referenceProvenance:clone(w.referenceProvenance||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),learning:{contextCandidate:clone(w.learning.contextCandidate?.report||null),contextActive:clone(w.learning.contextActive?.report||null),strategy:w.learning.strategy,pack:clone(w.learning.pack),neuralEnabled:w.learning.neuralEnabled,importedUses:w.learning.importedUses,experience:clone(w.learning.experience),transferTrials:w.learning.transferTrials,transferAccepted:w.learning.transferAccepted,observers:clone(w.learning.observers),observationLog:clone(w.learning.observationLog),quarantine:clone(w.learning.quarantine)},materialStats:clone(w.materialStats||null),materialBindings:w.material?Object.keys(w.material.bindings).length:0,evaluations:clone(w.evaluations),archive:clone(w.archive),mesh:clone(w.mesh),mechanics:clone(w.mechanics)};}
+function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),referenceProvenance:clone(w.referenceProvenance||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),learning:{contextCandidate:clone(w.learning.contextCandidate?.report||null),contextActive:clone(w.learning.contextActive?.report||null),strategy:w.learning.strategy,pack:clone(w.learning.pack),neuralEnabled:w.learning.neuralEnabled,importedUses:w.learning.importedUses,experience:clone(w.learning.experience),transferTrials:w.learning.transferTrials,transferAccepted:w.learning.transferAccepted,observers:clone(w.learning.observers),observationLog:clone(w.learning.observationLog),quarantine:clone(w.learning.quarantine)},materialStats:clone(w.materialStats||null),materialBindings:w.material?Object.keys(w.material.bindings).length:0,evaluations:clone(w.evaluations),archive:clone(w.archive),mesh:clone(w.mesh),mechanics:clone(w.mechanics),functional:clone(w.functional)};}
 function restore(lab){
  if(!lab||lab.schema!==2||!COUNTS.includes(lab.count)||!Array.isArray(lab.worlds)||lab.worlds.length<lab.count||lab.worlds.length>LIMIT)throw Error('Laboratório inválido');
  return {schema:2,count:lab.count,worlds:lab.worlds.map((w,index)=>{
@@ -466,8 +537,8 @@ function restore(lab){
   if(!w.archive||typeof w.archive!=='object'||Object.keys(w.archive).length>64||!Array.isArray(w.evaluations)||w.evaluations.length>100)throw Error('Histórico inválido');
   if(w.material&&(!Array.isArray(w.material.pixels)||w.material.pixels.length!==1024||!w.material.pixels.every(v=>Number.isInteger(v)&&v>=0&&v<=255)||!w.material.bindings||Object.keys(w.material.bindings).length>A.MAX||!Object.values(w.material.bindings).every(v=>v&&Number.isInteger(v.tile)&&v.tile>=0&&v.tile<16&&Number.isInteger(v.turn)&&v.turn>=0&&v.turn<4)))throw Error('Material inválido');
   const learning=validateLearning(w.learning);if(learning.observers.some(i=>i>=lab.worlds.length||i===index))throw Error('Professor inexistente');
-  return {...clone(w),learning,material:w.material||null,materialStats:w.materialStats||{trials:0,accepted:0,changed:0},referenceReview:w.referenceReview||null,curriculum:w.curriculum||null,transferLog:w.transferLog||[],agent,mesh:restoreMesh(w.mesh),mechanics:restoreMechanics(w.mechanics)};
+  return {...clone(w),learning,material:w.material||null,materialStats:w.materialStats||{trials:0,accepted:0,changed:0},referenceReview:w.referenceReview||null,curriculum:w.curriculum||null,transferLog:w.transferLog||[],agent,mesh:restoreMesh(w.mesh),mechanics:restoreMechanics(w.mechanics),functional:restoreFunctional(w.functional)};
  })};
 }
-const api={create,resize,mechanicsEnable,captureMechanics,rigOK,mechStep,mechApply,mechMetrics,meshEnable,meshApply,meshOBJ,geometryOK,meshDescriptor,fitContext,activateContext,predictContext,trainContext,initialPack,validatePack,importKnowledge,exportKnowledge,setStrategy,setNeural,examineTransfer,setObservers,observeTeachers,admitTransfers,descriptor,makeMission,startCurriculum,setMaterial,measure,missionReference,evaluate,tick,setReference,report,restore,targetAt,MISSIONS,COUNTS,LIMIT};if(typeof module!=='undefined')module.exports=api;else root.CainLab=api;
+const api={create,resize,functionalEnable,functionalAssay,functionalTest,functionalReuse,mechanicsEnable,captureMechanics,rigOK,mechStep,mechApply,mechMetrics,meshEnable,meshApply,meshOBJ,geometryOK,meshDescriptor,fitContext,activateContext,predictContext,trainContext,initialPack,validatePack,importKnowledge,exportKnowledge,setStrategy,setNeural,examineTransfer,setObservers,observeTeachers,admitTransfers,descriptor,makeMission,startCurriculum,setMaterial,measure,missionReference,evaluate,tick,setReference,report,restore,targetAt,MISSIONS,COUNTS,LIMIT};if(typeof module!=='undefined')module.exports=api;else root.CainLab=api;
 })(globalThis);
