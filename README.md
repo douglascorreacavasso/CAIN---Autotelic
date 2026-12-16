@@ -1,4 +1,8 @@
-# Instalação oficial — CAIN V2.0 Alpha 7
+# CAIN V2.0 Alpha 8 — avaliação funcional
+
+[Instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.8/CAIN-Autotelic-Setup-x64.exe) · [Manual e evidências](documentos/ALPHA8_AVALIACAO_FUNCIONAL.md). Avaliação opcional de transmissão e carga, memória de estruturas e reteste. O instalador só é publicado após testes; a promoção para main sincroniza EXE, código, index e manifesto em uma única atualização. Alpha 7 permanece como rollback.
+
+# Instalação anterior — CAIN V2.0 Alpha 7
 
 **[Baixar instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.7/CAIN-Autotelic-Setup-x64.exe)** — [CI aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49637813049). Instale pelo EXE e use o atalho; Python e BAT não são necessários. O iniciador na raiz foi restaurado para desenvolvimento. A raiz será sincronizada exclusivamente com o mesmo binário aprovado, conferindo SHA-256. Não execute um EXE de uma cópia antiga do repositório: use o link oficial acima. Faça backup das sessões antes de atualizar; não exclua a pasta de dados do usuário. Versões anteriores preservadas nas releases e em backup/main-teste8-20261215.
 
