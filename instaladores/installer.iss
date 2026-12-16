@@ -1,7 +1,7 @@
 [Setup]
 AppId=CAIN-Autotelic
 AppName=CAIN Autotelic
-AppVersion=2.0.0-alpha.7
+AppVersion=2.0.0-alpha.8
 AppPublisher=Douglas Correa Cavasso
 DefaultDirName={localappdata}\Programs\CAIN Autotelic
 DefaultGroupName=CAIN Autotelic
