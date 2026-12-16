@@ -1,0 +1,114 @@
+{
+  "cycles": 7618,
+  "fixture": {
+    "free": {
+      "steps": 120,
+      "valid": true,
+      "remote": 3,
+      "payload": 3,
+      "rms": 0,
+      "peak": 0,
+      "strain": 0,
+      "loadStrain": 0,
+      "loadDrop": 4.8,
+      "baselineDrop": 4.8,
+      "transmission": false,
+      "support": false
+    },
+    "passive": {
+      "steps": 120,
+      "valid": true,
+      "remote": 2,
+      "payload": 2,
+      "rms": 0,
+      "peak": 0,
+      "strain": 0.000393140618838439,
+      "loadStrain": 0.000393140618838439,
+      "loadDrop": 0.004980357105073385,
+      "baselineDrop": 0.004980357105073385,
+      "transmission": false,
+      "support": true
+    },
+    "active": {
+      "cycle": 0,
+      "steps": 120,
+      "valid": true,
+      "remote": 1,
+      "payload": 2,
+      "rms": 0.1077533921984388,
+      "peak": 0.1512519737658134,
+      "strain": 0.0014661873794388214,
+      "loadStrain": 0.000393140618838439,
+      "loadDrop": 0.004980357105073385,
+      "baselineDrop": 0.004980357105073385,
+      "transmission": true,
+      "support": true
+    }
+  },
+  "rows": [
+    {
+      "seed": 1907,
+      "tests": 10,
+      "qualified": 1,
+      "saved": 1,
+      "library": 1,
+      "transmissions": 1,
+      "supports": 0,
+      "reused": true
+    },
+    {
+      "seed": 1913,
+      "tests": 10,
+      "qualified": 0,
+      "saved": 0,
+      "library": 0,
+      "transmissions": 0,
+      "supports": 0
+    },
+    {
+      "seed": 1931,
+      "tests": 10,
+      "qualified": 0,
+      "saved": 0,
+      "library": 0,
+      "transmissions": 0,
+      "supports": 0
+    },
+    {
+      "seed": 1933,
+      "tests": 10,
+      "qualified": 0,
+      "saved": 0,
+      "library": 0,
+      "transmissions": 0,
+      "supports": 0
+    },
+    {
+      "seed": 1949,
+      "tests": 10,
+      "qualified": 0,
+      "saved": 0,
+      "library": 0,
+      "transmissions": 0,
+      "supports": 0
+    },
+    {
+      "seed": 1951,
+      "tests": 10,
+      "qualified": 2,
+      "saved": 2,
+      "library": 2,
+      "transmissions": 2,
+      "supports": 0,
+      "reused": true
+    }
+  ],
+  "totalTests": 60,
+  "totalQualified": 3,
+  "totalSaved": 3,
+  "worlds": 16,
+  "nonInterference": true,
+  "retention": true,
+  "invalidRejected": true,
+  "notes": "Four matched 120-step rollouts per assay. Support uses passive load; transmission measures remote node displacement relative to passive. Heuristics, not mechanical engineering certification. No automatic adaptation to new topology."
+}
