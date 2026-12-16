@@ -243,6 +243,25 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await lp.getByRole('button',{name:'Passo',exact:true}).click();await lp.waitForFunction(()=>!savePending);
   assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics)),pausedMechanical);
   fs.writeFileSync('release/mechanics-ui-test.json',JSON.stringify({ok:true,workerCycles:100,physicsSteps:400,meshPreserved:true,reopen:true,pausePreserved:true},null,2));
+  // Controlled load-bearing and transmission fixture; not an autonomous creation.
+  await lp.evaluate(async()=>{const w=lab.worlds[0],f=CainLab.create(17,1).worlds[0];CainLab.meshEnable(f,true);for(const x of [0,1,2])CainLab.meshApply(f.mesh,{op:'node',point:{x,y:1,z:0}});CainLab.meshApply(f.mesh,{op:'link',a:1,b:2});CainLab.meshApply(f.mesh,{op:'link',a:2,b:3});CainLab.mechanicsEnable(f,true);CainLab.captureMechanics(f);CainLab.mechApply(f.mechanics.rig,{op:'pin',id:1,value:true});for(let i=0;i<600;i++)CainLab.mechStep(f.mechanics.rig);CainLab.mechApply(f.mechanics.rig,{op:'motor',edge:0,value:.15});w.mechanics.rig=f.mechanics.rig;await save();refresh();});
+  await lp.getByRole('button',{name:'Ativar avaliação funcional',exact:true}).click();
+  await lp.getByRole('button',{name:'Testar função',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].functional?.library.length===1&&!savePending);
+  assert(await lp.evaluate(()=>lab.worlds[0].functional.last.transmission&&lab.worlds[0].functional.last.support));
+  const fnState=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].functional));
+  await lp.screenshot({path:'release/avaliacao-funcional.png'});
+  const fnWait=lp.waitForEvent('download');await lp.getByRole('button',{name:'Exportar descobertas',exact:true}).click();const fnFile=await fnWait;await fnFile.saveAs('release/descobertas-exemplo.json');assert.equal(JSON.stringify(JSON.parse(fs.readFileSync('release/descobertas-exemplo.json','utf8'))),fnState);
+  await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds[0].functional?.library.length===1);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].functional)),fnState);
+  await lp.getByRole('button',{name:'Retestar e reutilizar',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].functional.reused===1&&!savePending);
+  assert.equal(await lp.evaluate(()=>lab.worlds[0].mechanics.rig.time),0);
+  await lp.getByRole('button',{name:'Ativar bancada mecânica',exact:true}).click();await lp.waitForFunction(()=>lab.worlds[0].mechanics.enabled&&!savePending);
+  const fStart=await lp.evaluate(()=>lab.worlds[0].agent.cycle),fTests=await lp.evaluate(()=>lab.worlds[0].functional.tests);
+  await lp.click('#parallelBatch');await lp.waitForFunction(n=>!parallel&&lab.worlds[0].agent.cycle===n&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),fStart+100,{timeout:180000});
+  assert.equal(await lp.evaluate(()=>lab.worlds[0].functional.tests),fTests+2);
+  fs.writeFileSync('release/functional-ui-test.json',JSON.stringify({ok:true,fixture:true,export:true,restore:true,retest:true,workerCycles:100,automaticAssays:2},null,2));
   await legacy.close();
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
