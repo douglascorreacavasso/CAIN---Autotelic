@@ -353,7 +353,8 @@ function functionalTest(w){
   f.qualified++;
   const key=functionalKey(r);
   if(!f.library.some(x=>x.key===key)){
-   const item={key,cycle:w.agent.cycle,rig:clone(r),evidence};
+   const testedRig=clone(r);testedRig.time=0;for(const p of testedRig.nodes)p.v=[0,0,0];
+   const item={key,cycle:w.agent.cycle,rig:testedRig,evidence};
    // Bounded archive with distinct function classes; replace only a weaker
    // item in the same class, never erase the only example of another class.
    const kind=e=>String(e.transmission)+':'+String(e.support);
@@ -371,7 +372,7 @@ function functionalReuse(w,index){
  const f=w.functional,item=f?.library[index];if(!item||!w.mechanics)throw Error('Descoberta inexistente');
  const evidence=functionalAssay(item.rig);
  if(!evidence.valid||(!evidence.transmission&&!evidence.support)||evidence.transmission!==item.evidence.transmission||evidence.support!==item.evidence.support)throw Error('Reteste funcional reprovado');
- w.mechanics.rig=clone(item.rig);w.mechanics.archive=[];f.reused++;return evidence;
+ const next=clone(item.rig);next.time=0;for(const p of next.nodes)p.v=[0,0,0];w.mechanics.rig=next;w.mechanics.archive=[];f.reused++;return evidence;
 }
 function functionalEvidenceOK(e){
  return e&&e.steps===FUNCTION_STEPS&&typeof e.valid==='boolean'&&typeof e.transmission==='boolean'&&typeof e.support==='boolean'&&['remote','payload'].every(k=>Number.isInteger(e[k])&&e[k]>=0&&e[k]<=12)&&['rms','peak','strain','loadStrain','loadDrop','baselineDrop'].every(k=>Number.isFinite(e[k])&&e[k]>=0&&e[k]<=200)&&(!e.transmission||(e.valid&&e.remote>0&&e.rms>=.035&&e.strain<=.25))&&(!e.support||(e.valid&&e.payload>0&&e.loadDrop<=.25&&e.loadStrain<=.15));
