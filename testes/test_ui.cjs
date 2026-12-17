@@ -275,6 +275,24 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds[0].adaptation?.archived===1);
   assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].adaptation)),adaptationState);
   fs.writeFileSync('release/adaptation-ui-test.json',JSON.stringify({ok:true,fixture:true,transferred:true,liveBenchPreserved:true,restore:true},null,2));
+  const bootState=await lp.evaluate(()=>CainLab.create(1913,1));
+  lp.once('dialog',dialog=>dialog.accept());await lp.locator('#restoreLab').setInputFiles({name:'bootstrap.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bootState))});
+  await lp.waitForFunction(()=>ready&&lab.worlds[0].seed===1913&&!savePending);
+  await lp.getByRole('button',{name:'Base funcional inicial',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].functional?.library.length===3&&!savePending);
+  assert.equal(await lp.evaluate(()=>lab.worlds[0].agent.cycle),0);
+  for(let i=0;i<7;i++){await lp.click('#parallelBatch');await lp.waitForFunction(n=>!parallel&&lab.worlds[0].agent.cycle===n&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),(i+1)*100,{timeout:180000});}
+  assert(await lp.evaluate(()=>lab.worlds[0].functionalReplay.length>=20));
+  await lp.getByRole('button',{name:'Treinar rede funcional',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].functionalNet?.generation===1&&!savePending);
+  const net=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].functionalNet));
+  await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds[0].functionalNet?.generation===1);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].functionalNet)),net);
+  await lp.getByRole('button',{name:'Treinar rede funcional',exact:true}).click();await lp.waitForFunction(()=>lab.worlds[0].functionalNet?.generation===2&&!savePending);
+  await lp.getByLabel('Importar trajetória Sketch-RNN').setInputFiles({name:'stroke.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schema:'cain-stroke5-1',model:'Sketch-RNN',checkpoint:'fixture-not-model',strokes:[[1,0,1,0,0],[0,1,0,1,0],[0,0,0,0,1]]}))});
+  await lp.waitForFunction(()=>lab.worlds[0].creative?.segments.length===2&&!savePending);
+  await lp.screenshot({path:'release/bootstrap-rede.png'});
+  fs.writeFileSync('release/alpha10-ui-test.json',JSON.stringify({ok:true,bootstrap:true,workerCycles:700,weightsRestored:true,generation:2,strokeFixture:true},null,2));
   await legacy.close();
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
