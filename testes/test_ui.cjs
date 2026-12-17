@@ -262,6 +262,19 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await lp.click('#parallelBatch');await lp.waitForFunction(n=>!parallel&&lab.worlds[0].agent.cycle===n&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),fStart+100,{timeout:180000});
   assert.equal(await lp.evaluate(()=>lab.worlds[0].functional.tests),fTests+2);
   fs.writeFileSync('release/functional-ui-test.json',JSON.stringify({ok:true,fixture:true,export:true,restore:true,retest:true,workerCycles:100,automaticAssays:2},null,2));
+  // Controlled transfer from a known three-node donor to a new four-node target.
+  await lp.evaluate(async()=>{const w=lab.worlds[0],f=CainLab.create(17,1).worlds[0];CainLab.meshEnable(f,true);for(const x of [0,1,2])CainLab.meshApply(f.mesh,{op:'node',point:{x,y:1,z:0}});CainLab.meshApply(f.mesh,{op:'link',a:1,b:2});CainLab.meshApply(f.mesh,{op:'link',a:2,b:3});CainLab.mechanicsEnable(f,true);CainLab.captureMechanics(f);CainLab.mechApply(f.mechanics.rig,{op:'pin',id:1,value:true});for(let i=0;i<600;i++)CainLab.mechStep(f.mechanics.rig);CainLab.functionalEnable(f,true);CainLab.functionalTest(f);CainLab.mechApply(f.mechanics.rig,{op:'motor',edge:0,value:.15});CainLab.mechApply(f.mechanics.rig,{op:'mass',id:3,value:.8});CainLab.functionalTest(f);for(const p of f.mesh.nodes.slice())CainLab.meshApply(f.mesh,{op:'erase',id:p.id});for(let i=0;i<4;i++)CainLab.meshApply(f.mesh,{op:'node',point:{x:0,y:2-i*.5,z:0}});for(let i=4;i<7;i++)CainLab.meshApply(f.mesh,{op:'link',a:i,b:i+1});w.mesh=f.mesh;w.mechanics=f.mechanics;w.functional=f.functional;await save();refresh();});
+  const beforeAdapt=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics));
+  await lp.getByRole('button',{name:'Ativar adaptação funcional',exact:true}).click();
+  await lp.getByRole('button',{name:'Adaptar descobertas',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].adaptation?.archived===1&&!savePending);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics)),beforeAdapt);
+  assert(await lp.evaluate(()=>lab.worlds[0].adaptation.log[0].evidence.every(e=>e.transmission&&e.support)));
+  await lp.screenshot({path:'release/adaptacao-funcional.png'});
+  const adaptationState=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].adaptation));
+  await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds[0].adaptation?.archived===1);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].adaptation)),adaptationState);
+  fs.writeFileSync('release/adaptation-ui-test.json',JSON.stringify({ok:true,fixture:true,transferred:true,liveBenchPreserved:true,restore:true},null,2));
   await legacy.close();
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
