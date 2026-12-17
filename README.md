@@ -1,3 +1,7 @@
+# CAIN V2.0 Alpha 10 — bootstrap e aprendizado cumulativo
+
+[Instalador Windows x64](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.10/CAIN-Autotelic-Setup-x64.exe) · [Rodada 1/5: evidências](documentos/ALPHA10_RODADA1.md). Candidata até aprovação completa. A promoção sincroniza código, EXE, index e manifesto. Alpha 9 preservada.
+
 # CAIN V2.0 Alpha 9 — adaptação funcional
 
 [Instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.9/CAIN-Autotelic-Setup-x64.exe) · [Manual e evidências](documentos/ALPHA9_ADAPTACAO_FUNCIONAL.md). Versão candidata até concluir testes. A promoção sincroniza código, EXE, index e manifesto. Alpha 8 permanece disponível.
