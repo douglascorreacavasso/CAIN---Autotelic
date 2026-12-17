@@ -1,3 +1,7 @@
+# CAIN V2.0 Alpha 9 — adaptação funcional
+
+[Instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.9/CAIN-Autotelic-Setup-x64.exe) · [Manual e evidências](documentos/ALPHA9_ADAPTACAO_FUNCIONAL.md). Versão candidata até concluir testes. A promoção sincroniza código, EXE, index e manifesto. Alpha 8 permanece disponível.
+
 # CAIN V2.0 Alpha 8 — avaliação funcional
 
 [Instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.8/CAIN-Autotelic-Setup-x64.exe) · [Manual e evidências](documentos/ALPHA8_AVALIACAO_FUNCIONAL.md). Avaliação opcional de transmissão e carga, memória de estruturas e reteste. O instalador só é publicado após testes; a promoção para main sincroniza EXE, código, index e manifesto em uma única atualização. Alpha 7 permanece como rollback.
