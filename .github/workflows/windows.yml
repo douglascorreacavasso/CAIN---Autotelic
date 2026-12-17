@@ -1,7 +1,7 @@
-name: Windows - V2.0.0 alpha.9
+name: Windows - V2.0.0 alpha.10
 on:
   push:
-    branches: ['v2/alpha9-adaptacao']
+    branches: ['v2/alpha10-bootstrap']
     paths: ['programa/**', 'testes/**', 'instaladores/**', '.github/workflows/windows.yml']
   workflow_dispatch:
 permissions:
@@ -50,6 +50,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node testes/test_adaptation.js | Tee-Object -FilePath adaptation-test.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node testes/test_alpha10.js | Tee-Object -FilePath alpha10-test.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Construir aplicativo
         run: |
           python -m pip install -r requirements.txt pyinstaller
@@ -74,27 +76,27 @@ jobs:
           }
           & $iscc instaladores/installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Testar atualização da Alpha 8 instalada
+      - name: Testar atualização da Alpha 9 instalada
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v2.0.0-alpha.8 --pattern CAIN-Autotelic-Setup-x64.exe --pattern SHA256.txt --dir previous
+          gh release download v2.0.0-alpha.9 --pattern CAIN-Autotelic-Setup-x64.exe --pattern SHA256.txt --dir previous
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $old = (Get-Item previous/CAIN-Autotelic-Setup-x64.exe).FullName
           if ((Get-FileHash $old -Algorithm SHA256).Hash -ne (Get-Content previous/SHA256.txt -Raw).Trim()) { throw 'Old installer hash mismatch' }
           $p = Start-Process $old -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw 'Alpha 8 installation failed' }
+          if ($p.ExitCode -ne 0) { throw 'Alpha 9 installation failed' }
           $exe = "$env:LOCALAPPDATA\Programs\CAIN Autotelic\CAIN-Autotelic.exe"
           $p = Start-Process $exe -ArgumentList "--gui-test" -PassThru
-          if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'Alpha 8 GUI timeout' }
-          if ($p.ExitCode -ne 0) { throw 'Alpha 8 GUI failed' }
+          if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'Alpha 9 GUI timeout' }
+          if ($p.ExitCode -ne 0) { throw 'Alpha 9 GUI failed' }
           Remove-Item "$HOME\.cain-autotelic\persistence-test.json" -Force -ErrorAction SilentlyContinue
           $p = Start-Process "$PWD\release\CAIN-Autotelic-Setup-x64.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw 'Upgrade installation failed' }
           $p = Start-Process $exe -ArgumentList "--gui-reopen" -PassThru
           if (!$p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; throw 'Upgrade reopen timeout' }
           if ($p.ExitCode -ne 0 -or !(Test-Path "$HOME\.cain-autotelic\persistence-test.json")) { throw 'Upgrade did not preserve test session' }
-          Copy-Item "$HOME\.cain-autotelic\persistence-test.json" release/upgrade-alpha8-alpha9.json
+          Copy-Item "$HOME\.cain-autotelic\persistence-test.json" release/upgrade-alpha9-alpha10.json
       - name: Testar instalação e interface Windows
         run: |
           $setup = Start-Process "$PWD\release\CAIN-Autotelic-Setup-x64.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -Wait -PassThru
@@ -124,23 +126,23 @@ jobs:
           node testes/test_ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Registrar resultado de memória
-        run: Copy-Item memory-test.json,visual-test.json,multiverse-test.json,knowledge-test.json,context-test.json,mesh-test.json,mechanics-test.json,functional-test.json,adaptation-test.json release/
+        run: Copy-Item memory-test.json,visual-test.json,multiverse-test.json,knowledge-test.json,context-test.json,mesh-test.json,mechanics-test.json,functional-test.json,adaptation-test.json,alpha10-test.json release/
       - uses: actions/upload-artifact@v4
         with:
           name: CAIN-Autotelic-Windows-x64
           path: release/*
-      - name: Publicar Alpha 9 somente após aprovação
-        if: github.ref == 'refs/heads/v2/alpha9-adaptacao'
+      - name: Publicar Alpha 10 somente após aprovação
+        if: github.ref == 'refs/heads/v2/alpha10-bootstrap'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $expected = (Get-Content release/SHA256.txt -Raw).Trim()
           $actual = (Get-FileHash release/CAIN-Autotelic-Setup-x64.exe -Algorithm SHA256).Hash
           if ($expected -ne $actual) { throw 'SHA256 não confere' }
-          gh release view v2.0.0-alpha.9 *> $null
-          if ($LASTEXITCODE -eq 0) { Write-Host 'Alpha 9 já publicada; preservar artefatos originais.'; exit 0 }
+          gh release view v2.0.0-alpha.10 *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Host 'Alpha 10 já publicada; preservar artefatos originais.'; exit 0 }
           $files = @(Get-ChildItem release -File | ForEach-Object { $_.FullName })
-          gh release create v2.0.0-alpha.9 @files --target "${{ github.sha }}" --title "CAIN Autotelic V2.0 Alpha 9 — Adaptação funcional" --notes "Pré-release experimental. Adaptação funcional entre topologias, com controles e memória. Física isolada; CPU e histórico preservados. Instalador sem assinatura própria. Versão experimental; Alpha 8 preservada como rollback." --prerelease
+          gh release create v2.0.0-alpha.10 @files --target "${{ github.sha }}" --title "CAIN Autotelic V2.0 Alpha 10 — Bootstrap e aprendizado cumulativo" --notes "Pré-release experimental. Bootstrap nativo, rede cumulativa experimental e adaptador de trajetórias. Física isolada; CPU e histórico preservados. Instalador sem assinatura própria. Versão experimental; Alpha 9 preservada como rollback." --prerelease
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verificar iniciador raiz em caminho com espacos
@@ -157,27 +159,27 @@ jobs:
           } finally { Pop-Location }
           $global:LASTEXITCODE = 0
       - name: Promover codigo e instalador aprovados juntos
-        if: github.ref == 'refs/heads/v2/alpha9-adaptacao'
+        if: github.ref == 'refs/heads/v2/alpha10-bootstrap'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
-          git fetch origin main v2/alpha9-adaptacao --tags
+          git fetch origin main v2/alpha10-bootstrap --tags
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if ((git rev-parse origin/main) -ne 'f6a864851ce86ae264b32fae15c1a3faafd622f8') { throw 'Main mudou; promoção bloqueada para preservar trabalho concorrente' }
-          if ((git rev-parse origin/v2/alpha9-adaptacao) -ne $env:GITHUB_SHA) { throw 'Candidato mudou; promoção bloqueada' }
-          if ((git rev-list -n 1 v2.0.0-alpha.9) -ne $env:GITHUB_SHA) { throw 'Tag divergente' }
+          if ((git rev-parse origin/main) -ne '6b1188fa432049156885056060fbcae5d366fd04') { throw 'Main mudou; promoção bloqueada para preservar trabalho concorrente' }
+          if ((git rev-parse origin/v2/alpha10-bootstrap) -ne $env:GITHUB_SHA) { throw 'Candidato mudou; promoção bloqueada' }
+          if ((git rev-list -n 1 v2.0.0-alpha.10) -ne $env:GITHUB_SHA) { throw 'Tag divergente' }
           $expected = (Get-Content release/SHA256.txt -Raw).Trim().ToLower()
           $exe = Get-Item release/CAIN-Autotelic-Setup-x64.exe
           $actual = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
           if ($expected -ne $actual -or $exe.Length -gt 95000000) { throw 'Integridade ou tamanho inválido' }
-          if (!(Select-String -Path index.html -SimpleMatch 'v2.0.0-alpha.9/CAIN-Autotelic-Setup-x64.exe' -Quiet)) { throw 'Index desatualizado' }
+          if (!(Select-String -Path index.html -SimpleMatch 'v2.0.0-alpha.10/CAIN-Autotelic-Setup-x64.exe' -Quiet)) { throw 'Index desatualizado' }
           Copy-Item $exe.FullName Instalar_Windows.exe -Force
-          @{version='2.0.0-alpha.9';os='windows';arch='x64';artifact='Instalar_Windows.exe';sha256=$actual;bytes=$exe.Length;status='aprovado_ci';source_commit=$env:GITHUB_SHA;release_tag='v2.0.0-alpha.9';ci_run=[long]$env:GITHUB_RUN_ID} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
+          @{version='2.0.0-alpha.10';os='windows';arch='x64';artifact='Instalar_Windows.exe';sha256=$actual;bytes=$exe.Length;status='aprovado_ci';source_commit=$env:GITHUB_SHA;release_tag='v2.0.0-alpha.10';ci_run=[long]$env:GITHUB_RUN_ID} | ConvertTo-Json | Set-Content -Encoding utf8 release.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Instalar_Windows.exe release.json
-          git commit -m "Promover Alpha 9 aprovada com instalador e metadados sincronizados"
+          git commit -m "Promover Alpha 10 aprovada com instalador e metadados sincronizados"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git push origin HEAD:refs/heads/main
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
