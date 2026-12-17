@@ -1,0 +1,147 @@
+{
+  "cycles": 8418,
+  "fixture": {
+    "cycle": 0,
+    "topology": "4:3:1,1,2,2",
+    "tested": 3,
+    "combined": 1,
+    "baseline": [
+      {
+        "steps": 120,
+        "valid": true,
+        "remote": 4,
+        "payload": 4,
+        "rms": 0,
+        "peak": 0,
+        "strain": 0.10614721398756366,
+        "loadStrain": 0.10614721398756366,
+        "loadDrop": 4.417577604181617,
+        "baselineDrop": 4.417577604181617,
+        "transmission": false,
+        "support": false
+      },
+      {
+        "steps": 120,
+        "valid": true,
+        "remote": 4,
+        "payload": 4,
+        "rms": 0,
+        "peak": 0,
+        "strain": 0.10614721398756366,
+        "loadStrain": 0.10614721398756366,
+        "loadDrop": 4.417577604181617,
+        "baselineDrop": 4.417577604181617,
+        "transmission": false,
+        "support": false
+      }
+    ],
+    "passed": true,
+    "archived": true,
+    "sources": [
+      "[[[1,0,100,0,true,100],[2,-6,0,0,false,100],[3,-14,-100,0,false,80]],[[1,2,100,65,15],[2,3,100,65,0]]]"
+    ],
+    "key": "[[[4,0,200,0,true,100],[5,0,150,0,false,100],[6,0,100,0,false,100],[7,0,50,0,false,80]],[[4,5,50,65,15],[5,6,50,65,0],[6,7,50,65,0]]]",
+    "evidence": [
+      {
+        "steps": 120,
+        "valid": true,
+        "remote": 2,
+        "payload": 3,
+        "rms": 0.05345576150378736,
+        "peak": 0.07564732760263337,
+        "strain": 0.0028400733808326972,
+        "loadStrain": 0.0023304285400151947,
+        "loadDrop": 0.002158644271855692,
+        "baselineDrop": 0.002158644271855692,
+        "transmission": true,
+        "support": true
+      },
+      {
+        "steps": 120,
+        "valid": true,
+        "remote": 2,
+        "payload": 3,
+        "rms": 0.05345576150378736,
+        "peak": 0.07564732760263337,
+        "strain": 0.0028400733808326972,
+        "loadStrain": 0.0023304285400151947,
+        "loadDrop": 0.002158644271855692,
+        "baselineDrop": 0.002158644271855692,
+        "transmission": true,
+        "support": true
+      }
+    ]
+  },
+  "rows": [
+    {
+      "seed": 1907,
+      "runs": 7,
+      "candidates": 15,
+      "passed": 7,
+      "archived": 7,
+      "combinations": 0,
+      "controlLibrary": 1,
+      "adaptedLibrary": 8
+    },
+    {
+      "seed": 1913,
+      "runs": 0,
+      "candidates": 0,
+      "passed": 0,
+      "archived": 0,
+      "combinations": 0,
+      "controlLibrary": 0,
+      "adaptedLibrary": 0
+    },
+    {
+      "seed": 1931,
+      "runs": 0,
+      "candidates": 0,
+      "passed": 0,
+      "archived": 0,
+      "combinations": 0,
+      "controlLibrary": 0,
+      "adaptedLibrary": 0
+    },
+    {
+      "seed": 1933,
+      "runs": 0,
+      "candidates": 0,
+      "passed": 0,
+      "archived": 0,
+      "combinations": 0,
+      "controlLibrary": 0,
+      "adaptedLibrary": 0
+    },
+    {
+      "seed": 1949,
+      "runs": 0,
+      "candidates": 0,
+      "passed": 0,
+      "archived": 0,
+      "combinations": 0,
+      "controlLibrary": 0,
+      "adaptedLibrary": 0
+    },
+    {
+      "seed": 1951,
+      "runs": 4,
+      "candidates": 13,
+      "passed": 4,
+      "archived": 4,
+      "combinations": 0,
+      "controlLibrary": 2,
+      "adaptedLibrary": 6
+    }
+  ],
+  "totals": {
+    "runs": 11,
+    "candidates": 28,
+    "passed": 11,
+    "archived": 11,
+    "combinations": 0
+  },
+  "restore": true,
+  "nonInterference": true,
+  "notes": "Fixture is manually constructed. Six autonomous seeds compare identical live trajectories with and without adaptation; archive changes only. Two assay conditions (nominal and +10% unpinned mass), not general robustness or learned neural transfer. Degree histogram conservatively distinguishes some topologies."
+}
