@@ -1,0 +1,2294 @@
+{
+  "cycles": 8400,
+  "discovery": [
+    {
+      "seed": 1907,
+      "rows": [
+        {
+          "cycle": 150,
+          "tested": 12,
+          "accepted": 5,
+          "saved": 5,
+          "support": 0,
+          "transmission": 5,
+          "both": 0
+        },
+        {
+          "cycle": 300,
+          "tested": 12,
+          "accepted": 6,
+          "saved": 6,
+          "support": 0,
+          "transmission": 6,
+          "both": 0
+        },
+        {
+          "cycle": 450,
+          "tested": 12,
+          "accepted": 5,
+          "saved": 3,
+          "support": 0,
+          "transmission": 5,
+          "both": 0
+        }
+      ],
+      "library": 12,
+      "retainedSupport": 0,
+      "retainedTransmission": 12
+    },
+    {
+      "seed": 1913,
+      "rows": [
+        {
+          "cycle": 150,
+          "tested": 0,
+          "accepted": 0,
+          "saved": 0,
+          "support": 0,
+          "transmission": 0,
+          "both": 0
+        },
+        {
+          "cycle": 300,
+          "tested": 12,
+          "accepted": 7,
+          "saved": 7,
+          "support": 0,
+          "transmission": 7,
+          "both": 0
+        },
+        {
+          "cycle": 450,
+          "tested": 12,
+          "accepted": 7,
+          "saved": 7,
+          "support": 0,
+          "transmission": 7,
+          "both": 0
+        }
+      ],
+      "library": 12,
+      "retainedSupport": 0,
+      "retainedTransmission": 12
+    },
+    {
+      "seed": 1931,
+      "rows": [
+        {
+          "cycle": 150,
+          "tested": 12,
+          "accepted": 4,
+          "saved": 4,
+          "support": 0,
+          "transmission": 4,
+          "both": 0
+        },
+        {
+          "cycle": 300,
+          "tested": 12,
+          "accepted": 7,
+          "saved": 7,
+          "support": 0,
+          "transmission": 7,
+          "both": 0
+        },
+        {
+          "cycle": 450,
+          "tested": 12,
+          "accepted": 8,
+          "saved": 6,
+          "support": 0,
+          "transmission": 8,
+          "both": 0
+        }
+      ],
+      "library": 12,
+      "retainedSupport": 0,
+      "retainedTransmission": 12
+    },
+    {
+      "seed": 1933,
+      "rows": [
+        {
+          "cycle": 150,
+          "tested": 12,
+          "accepted": 4,
+          "saved": 4,
+          "support": 0,
+          "transmission": 4,
+          "both": 0
+        },
+        {
+          "cycle": 300,
+          "tested": 12,
+          "accepted": 6,
+          "saved": 6,
+          "support": 0,
+          "transmission": 6,
+          "both": 0
+        },
+        {
+          "cycle": 450,
+          "tested": 12,
+          "accepted": 8,
+          "saved": 6,
+          "support": 0,
+          "transmission": 8,
+          "both": 0
+        }
+      ],
+      "library": 12,
+      "retainedSupport": 0,
+      "retainedTransmission": 12
+    },
+    {
+      "seed": 1949,
+      "rows": [
+        {
+          "cycle": 150,
+          "tested": 12,
+          "accepted": 2,
+          "saved": 2,
+          "support": 0,
+          "transmission": 2,
+          "both": 0
+        },
+        {
+          "cycle": 300,
+          "tested": 12,
+          "accepted": 6,
+          "saved": 6,
+          "support": 0,
+          "transmission": 6,
+          "both": 0
+        },
+        {
+          "cycle": 450,
+          "tested": 12,
+          "accepted": 6,
+          "saved": 6,
+          "support": 0,
+          "transmission": 6,
+          "both": 0
+        }
+      ],
+      "library": 12,
+      "retainedSupport": 0,
+      "retainedTransmission": 12
+    },
+    {
+      "seed": 1951,
+      "rows": [
+        {
+          "cycle": 150,
+          "tested": 12,
+          "accepted": 8,
+          "saved": 8,
+          "support": 0,
+          "transmission": 8,
+          "both": 0
+        },
+        {
+          "cycle": 300,
+          "tested": 12,
+          "accepted": 4,
+          "saved": 4,
+          "support": 0,
+          "transmission": 4,
+          "both": 0
+        },
+        {
+          "cycle": 450,
+          "tested": 12,
+          "accepted": 6,
+          "saved": 5,
+          "support": 0,
+          "transmission": 6,
+          "both": 0
+        }
+      ],
+      "library": 12,
+      "retainedSupport": 0,
+      "retainedTransmission": 12
+    },
+    {
+      "seed": 2411,
+      "rows": [
+        {
+          "cycle": 150,
+          "tested": 12,
+          "accepted": 7,
+          "saved": 7,
+          "support": 0,
+          "transmission": 7,
+          "both": 0
+        },
+        {
+          "cycle": 300,
+          "tested": 12,
+          "accepted": 7,
+          "saved": 7,
+          "support": 0,
+          "transmission": 7,
+          "both": 0
+        },
+        {
+          "cycle": 450,
+          "tested": 12,
+          "accepted": 2,
+          "saved": 0,
+          "support": 0,
+          "transmission": 2,
+          "both": 0
+        }
+      ],
+      "library": 12,
+      "retainedSupport": 0,
+      "retainedTransmission": 12
+    },
+    {
+      "seed": 2417,
+      "rows": [
+        {
+          "cycle": 150,
+          "tested": 12,
+          "accepted": 8,
+          "saved": 8,
+          "support": 3,
+          "transmission": 5,
+          "both": 0
+        },
+        {
+          "cycle": 300,
+          "tested": 12,
+          "accepted": 5,
+          "saved": 5,
+          "support": 0,
+          "transmission": 5,
+          "both": 0
+        },
+        {
+          "cycle": 450,
+          "tested": 12,
+          "accepted": 7,
+          "saved": 4,
+          "support": 0,
+          "transmission": 7,
+          "both": 0
+        }
+      ],
+      "library": 12,
+      "retainedSupport": 3,
+      "retainedTransmission": 9
+    }
+  ],
+  "pair": {
+    "support": {
+      "seed": 2417,
+      "cycle": 150,
+      "key": "[[[48,3,-332,143,false,150],[49,-7,-137,118,true,116],[50,14,-285,53,false,55],[51,1,-149,90,true,103],[52,-9,-160,72,false,82],[53,-79,-139,62,true,66],[54,91,-224,101,true,65],[55,9,-237,73,false,54],[56,-35,-288,54,false,100],[57,-114,-264,43,false,144],[58,58,-300,42,false,84],[59,-9,-292,19,false,131]],[[51,53,86,94,0],[51,52,23,87,0],[54,55,88,88,0],[56,57,83,69,0],[58,59,71,88,0],[49,50,163,86,0],[50,54,109,94,0],[49,54,132,70,0],[54,57,217,65,0],[55,57,129,94,0],[53,57,131,79,0],[54,58,101,83,0],[48,54,145,76,0],[51,58,168,66,0],[52,58,158,79,0]]]"
+    },
+    "motor": {
+      "seed": 1907,
+      "cycle": 300,
+      "key": "[[[18,18,140,318,false,114],[24,167,279,231,false,131],[28,184,188,-112,false,119],[32,26,272,332,true,118],[35,227,-191,5,false,79],[38,178,75,55,false,104],[42,-30,-174,194,false,69],[51,32,-177,-246,false,133],[53,82,-19,-239,false,68],[56,219,-284,-193,false,55],[62,270,-123,-6,false,79],[63,70,263,199,false,88]],[[18,35,502,94,12],[32,56,788,94,0],[56,63,689,69,0],[24,53,563,73,0],[51,62,341,84,0],[24,51,673,92,0],[18,32,133,81,0],[32,42,470,88,0],[42,53,473,79,0],[28,56,480,92,0],[35,56,218,77,0],[28,35,399,88,0],[38,56,439,94,0]]]"
+    }
+  },
+  "ab": [
+    {
+      "seed": 2503,
+      "nodes": 12,
+      "edges": 17,
+      "a": 1.5,
+      "b": 1.5,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.5,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 1.9143457494350795,
+              "peak": 3.55968987989815,
+              "strain": 0.06455826980745108,
+              "loadStrain": 0.0068778415685687,
+              "loadDrop": 3.1155549295404263,
+              "baselineDrop": 3.1155549295404263,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 4,
+              "rms": 1.9143457494349205,
+              "peak": 3.55968987989809,
+              "strain": 0.06455826980745097,
+              "loadStrain": 0.007021512449598762,
+              "loadDrop": 3.1155549295404263,
+              "baselineDrop": 3.1155549295404263,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.3928484033497885,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.3928484033497886,
+              "peak": 1.1894985813947798,
+              "strain": 0.012305453005723919,
+              "loadStrain": 0.007347380938798818,
+              "loadDrop": 3.1154344566755485,
+              "baselineDrop": 3.1154344566755485,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 3,
+              "rms": 0.3928484033497903,
+              "peak": 1.1894985813948384,
+              "strain": 0.01230545300572686,
+              "loadStrain": 0.007439358317755083,
+              "loadDrop": 3.1155374125692594,
+              "baselineDrop": 3.1154344566755494,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2521,
+      "nodes": 12,
+      "edges": 14,
+      "a": 1.5,
+      "b": 1.409995235078416,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.1114787996708086,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 7,
+              "rms": 0.11147879967081385,
+              "peak": 0.28596699259894887,
+              "strain": 0.010932029492287937,
+              "loadStrain": 0.001894387886344028,
+              "loadDrop": 5.488415264891117,
+              "baselineDrop": 5.488415264891117,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 7,
+              "rms": 0.11147879967080872,
+              "peak": 0.28596699259892155,
+              "strain": 0.010932029492287937,
+              "loadStrain": 0.001894387886344028,
+              "loadDrop": 5.488415264891117,
+              "baselineDrop": 5.488415264891117,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.2194625511721422,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 7,
+              "rms": 0.21946255117214228,
+              "peak": 0.41491565529356433,
+              "strain": 0.006178603925021717,
+              "loadStrain": 0.002362397791692931,
+              "loadDrop": 5.488415264891117,
+              "baselineDrop": 5.488415264891117,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 7,
+              "rms": 0.21946255117221997,
+              "peak": 0.41491565529365665,
+              "strain": 0.006178603925021542,
+              "loadStrain": 0.002362397791693068,
+              "loadDrop": 5.488415264891117,
+              "baselineDrop": 5.488415264891117,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2531,
+      "nodes": 12,
+      "edges": 17,
+      "a": 1.5,
+      "b": 1.3764606377944406,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.244956896522697,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0.24495689652283792,
+              "peak": 0.6657365640107221,
+              "strain": 0.07435580675464407,
+              "loadStrain": 0.02654982019701006,
+              "loadDrop": 5.204977562371641,
+              "baselineDrop": 5.204977562371641,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 7,
+              "rms": 0.24495689652269698,
+              "peak": 0.6657365640104369,
+              "strain": 0.07435580675464287,
+              "loadStrain": 0.027306298014114102,
+              "loadDrop": 5.204977562371641,
+              "baselineDrop": 5.204977562371641,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.1444060365734243,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0.14440603657343185,
+              "peak": 0.30757486047300187,
+              "strain": 0.07299958347623203,
+              "loadStrain": 0.03775157380661948,
+              "loadDrop": 6.313522998429835,
+              "baselineDrop": 6.313522998429835,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0.14440603657342424,
+              "peak": 0.3075748604730291,
+              "strain": 0.0729995834762318,
+              "loadStrain": 0.03775157380661913,
+              "loadDrop": 6.313522998429835,
+              "baselineDrop": 6.313522998429835,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2539,
+      "nodes": 12,
+      "edges": 16,
+      "a": 1.5,
+      "b": 1.5,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.5,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0.5846223802889219,
+              "peak": 2.3239004015753038,
+              "strain": 0.17113165384828216,
+              "loadStrain": 0.009501245847360099,
+              "loadDrop": 4.6927435662984545,
+              "baselineDrop": 4.6927435662984545,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 7,
+              "rms": 0.5846223802888958,
+              "peak": 2.3239004015752998,
+              "strain": 0.17113165384828166,
+              "loadStrain": 0.008484010761182501,
+              "loadDrop": 4.692743566298449,
+              "baselineDrop": 4.692743566298449,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.1751425684832264,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0.17514256848322649,
+              "peak": 0.5471078443900882,
+              "strain": 0.010254633275813394,
+              "loadStrain": 0.00985380253184729,
+              "loadDrop": 3.8045600472240553,
+              "baselineDrop": 3.8045600472240553,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 6,
+              "rms": 0.1751425684833491,
+              "peak": 0.5471078443905618,
+              "strain": 0.010254633275813394,
+              "loadStrain": 0.00770648765307915,
+              "loadDrop": 3.8045600472240553,
+              "baselineDrop": 3.8045600472240553,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2543,
+      "nodes": 12,
+      "edges": 14,
+      "a": 1.3409318656265947,
+      "b": 1.1685212281533914,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.0612850934454137,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.061285093445413705,
+              "peak": 0.22664360799186944,
+              "strain": 0.006614840611527462,
+              "loadStrain": 0.006614840611527462,
+              "loadDrop": 4.102977921441197,
+              "baselineDrop": 4.102977921441197,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 7,
+              "rms": 0.061285093445413684,
+              "peak": 0.22664360799187017,
+              "strain": 0.006614840611526908,
+              "loadStrain": 0.006614840611526908,
+              "loadDrop": 4.102977921441197,
+              "baselineDrop": 4.102977921441197,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.058137506879836,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.058137506879835946,
+              "peak": 0.2232645750774887,
+              "strain": 0.056802421658569864,
+              "loadStrain": 0.003550659804253652,
+              "loadDrop": 4.102977921441197,
+              "baselineDrop": 4.102977921441197,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.0581375068798368,
+              "peak": 0.2232645750774954,
+              "strain": 0.056802421658569684,
+              "loadStrain": 0.0035506598042535213,
+              "loadDrop": 4.102977921441197,
+              "baselineDrop": 4.102977921441197,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2549,
+      "nodes": 12,
+      "edges": 12,
+      "a": 0,
+      "b": 1.1311786246736373,
+      "combinedWinner": true,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.024021472558852185,
+              "loadStrain": 0.002834559584668882,
+              "loadDrop": 4.695779849495739,
+              "baselineDrop": 4.695779849495739,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 5,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.02402147255885202,
+              "loadStrain": 0.002834559584668882,
+              "loadDrop": 4.695779849495739,
+              "baselineDrop": 4.695779849495739,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.1311786246736373,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0.13117862467363733,
+              "peak": 0.2902522229468596,
+              "strain": 0.006103467100373348,
+              "loadStrain": 0.006023998972744125,
+              "loadDrop": 4.424275225788929,
+              "baselineDrop": 4.424275225788929,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 5,
+              "rms": 0.13117862467366923,
+              "peak": 0.2902522229468887,
+              "strain": 0.006103467100373236,
+              "loadStrain": 0.005357615598603315,
+              "loadDrop": 4.176625234115642,
+              "baselineDrop": 4.132771296712654,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2551,
+      "nodes": 12,
+      "edges": 17,
+      "a": 1.5,
+      "b": 1.5,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.5,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 7,
+              "rms": 0.9221184727898956,
+              "peak": 2.264033614719648,
+              "strain": 0.07286330634895986,
+              "loadStrain": 0.007907770964969148,
+              "loadDrop": 2.1271454516297834,
+              "baselineDrop": 2.1271454516297834,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 6,
+              "rms": 0.9221184727899038,
+              "peak": 2.2640336147197173,
+              "strain": 0.07286330634895857,
+              "loadStrain": 0.008625104345005779,
+              "loadDrop": 2.1271454516297834,
+              "baselineDrop": 2.1271454516297834,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.1681113893976987,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 7,
+              "rms": 0.1681113893977003,
+              "peak": 0.49268110177006785,
+              "strain": 0.02224377581901086,
+              "loadStrain": 0.01403845650859982,
+              "loadDrop": 2.233128851236358,
+              "baselineDrop": 2.3156226255350343,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.16811138939769876,
+              "peak": 0.4926811017700598,
+              "strain": 0.022243775819011147,
+              "loadStrain": 0.013039058860033937,
+              "loadDrop": 2.2962159627645975,
+              "baselineDrop": 2.315622625535043,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2557,
+      "nodes": 12,
+      "edges": 16,
+      "a": 1.5,
+      "b": 1.5,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.47749036242101656,
+              "peak": 1.1195064216944814,
+              "strain": 1.0197143656076335,
+              "loadStrain": 0.01861258941660528,
+              "loadDrop": 1.3713919212365,
+              "baselineDrop": 1.3713919212365,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 5,
+              "rms": 0.4774903624213374,
+              "peak": 1.1195064216947586,
+              "strain": 1.019714365607633,
+              "loadStrain": 0.01775275067546832,
+              "loadDrop": 1.3941026206026639,
+              "baselineDrop": 1.3713919212364996,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.5,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 1.8001189415915295,
+              "peak": 3.530911755104741,
+              "strain": 0.1664449554946027,
+              "loadStrain": 0.07743476559368648,
+              "loadDrop": 3.371684669582641,
+              "baselineDrop": 3.371684669582641,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 1.800118941591335,
+              "peak": 3.5309117551046345,
+              "strain": 0.1664449554945989,
+              "loadStrain": 0.06767255483980292,
+              "loadDrop": 3.3053702563547347,
+              "baselineDrop": 3.371684669582641,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2579,
+      "nodes": 12,
+      "edges": 11,
+      "a": 1.2387367959129894,
+      "b": 1.166237595040884,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 7,
+              "rms": 0.02338749289676776,
+              "peak": 0.08870171068109448,
+              "strain": 0.006356772687662767,
+              "loadStrain": 0.0037409300239744704,
+              "loadDrop": 4.157028928396381,
+              "baselineDrop": 4.169197775456475,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.023387492896768128,
+              "peak": 0.08870171068110269,
+              "strain": 0.006356772687661564,
+              "loadStrain": 0.0037409300239744704,
+              "loadDrop": 4.157028928396381,
+              "baselineDrop": 4.169197775456476,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 7,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.05479183700535854,
+              "loadStrain": 0.05479183700535854,
+              "loadDrop": 4.454739423102832,
+              "baselineDrop": 4.454739423102832,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 4,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.054791837005358945,
+              "loadStrain": 0.027169564642142856,
+              "loadDrop": 3.694734568016371,
+              "baselineDrop": 3.8250492847767585,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2591,
+      "nodes": 12,
+      "edges": 13,
+      "a": 1.133856399960024,
+      "b": 1.133856399960024,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.004907679530815151,
+              "loadStrain": 0.004907679530815151,
+              "loadDrop": 2.852304259604479,
+              "baselineDrop": 2.852304259604479,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 5,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.004907679530814969,
+              "loadStrain": 0.004484889736174242,
+              "loadDrop": 1.9862489082850514,
+              "baselineDrop": 1.9862489082850514,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.025133759801388534,
+              "peak": 0.12181645679731631,
+              "strain": 0.002722829733659812,
+              "loadStrain": 0.002722829733659812,
+              "loadDrop": 4.130400860194139,
+              "baselineDrop": 4.130400860194139,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 4,
+              "rms": 0.025133759801381213,
+              "peak": 0.12181645679727568,
+              "strain": 0.002722829733659945,
+              "loadStrain": 0.0023247295121974496,
+              "loadDrop": 1.5834291812486194,
+              "baselineDrop": 1.6181867567185901,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2593,
+      "nodes": 12,
+      "edges": 13,
+      "a": 1.5,
+      "b": 1.5,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.5,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 1.157625778544951,
+              "peak": 3.3424730725021785,
+              "strain": 0.022478393062947695,
+              "loadStrain": 0.006132308793203717,
+              "loadDrop": 4.329300537589089,
+              "baselineDrop": 4.329300537589089,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 5,
+              "rms": 1.1576257785449018,
+              "peak": 3.3424730725020955,
+              "strain": 0.022478393062947695,
+              "loadStrain": 0.007224502658457568,
+              "loadDrop": 4.329300537589089,
+              "baselineDrop": 4.329300537589089,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.1700120044631088,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.1700120044631089,
+              "peak": 0.6422356904158941,
+              "strain": 0.07312076722130106,
+              "loadStrain": 0.01000564933565933,
+              "loadDrop": 3.5155486152668782,
+              "baselineDrop": 3.5155486152668782,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 5,
+              "rms": 0.1700120044631094,
+              "peak": 0.6422356904158933,
+              "strain": 0.0731207672213009,
+              "loadStrain": 0.01000564933565933,
+              "loadDrop": 4.2535766220651565,
+              "baselineDrop": 3.515548615266873,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2609,
+      "nodes": 12,
+      "edges": 14,
+      "a": 1.5,
+      "b": 1.5,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.2992499748369468,
+              "peak": 0.6757395241481132,
+              "strain": 0.46871118783228227,
+              "loadStrain": 0.03437688715253558,
+              "loadDrop": 3.1325057285837827,
+              "baselineDrop": 3.1325057285837827,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 7,
+              "rms": 0.29924997483694843,
+              "peak": 0.6757395241481219,
+              "strain": 0.4687111878322839,
+              "loadStrain": 0.033691417063977415,
+              "loadDrop": 2.494938498083502,
+              "baselineDrop": 2.494938498083502,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.08778309734037035,
+              "loadStrain": 0.08778309734037035,
+              "loadDrop": 2.939866610939449,
+              "baselineDrop": 2.939866610939449,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 7,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.08778309734036932,
+              "loadStrain": 0.08738356002846469,
+              "loadDrop": 2.9345406373225282,
+              "baselineDrop": 2.939866610939436,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guidedAB": [
+    {
+      "seed": 2707,
+      "a": 1.176059804611096,
+      "b": 1.176059804611096,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.1324571345346375,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0.1324571345346797,
+              "peak": 0.5454764605248732,
+              "strain": 0.009720860453696481,
+              "loadStrain": 0.0029721159938620517,
+              "loadDrop": 3.4200070252524775,
+              "baselineDrop": 3.4200070252524775,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 7,
+              "rms": 0.13245713453463745,
+              "peak": 0.5454764605247248,
+              "strain": 0.00972086045369565,
+              "loadStrain": 0.0029721159938620517,
+              "loadDrop": 3.4200070252524712,
+              "baselineDrop": 3.4200070252524712,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.021190289788505703,
+              "peak": 0.08077700763482211,
+              "strain": 0.020216222427503917,
+              "loadStrain": 0.005401197405906847,
+              "loadDrop": 2.427753505579256,
+              "baselineDrop": 2.427753505579256,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.021190289788502664,
+              "peak": 0.08077700763481824,
+              "strain": 0.020216222427504454,
+              "loadStrain": 0.006288095250184664,
+              "loadDrop": 2.5140132133807023,
+              "baselineDrop": 2.427753505579254,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2711,
+      "a": 1.3223527446209788,
+      "b": 1.3223527446209788,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 5,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.015158745557116791,
+              "loadStrain": 0.015898777768523616,
+              "loadDrop": 2.660658489750045,
+              "baselineDrop": 2.660658489750045,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.015158745557116791,
+              "loadStrain": 0.01989672525669985,
+              "loadDrop": 1.1839640519581733,
+              "baselineDrop": 1.1839640519581733,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.094536459867967,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 5,
+              "rms": 0.09453645986813156,
+              "peak": 0.20463578158442386,
+              "strain": 0.11279590214808592,
+              "loadStrain": 0.018609948531211035,
+              "loadDrop": 1.1839640519581733,
+              "baselineDrop": 1.197077924782351,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 3,
+              "rms": 0.09453645986796697,
+              "peak": 0.20463578158376722,
+              "strain": 0.11279590214808652,
+              "loadStrain": 0.02226002932230638,
+              "loadDrop": 1.1839639800597523,
+              "baselineDrop": 1.183963572439942,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2713,
+      "a": 1.131125730022295,
+      "b": 1.165418877132793,
+      "combinedWinner": true,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.165418877132793,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 4,
+              "payload": 5,
+              "rms": 0.1654188771327986,
+              "peak": 0.4335031729954096,
+              "strain": 0.003894206002112332,
+              "loadStrain": 0.0012516595746409895,
+              "loadDrop": 3.9836943010868167,
+              "baselineDrop": 3.9836943010868167,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 4,
+              "payload": 4,
+              "rms": 0.16541887713279302,
+              "peak": 0.43350317299541435,
+              "strain": 0.003894206002112332,
+              "loadStrain": 0.0012516595746409895,
+              "loadDrop": 3.983694301086815,
+              "baselineDrop": 3.983694301086815,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 5,
+              "payload": 5,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.12169101364910606,
+              "loadStrain": 0.00004163953373045843,
+              "loadDrop": 3.983694287368211,
+              "baselineDrop": 3.983694287368211,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 5,
+              "payload": 4,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.12169101364910606,
+              "loadStrain": 0.00004163953373045843,
+              "loadDrop": 3.9836942873682104,
+              "baselineDrop": 3.9836942873682104,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2719,
+      "a": 1.089013858818605,
+      "b": 1.089013858818605,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.0471672360400397,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.04716723604004187,
+              "peak": 0.17500944503743646,
+              "strain": 0.003296570842728753,
+              "loadStrain": 0.0018852417229737082,
+              "loadDrop": 2.2908454105245246,
+              "baselineDrop": 2.2908454105245246,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.047167236040039744,
+              "peak": 0.17500944503743487,
+              "strain": 0.003296570842728753,
+              "loadStrain": 0.0018852417229738526,
+              "loadDrop": 2.2908454105245264,
+              "baselineDrop": 2.2908454105245264,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.03968093642851,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.03968093642851007,
+              "peak": 0.1538677757920751,
+              "strain": 0.005524029716442682,
+              "loadStrain": 0.0018852417229737082,
+              "loadDrop": 2.2805501672351003,
+              "baselineDrop": 2.2805501672351003,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.03968093642851507,
+              "peak": 0.1538677757920876,
+              "strain": 0.0055240297164423,
+              "loadStrain": 0.0018852417229738526,
+              "loadDrop": 2.2805501672351003,
+              "baselineDrop": 2.2805501672351003,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2729,
+      "a": 1.5,
+      "b": 1.5,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.3937007572023865,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0.3937007572024436,
+              "peak": 1.0353284249211245,
+              "strain": 0.013711263493516625,
+              "loadStrain": 0.003778031712954458,
+              "loadDrop": 3.392478611411127,
+              "baselineDrop": 3.392478611411127,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0.39370075720238656,
+              "peak": 1.0353284249207895,
+              "strain": 0.013711263493516625,
+              "loadStrain": 0.0037780317129548647,
+              "loadDrop": 3.392478611411127,
+              "baselineDrop": 3.392478611411127,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 1.1208142918041248,
+              "peak": 3.619841501231191,
+              "strain": 0.4913280116536888,
+              "loadStrain": 0.007210997731113523,
+              "loadDrop": 3.392478611411127,
+              "baselineDrop": 3.392478611411127,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 1.1208142918041404,
+              "peak": 3.6198415012312113,
+              "strain": 0.4913280116536874,
+              "loadStrain": 0.007210997731113223,
+              "loadDrop": 3.392478611411127,
+              "baselineDrop": 3.392478611411127,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2731,
+      "a": 0,
+      "b": 0,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 0,
+              "payload": 2,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0012593668869610864,
+              "loadStrain": 0.0008662171321217281,
+              "loadDrop": 1.386584528046885,
+              "baselineDrop": 1.386584528046885,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 0,
+              "payload": 2,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0012593668869610864,
+              "loadStrain": 0.0008662171321217281,
+              "loadDrop": 1.386584528046885,
+              "baselineDrop": 1.386584528046885,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 0,
+              "payload": 2,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0003344757159985846,
+              "loadStrain": 0.00018783294037357697,
+              "loadDrop": 1.3687274112773546,
+              "baselineDrop": 1.3687274112773546,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 0,
+              "payload": 2,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0003344757159985846,
+              "loadStrain": 0.0001878329403733417,
+              "loadDrop": 1.3687274112773902,
+              "baselineDrop": 1.3687274112773902,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2741,
+      "a": 1.3981469511458766,
+      "b": 1.3981469511458766,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.3677756602042874,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0.3677756602044181,
+              "peak": 1.5658106542225736,
+              "strain": 0.025361167889417044,
+              "loadStrain": 0.02126080785575969,
+              "loadDrop": 4.554126924491987,
+              "baselineDrop": 4.554126924491987,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 4,
+              "rms": 0.36777566020428737,
+              "peak": 1.5658106542218047,
+              "strain": 0.025361167889408235,
+              "loadStrain": 0.02126080785575969,
+              "loadDrop": 4.591279399259866,
+              "baselineDrop": 4.554126924491989,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.020597421054290157,
+              "loadStrain": 0.020597421054290157,
+              "loadDrop": 4.554226793454576,
+              "baselineDrop": 4.554226793454576,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 5,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.020597421054290157,
+              "loadStrain": 0.020597421054290157,
+              "loadDrop": 4.591500339393681,
+              "baselineDrop": 4.554226793454576,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2749,
+      "a": 1.2707186474611936,
+      "b": 1.2707186474611936,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.03542852183390803,
+              "loadStrain": 0.003164151208228036,
+              "loadDrop": 5.361648155882397,
+              "baselineDrop": 5.361648155882397,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.035428521833907725,
+              "loadStrain": 0.003164151208228036,
+              "loadDrop": 5.361648155882397,
+              "baselineDrop": 5.361648155882397,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.03542852183390803,
+              "loadStrain": 0.0033455824278391137,
+              "loadDrop": 5.361648155882397,
+              "baselineDrop": 5.361648155882397,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 7,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.03542852183390803,
+              "loadStrain": 0.0033455824278392932,
+              "loadDrop": 5.361648155882397,
+              "baselineDrop": 5.361648155882397,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2753,
+      "a": 0,
+      "b": 0,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.9908314464740533,
+              "peak": 3.919854919905711,
+              "strain": 0.42071266123656065,
+              "loadStrain": 0.0021654224166940735,
+              "loadDrop": 3.1682322555625353,
+              "baselineDrop": 3.1682322555625353,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 4,
+              "rms": 0.9908314464740718,
+              "peak": 3.9198549199056703,
+              "strain": 0.42071266123655954,
+              "loadStrain": 0.0021103160619123777,
+              "loadDrop": 3.1682322570815793,
+              "baselineDrop": 3.1682322555625353,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.9817321801311966,
+              "peak": 3.9391389692994756,
+              "strain": 0.4193154992610586,
+              "loadStrain": 0.002296316450835968,
+              "loadDrop": 3.1682322581450504,
+              "baselineDrop": 3.1682322581450504,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 5,
+              "rms": 0.9817321801311881,
+              "peak": 3.9391389692994947,
+              "strain": 0.41931549926105843,
+              "loadStrain": 0.0038545887643831106,
+              "loadDrop": 3.1682322582435725,
+              "baselineDrop": 3.1682322581450504,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2767,
+      "a": 1.4258418002564774,
+      "b": 1.4258418002564774,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 8,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.01429051548568176,
+              "loadStrain": 0.0016915971090490085,
+              "loadDrop": 3.1295049931725765,
+              "baselineDrop": 3.1295049931725765,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.01429051548568176,
+              "loadStrain": 0.004737905668677411,
+              "loadDrop": 3.058528098786304,
+              "baselineDrop": 3.0585338632338623,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "value": 0,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 8,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0020873609739626648,
+              "loadStrain": 0.0016915971090490085,
+              "loadDrop": 3.12950571177001,
+              "baselineDrop": 3.12950571177001,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 6,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0020873609739635967,
+              "loadStrain": 0.004737905668677411,
+              "loadDrop": 3.058517412609391,
+              "baselineDrop": 3.0585360740016605,
+              "transmission": false,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2777,
+      "a": 1.3874846665931915,
+      "b": 1.5,
+      "combinedWinner": true,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.5,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 6,
+              "rms": 0.6922734250684741,
+              "peak": 2.3534783332205547,
+              "strain": 0.0036224149690365468,
+              "loadStrain": 0.0032238784431668915,
+              "loadDrop": 3.4961405070238762,
+              "baselineDrop": 3.4961405070238762,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 6,
+              "rms": 0.6922734250684502,
+              "peak": 2.3534783332205182,
+              "strain": 0.003622414969042474,
+              "loadStrain": 0.0032238784431667627,
+              "loadDrop": 3.4961405070238762,
+              "baselineDrop": 3.4961405070238762,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.5,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.6820166794722745,
+              "peak": 2.1440781276836485,
+              "strain": 0.010674328387991617,
+              "loadStrain": 0.002822379747990884,
+              "loadDrop": 3.496141648308064,
+              "baselineDrop": 3.496141648308064,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 0.6820166794722647,
+              "peak": 2.144078127683618,
+              "strain": 0.010674328387991617,
+              "loadStrain": 0.002822379747990884,
+              "loadDrop": 3.496141648308064,
+              "baselineDrop": 3.496141648308064,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 2789,
+      "a": 1.5,
+      "b": 1.5,
+      "combinedWinner": false,
+      "both": false,
+      "archived": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.5,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 6,
+              "rms": 1.1018035241581994,
+              "peak": 2.6232299625871462,
+              "strain": 0.035741503637285336,
+              "loadStrain": 0.005064574626433842,
+              "loadDrop": 6.498863167781383,
+              "baselineDrop": 6.498863167781383,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 6,
+              "payload": 5,
+              "rms": 1.1018035241577468,
+              "peak": 2.6232299625873483,
+              "strain": 0.03574150363735933,
+              "loadStrain": 0.0037823027351146002,
+              "loadDrop": 6.498863167781383,
+              "baselineDrop": 6.498863167781383,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "value": 1.5,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 6,
+              "rms": 1.1165179114615766,
+              "peak": 3.44969021373937,
+              "strain": 0.0036588545977961962,
+              "loadStrain": 0.0036588545977961962,
+              "loadDrop": 6.7849150958471,
+              "baselineDrop": 6.73694245486401,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 7,
+              "payload": 5,
+              "rms": 1.1165179114615786,
+              "peak": 3.44969021373939,
+              "strain": 0.003658854597796339,
+              "loadStrain": 0.004042418486326786,
+              "loadDrop": 6.7849150958471,
+              "baselineDrop": 6.736942454864115,
+              "transmission": true,
+              "support": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": "Seeded role-guided parameter search on independently generated world meshes, no handcrafted donor geometry. Six matched candidates per A/B arm; four identical and two alternative individual or combined. Separate target seeds. A/B archives only combined winner with robust both functions and margin > .005. Simulation, not physical certification."
+}
