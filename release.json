@@ -1,12 +1,12 @@
 {
-  "source_commit": "b95af8674e480e35c3b4e8d717f844a0bb0dbd8a",
-  "ci_run": 50191624081,
-  "artifact": "Instalar_Windows.exe",
-  "arch": "x64",
-  "release_tag": "v2.0.0-alpha.10",
-  "sha256": "f5c87fc509c1166c1122fb781983443c7d13001bbd7d1291c874ce2872eea390",
-  "version": "2.0.0-alpha.10",
+  "source_commit": "f3812a200c7e8ab2a31e4e4bc70c6e94897330a4",
+  "status": "aprovado_ci",
   "os": "windows",
-  "bytes": 14889702,
-  "status": "aprovado_ci"
+  "arch": "x64",
+  "bytes": 14893980,
+  "version": "2.0.0-alpha.11",
+  "sha256": "ee9bd3154a570215242522d02a7b77909e41f7a289048038ceb6286b3698daba",
+  "ci_run": 50287970680,
+  "release_tag": "v2.0.0-alpha.11",
+  "artifact": "Instalar_Windows.exe"
 }
