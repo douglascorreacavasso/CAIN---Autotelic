@@ -3,6 +3,12 @@ const copy=x=>JSON.parse(JSON.stringify(x)),restore=w=>L.restore({schema:2,count
 const seeds=[1913,1931,1949,1933],rows=[],data=[];let cycles=0;
 for(const seed of seeds){const w=L.create(seed,1).worlds[0];const boot=L.bootstrapFunctional(w);assert.equal(w.agent.cycle,0);assert.equal(w.agent.stats.attempts,0);assert(boot.donors>=1);assert.equal(boot.classes,23);assert(w.functional.library.every(x=>x.origin.kind==='native-donor'));for(let i=0;i<700;i++){L.tick(w);cycles++;assert(A.check(w.agent)&&L.geometryOK(w.mesh)&&(!w.mechanics.rig||L.rigOK(w.mechanics.rig)));}assert(w.functional.library.length>0);assert.deepEqual(restore(w),w);rows.push({seed,initial:boot.donors,library:w.functional.library.length,adaptations:w.adaptation.passed,replay:w.functionalReplay.length});data.push({seed,rows:copy(w.functionalReplay)});}
 const donor=L.create(17,1).worlds[0];L.bootstrapFunctional(donor);const motor=copy(donor.functional.library[0].rig);
+const reference=L.functionalAssay(motor);
+assert(L.donorEvidenceMatches(reference,{...reference,rms:reference.rms+1e-9}));
+assert(!L.donorEvidenceMatches(reference,{...reference,rms:reference.rms+.001}));
+assert(!L.donorEvidenceMatches(reference,{...reference,transmission:!reference.transmission}));
+assert(!L.donorEvidenceMatches(reference,{...reference,payload:reference.payload+1}));
+assert(!L.donorEvidenceMatches(reference,{...reference,peak:NaN}));
 // Independent controlled support donor (not a spontaneous discovery).
 const fixture=L.create(17,1).worlds[0];L.meshEnable(fixture,true);for(const x of [0,1,2])assert(L.meshApply(fixture.mesh,{op:'node',point:{x,y:1,z:0}}));assert(L.meshApply(fixture.mesh,{op:'link',a:1,b:2}));assert(L.meshApply(fixture.mesh,{op:'link',a:2,b:3}));L.mechanicsEnable(fixture,true);assert(L.captureMechanics(fixture));L.mechApply(fixture.mechanics.rig,{op:'pin',id:1,value:true});for(let i=0;i<600;i++)L.mechStep(fixture.mechanics.rig);const support=copy(fixture.mechanics.rig);assert(L.functionalAssay(support).support);assert(L.functionalAssay(motor).transmission);
 const ab=[];for(const seed of [2301,2303,2309,2311,2333,2339,2341,2347,2351,2357,2371,2377]){
