@@ -1,0 +1,117 @@
+{
+  "cycles": 3150,
+  "validation": 12,
+  "reserved": [
+    750
+  ],
+  "holdout": 108,
+  "holdoutSeeds": [
+    3501,
+    3511,
+    3527
+  ],
+  "holdoutPositive": 49,
+  "initialHoldout": 0.6930080327602384,
+  "accepted": 6,
+  "rejected": 2,
+  "curve": [
+    {
+      "attempt": 1,
+      "generation": 1,
+      "before": 0.6932838219866104,
+      "candidate": 0.6537928525052837,
+      "accepted": true,
+      "loss": 0.6537928525052837,
+      "train": 48,
+      "validation": 12,
+      "holdout": 0.6868319954830423,
+      "cycle": 750
+    },
+    {
+      "attempt": 2,
+      "generation": 2,
+      "before": 0.6537928525052837,
+      "candidate": 0.6524659999288472,
+      "accepted": true,
+      "loss": 0.6524659999288472,
+      "train": 60,
+      "validation": 12,
+      "holdout": 0.6751448272321399,
+      "cycle": 900
+    },
+    {
+      "attempt": 3,
+      "generation": 3,
+      "before": 0.6524659999288472,
+      "candidate": 0.5240093614960748,
+      "accepted": true,
+      "loss": 0.5240093614960748,
+      "train": 72,
+      "validation": 12,
+      "holdout": 0.6169757688379691,
+      "cycle": 1050
+    },
+    {
+      "attempt": 4,
+      "generation": 4,
+      "before": 0.5240093614960748,
+      "candidate": 0.3872156119026522,
+      "accepted": true,
+      "loss": 0.3872156119026522,
+      "train": 84,
+      "validation": 12,
+      "holdout": 0.5397388415439787,
+      "cycle": 1200
+    },
+    {
+      "attempt": 5,
+      "generation": 5,
+      "before": 0.3872156119026522,
+      "candidate": 0.30189068421743,
+      "accepted": true,
+      "loss": 0.30189068421743,
+      "train": 96,
+      "validation": 12,
+      "holdout": 0.5162351821163689,
+      "cycle": 1350
+    },
+    {
+      "attempt": 6,
+      "generation": 5,
+      "before": 0.30189068421743,
+      "candidate": 0.46519779745545464,
+      "accepted": false,
+      "loss": 0.30189068421743,
+      "train": 108,
+      "validation": 12,
+      "holdout": 0.5162351821163689,
+      "cycle": 1500
+    },
+    {
+      "attempt": 7,
+      "generation": 5,
+      "before": 0.30189068421743,
+      "candidate": 0.5038031381285542,
+      "accepted": false,
+      "loss": 0.30189068421743,
+      "train": 120,
+      "validation": 12,
+      "holdout": 0.5162351821163689,
+      "cycle": 1650
+    },
+    {
+      "attempt": 8,
+      "generation": 6,
+      "before": 0.30189068421743,
+      "candidate": 0.2929854228417531,
+      "accepted": true,
+      "loss": 0.2929854228417531,
+      "train": 132,
+      "validation": 12,
+      "holdout": 0.5009067514805334,
+      "cycle": 1800
+    }
+  ],
+  "roundtrip": true,
+  "notes": "Training on actual candidates from one evolving world; fixed validation window never used for gradients. Independent holdout from three complete different seeds, not consulted in selection. Guard preserves prior accepted weights on rejected update; no proof of creativity."
+}
