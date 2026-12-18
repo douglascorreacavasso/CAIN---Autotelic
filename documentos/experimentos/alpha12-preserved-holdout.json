@@ -1,0 +1,219 @@
+{
+  "cycles": 4800,
+  "seeds": [
+    3301,
+    3307,
+    3313,
+    3319,
+    3323,
+    3329,
+    3331,
+    3343,
+    3347,
+    3359,
+    3361,
+    3371,
+    3373,
+    3389,
+    3391,
+    3407
+  ],
+  "search": [
+    {
+      "seed": 3301,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 9
+      },
+      "library": 9,
+      "support": 0,
+      "transmission": 9
+    },
+    {
+      "seed": 3307,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 11
+      },
+      "library": 11,
+      "support": 0,
+      "transmission": 11
+    },
+    {
+      "seed": 3313,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 12
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3319,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 7
+      },
+      "library": 7,
+      "support": 0,
+      "transmission": 7
+    },
+    {
+      "seed": 3323,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 13
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3329,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 12
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3331,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 10
+      },
+      "library": 10,
+      "support": 0,
+      "transmission": 10
+    },
+    {
+      "seed": 3343,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 13
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3347,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 13
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3359,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 13
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3361,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 15
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3371,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 11
+      },
+      "library": 11,
+      "support": 0,
+      "transmission": 11
+    },
+    {
+      "seed": 3373,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 12
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3389,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 16
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3391,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 13
+      },
+      "library": 12,
+      "support": 0,
+      "transmission": 12
+    },
+    {
+      "seed": 3407,
+      "automation": {
+        "enabled": true,
+        "runs": 2,
+        "tested": 24,
+        "accepted": 11
+      },
+      "library": 11,
+      "support": 0,
+      "transmission": 11
+    }
+  ],
+  "parents": 0,
+  "motors": 16,
+  "rows": [],
+  "notes": "Preselected new seeds, 300 cycles each, no imported donor or manual geometry. Per support world first three different motor worlds by seed order. All pairs reported, including unselectable and failed. Support-parent geometry reused; not novel topology transfer."
+}
