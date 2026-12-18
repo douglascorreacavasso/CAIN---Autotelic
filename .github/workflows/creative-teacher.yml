@@ -1,13 +1,17 @@
 name: Professor criativo externo — prova independente
 on:
   push:
-    branches: ['v2/alpha11-discovery']
+    branches: ['v2/alpha12-parental']
     paths: ['scripts/creative_teacher.cjs', 'testes/test_creative_teacher.cjs', '.github/workflows/creative-teacher.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   sketch-rnn:
+    strategy:
+      fail-fast: false
+      matrix:
+        category: [cat, bird, flower]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,16 +26,16 @@ jobs:
           npm install --no-save --package-lock=false @magenta/sketch@0.2.0 playwright
           npx playwright install --with-deps chromium
           mkdir -p creative-proof
-          curl --fail --location --retry 2 --max-time 120 'https://storage.googleapis.com/quickdraw-models/sketchRNN/models/cat.gen.json' -o creative-proof/cat.gen.json
-          sha256sum creative-proof/cat.gen.json > creative-proof/checkpoint-sha256.txt
+          curl --fail --location --retry 2 --max-time 120 'https://storage.googleapis.com/quickdraw-models/sketchRNN/models/${{ matrix.category }}.gen.json' -o creative-proof/${{ matrix.category }}.gen.json
+          sha256sum creative-proof/${{ matrix.category }}.gen.json > creative-proof/checkpoint-sha256.txt
       - name: Inferência real e imitação em três mundos
         run: |
           set -o pipefail
-          node testes/test_creative_teacher.cjs creative-proof/cat.gen.json creative-proof/generated.json | tee creative-proof/result.json
+          node testes/test_creative_teacher.cjs creative-proof/${{ matrix.category }}.gen.json creative-proof/generated.json | tee creative-proof/result.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: CAIN-SketchRNN-prova
+          name: CAIN-SketchRNN-${{ matrix.category }}-prova
           path: |
             creative-proof/checkpoint-sha256.txt
             creative-proof/generated.json
