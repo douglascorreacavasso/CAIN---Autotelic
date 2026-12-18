@@ -291,8 +291,27 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await lp.getByRole('button',{name:'Treinar rede funcional',exact:true}).click();await lp.waitForFunction(()=>lab.worlds[0].functionalNet?.generation===2&&!savePending);
   await lp.getByLabel('Importar trajetória Sketch-RNN').setInputFiles({name:'stroke.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({schema:'cain-stroke5-1',model:'Sketch-RNN',checkpoint:'fixture-not-model',strokes:[[1,0,1,0,0],[0,1,0,1,0],[0,0,0,0,1]]}))});
   await lp.waitForFunction(()=>lab.worlds[0].creative?.segments.length===2&&!savePending);
+  await lp.getByRole('button',{name:'Usar traços como referência',exact:true}).click();
+  await lp.waitForFunction(()=>Autotelic.validVisual(lab.worlds[0].reference)&&!savePending);
   await lp.screenshot({path:'release/bootstrap-rede.png'});
   fs.writeFileSync('release/alpha10-ui-test.json',JSON.stringify({ok:true,bootstrap:true,workerCycles:700,weightsRestored:true,generation:2,strokeFixture:true},null,2));
+  // No handcrafted donor meshes: each world generates its own geometry.
+  const teacherWorlds=await lp.evaluate(()=>{const worlds=[1907,2417,2549,6197].map(seed=>CainLab.create(seed,1).worlds[0]);for(let n=0;n<3;n++){const w=worlds[n];CainLab.meshEnable(w,true);CainLab.mechanicsEnable(w,true);for(let i=0;i<(n===2?200:150);i++)CainLab.tick(w);}return {schema:2,count:4,worlds};});
+  lp.once('dialog',dialog=>dialog.accept());await lp.locator('#restoreLab').setInputFiles({name:'discovery.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(teacherWorlds))});
+  await lp.waitForFunction(()=>ready&&lab.count===4&&lab.worlds[0].seed===1907&&!savePending);
+  const donorBench=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics));
+  for(const index of [0,1]){await lp.locator('[data-world="'+index+'"]').getByRole('button',{name:'Descobrir funções (12 ensaios)',exact:true}).click();await lp.waitForFunction(i=>lab.worlds[i].functionalSearch?.tested===12&&!savePending,index);}
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics)),donorBench);
+  assert(await lp.evaluate(()=>lab.worlds[0].functionalSearch.accepted>0&&lab.worlds[1].functionalSearch.support>0&&!!CainLab.selectAutonomousPair(lab.worlds.slice(0,2))));
+  const bench=await lp.evaluate(()=>JSON.stringify(lab.worlds[2].mechanics));
+  await lp.locator('[data-world="2"]').getByRole('button',{name:'Combinar dois CAINs (A/B)',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[2].functionalCombination?.tests===12&&!savePending);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[2].mechanics)),bench);
+  const combination=await lp.evaluate(()=>JSON.stringify(lab.worlds[2].functionalCombination));
+  await lp.screenshot({path:'release/doadores-autonomos.png'});
+  await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds[2]?.functionalCombination?.tests===12);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[2].functionalCombination)),combination);
+  fs.writeFileSync('release/alpha11-ui-test.json',JSON.stringify({ok:true,teachers:2,handcraftedGeometry:false,liveBenchPreserved:true,reopen:true,combination:JSON.parse(combination)},null,2));
   await legacy.close();
   assert.deepEqual(errors,[]);
   fs.writeFileSync('release/observation-test.json',JSON.stringify({ok:true,seed:17,cycles:100,objects:JSON.parse(raw).objects.length,exactPause:true,exactReload:true,pngBytes:png.length,cainVisibleAtZero:true,cainVisibleAfter100:true,cainProtectedFromEraser:true,initial,after,errors},null,2));
