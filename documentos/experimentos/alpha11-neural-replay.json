@@ -1,0 +1,103 @@
+{
+  "cycles": 1800,
+  "train": 96,
+  "test": 48,
+  "oldTrain": 32,
+  "newTrain": 64,
+  "oldTest": 16,
+  "newTest": 32,
+  "positive": {
+    "oldTrain": 0,
+    "newTrain": 39,
+    "oldTest": 2,
+    "newTest": 23
+  },
+  "curve": [
+    {
+      "phase": "old",
+      "generation": 1,
+      "noReplay": {
+        "old": 0.4081389427488316,
+        "new": 2.205619260089573
+      },
+      "replay": {
+        "old": 0.4081389427488316,
+        "new": 2.205619260089573
+      }
+    },
+    {
+      "phase": "new-1",
+      "generation": 2,
+      "noReplay": {
+        "old": 0.5454580740241224,
+        "new": 0.8204491813299839
+      },
+      "replay": {
+        "old": 0.3917305539928172,
+        "new": 1.2238130647854437
+      }
+    },
+    {
+      "phase": "new-2",
+      "generation": 3,
+      "noReplay": {
+        "old": 0.6620881764593128,
+        "new": 0.7106107227063874
+      },
+      "replay": {
+        "old": 0.3887158702866433,
+        "new": 1.247351784803902
+      }
+    },
+    {
+      "phase": "new-3",
+      "generation": 4,
+      "noReplay": {
+        "old": 1.14700132038038,
+        "new": 0.588570764704745
+      },
+      "replay": {
+        "old": 0.4492288940716625,
+        "new": 0.9956749484856885
+      }
+    },
+    {
+      "phase": "new-4",
+      "generation": 5,
+      "noReplay": {
+        "old": 1.099908011729761,
+        "new": 0.5842278931529841
+      },
+      "replay": {
+        "old": 0.4015970288834309,
+        "new": 1.168385824303215
+      }
+    },
+    {
+      "phase": "new-5",
+      "generation": 6,
+      "noReplay": {
+        "old": 0.724583244706908,
+        "new": 0.6641470042327174
+      },
+      "replay": {
+        "old": 0.4200226737805082,
+        "new": 1.0869373187742266
+      }
+    },
+    {
+      "phase": "new-6",
+      "generation": 7,
+      "noReplay": {
+        "old": 0.6965445760361542,
+        "new": 0.6747169018412641
+      },
+      "replay": {
+        "old": 0.3954338311266803,
+        "new": 1.2057446765916677
+      }
+    }
+  ],
+  "weightsRoundtrip": true,
+  "notes": "Equal gradient update counts; old support-family vs new transmission/mixed-family candidates, from actual mechanical trials. Replacement replay trades new examples for old. Two held-out seeds; no proof of creativity or policy improvement."
+}
