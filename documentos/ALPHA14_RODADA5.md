@@ -35,7 +35,11 @@ Teste verifica geometria e bancada inalteradas, restore, replay de seis amostras
 
 Os quatro melhores tratamentos B eram combinações e passaram nominal, +10%, -10% e +20% de massa no reteste posterior dos mesmos vencedores. A também passou nesses quatro. Nenhuma combinação superou o controle; sem arquivamento devido à margem de aprovação, e nenhum resultado para 19 receptores inelegíveis. Prova limitada de aplicação da combinação em topologia independente pré-qualificada, não superioridade nem transferência universal. A API permanece experimental, não é uma mudança automática no mundo.
 
-- [Dados completos](experimentos/alpha14-receiver.json); [reteseleção de estresse](experimentos/alpha14-receiver-stress.json), teste `node testes/test_alpha14_receiver.cjs`.
+- [Dados completos](experimentos/alpha14-receiver.json); [reteste de estresse](experimentos/alpha14-receiver-stress.json), teste `node testes/test_alpha14_receiver.cjs`.
+
+## Regressão local
+
+[25 baterias Alpha 13](experimentos/alpha13-local-regression.json) e [28 baterias Alpha 14](experimentos/alpha14-local-regression.json), Node 24.24.0 Linux, zero falhas finais. Um erro inicial de infraestrutura no teste do professor (cópia local incompleta sem scripts/) foi corrigido copiando os scripts preservados e repetindo o teste. Os três experimentos Alpha 14 foram repetidos e os JSONs coincidiram exatamente. Chromium local indisponível (wrapper sem binário); a UI requer CI Windows.
 
 ## Estado
 
