@@ -1,4 +1,8 @@
-# CAIN V2.0 Alpha 13 — fragmentos nativos e evolução topológica
+# CAIN V2.0 Alpha 14 — política neural experimental e transferência independente
+
+[Instalador Windows x64 (após CI)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.14/CAIN-Autotelic-Setup-x64.exe) · [Rodada 5/5: evidências](documentos/ALPHA14_RODADA5.md) · [Relatório consolidado](documentos/CAIN_V2_CINCO_RODADAS.md) · [Alpha 13 homologada (rollback)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.13). A política neural é experimental, optativa e exige ensaio funcional antes de arquivar. Transferência a receptores independentes pré-qualificados foi comprovada sob quatro condições de massa, sem vantagem demonstrada da combinação sobre o controle. A promoção sincroniza código, instalador, index e manifesto.
+
+## CAIN V2.0 Alpha 13 — fragmentos nativos e evolução topológica
 
 [Instalador Windows x64 (após CI)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.13/CAIN-Autotelic-Setup-x64.exe) · [Rodada 4/5: evidências](documentos/ALPHA13_RODADA4.md) · [Alpha 12 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.12). A promoção mantém o código, instalador, index e manifesto sincronizados. A busca usa fragmentos da malha produzida pelos próprios agentes. Filhos de dupla função podem evoluir topologia e guardar a proveniência. A transferência para geometria receptora independente continua experimental.
 
