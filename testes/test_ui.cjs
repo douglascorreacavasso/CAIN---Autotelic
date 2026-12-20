@@ -360,6 +360,22 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await lp.screenshot({path:'release/rede-protegida.png'});
   await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds[0].functionalGuard?.accepted===1);
   assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].functionalGuard)),guard);
+  // Candidate ranking evaluates only the selected six; weights remain unchanged.
+  await lp.getByRole('button',{name:'Pausar busca autônoma',exact:true}).click();
+  await lp.waitForFunction(()=>!lab.worlds[0].functionalAutomation.enabled&&!savePending);
+  await lp.getByRole('button',{name:'Passo',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].agent.cycle===751&&!savePending);
+  const policyBench=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics));
+  await lp.getByRole('button',{name:'Busca neural experimental',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].functionalPolicy?.tested===6&&!savePending);
+  assert(await lp.evaluate(()=>lab.worlds[0].functionalPolicy.pool===24&&lab.worlds[0].functionalPolicy.generation===1));
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].functionalGuard)),guard);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].mechanics)),policyBench);
+  const policy=await lp.evaluate(()=>JSON.stringify(lab.worlds[0].functionalPolicy));
+  await lp.screenshot({path:'release/politica-neural.png'});
+  await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds[0]?.functionalPolicy?.tested===6);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[0].functionalPolicy)),policy);
+  fs.writeFileSync('release/alpha14-policy-ui.json',JSON.stringify({ok:true,pool:24,tested:6,weightsPreserved:true,liveBenchPreserved:true,reopen:true},null,2));
   fs.writeFileSync('release/alpha12-guard-ui-test.json',JSON.stringify({ok:true,validationFixed:true,persisted:true,accepted:true},null,2));
   await legacy.close();
   assert.deepEqual(errors,[]);
