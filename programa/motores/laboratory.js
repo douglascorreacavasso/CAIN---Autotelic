@@ -379,7 +379,7 @@ function functionalEvidenceOK(e){
 }
 function restoreFunctional(f){
  if(f==null)return null;
- if(typeof f.enabled!=='boolean'||!['tests','qualified','saved','reused'].every(k=>Number.isSafeInteger(f[k])&&f[k]>=0)||f.qualified>f.tests||f.saved>f.qualified||!Array.isArray(f.library)||f.library.length>FUNCTION_LIMIT||f.library.length>f.saved||f.last!==null&&(!functionalEvidenceOK(f.last)||!Number.isSafeInteger(f.last.cycle)||f.last.cycle<0)||!f.library.every(x=>x&&rigOK(x.rig)&&functionalEvidenceOK(x.evidence)&&(x.evidence.transmission||x.evidence.support)&&x.key===functionalKey(x.rig)&&Number.isSafeInteger(x.cycle)&&x.cycle>=0)||new Set(f.library.map(x=>x.key)).size!==f.library.length)throw Error('Memória funcional inválida');
+ if(typeof f.enabled!=='boolean'||!['tests','qualified','saved','reused'].every(k=>Number.isSafeInteger(f[k])&&f[k]>=0)||f.qualified>f.tests||f.saved>f.qualified||!Array.isArray(f.library)||f.library.length>FUNCTION_LIMIT||f.library.length>f.saved||f.last!==null&&(!functionalEvidenceOK(f.last)||!Number.isSafeInteger(f.last.cycle)||f.last.cycle<0)||!f.library.every(x=>x&&rigOK(x.rig)&&functionalEvidenceOK(x.evidence)&&(x.evidence.transmission||x.evidence.support)&&x.key===functionalKey(x.rig)&&evolutionOriginOK(x)&&Number.isSafeInteger(x.cycle)&&x.cycle>=0)||new Set(f.library.map(x=>x.key)).size!==f.library.length)throw Error('Memória funcional inválida');
  return clone(f);
 }
 
@@ -507,6 +507,38 @@ function selectAutonomousPair(teachers,supportOnly=false){
  for(const support of candidates.filter(x=>x.support&&(!supportOnly||!x.transmission))){const motor=candidates.find(x=>x.transmission&&x.seed!==support.seed&&x.key!==support.key);if(motor)return {support,motor};}
  return null;
 }
+function discoverSupportFragments(w,budget=12){
+ if(!Number.isInteger(budget)||budget<4||budget>24||!w.mesh||!geometryOK(w.mesh)||w.mode!=='learn'||w.reference||w.mission?.status==='pending')throw Error('Busca de fragmentos exige malha válida e exploração livre');
+ if(w.fragmentSearch?.cycle===w.agent.cycle)return {reason:'Avance o mundo antes de repetir a busca de carga',tested:0,accepted:0,rows:[]};
+ const mesh=w.mesh,byId=new Map(mesh.nodes.map(x=>[x.id,x])),neighbors=new Map(mesh.nodes.map(x=>[x.id,[]]));for(const [a,b] of mesh.edges){neighbors.get(a).push(b);neighbors.get(b).push(a);}
+ // Determine all connected components and sample connected subgraphs. No new
+ // node coordinates are constructed; every vertex and edge belongs to the native mesh.
+ const components=[],seen=new Set();for(const n of mesh.nodes){if(seen.has(n.id))continue;const queue=[n.id];seen.add(n.id);for(let i=0;i<queue.length;i++)for(const x of neighbors.get(queue[i]))if(!seen.has(x)){seen.add(x);queue.push(x);}if(queue.length>=4)components.push(queue);}
+ if(!components.length)return {reason:'Sem fragmento conectado de quatro nós',tested:0,accepted:0,rows:[]};
+ let rng=(w.seed^Math.imul(w.agent.cycle+17,0x7f4a7c15))>>>0||1;const rand=()=>{rng^=rng<<13;rng^=rng>>>17;rng^=rng<<5;rng=rng>>>0||1;return rng/4294967296;};
+ const rows=[];if(!w.functional){functionalEnable(w,true);functionalEnable(w,false);}
+ for(let i=0;i<budget;i++){
+  const component=components[Math.floor(rand()*components.length)],size=4+Math.floor(rand()*Math.min(5,component.length-3)),seedRoot=component.map(id=>({id,score:byId.get(id).y+(rand()-.5)*2})).sort((a,b)=>b.score-a.score||a.id-b.id)[0].id,ids=[seedRoot];
+  while(ids.length<size){const frontier=[...new Set(ids.flatMap(id=>neighbors.get(id))).values()].filter(x=>!ids.includes(x));if(!frontier.length)break;
+   // Prefer short, near-vertical links to upper anchored vertices, with
+   // stochastic exploration; this is a structural heuristic, not a scripted fixture.
+   const score=id=>{const n=byId.get(id);return Math.max(...ids.filter(x=>neighbors.get(x).includes(id)).map(x=>{const p=byId.get(x),dx=n.x-p.x,dy=n.y-p.y,dz=n.z-p.z;return .8*Math.max(0,-dy)-.6*Math.hypot(dx,dz);}))+(rand()-.5)*2;};
+   const ranked=frontier.map(id=>({id,score:score(id)})).sort((a,b)=>b.score-a.score||a.id-b.id);ids.push(ranked[0].id);
+  }
+  const nodes=mesh.nodes.filter(p=>ids.includes(p.id)).map(p=>({...p,v:[0,0,0],mass:.65+rand()*.6,pin:false})),edges=mesh.edges.filter(([a,b])=>ids.includes(a)&&ids.includes(b)).map(([a,b])=>{const p=byId.get(a),q=byId.get(b);return {a,b,rest:Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z),stiff:.8+rand()*.15,motor:0};});
+  const pinCount=Math.min(nodes.length-2,Math.max(1,Math.floor(nodes.length*(.25+rand()*.25))));
+  const ranked=nodes.map(p=>({p,rank:p.y+.25*edges.filter(e=>e.a===p.id||e.b===p.id).length+(rand()-.5)*.6})).sort((a,b)=>b.rank-a.rank||a.p.id-b.p.id);
+  for(let j=0;j<pinCount;j++)ranked[j].p.pin=true;
+  const rig={nodes,edges,time:0,sourceCycle:w.agent.cycle};
+  if(!rigOK(rig)){rows.push({index:i,pass:false,reason:'invalid',nodes:nodes.length,edges:edges.length});continue;}
+  const perturb=clone(rig);for(const p of perturb.nodes)if(!p.pin)p.mass=Math.min(3,p.mass*1.1);
+  const evidence=[functionalAssay(rig),functionalAssay(perturb)],pass=evidence.every(e=>e.support&&e.payload>=2);let saved=false;
+  if(pass){const count=w.functional.saved;functionalTest({...w,mechanics:{rig}});saved=w.functional.saved>count;if(saved){const item=w.functional.library.find(x=>x.key===functionalKey(rig));if(!item)throw Error('Arquivo não encontrado');item.origin={kind:'autonomous-search',method:'native-fragment',seed:w.seed,cycle:w.agent.cycle,candidate:i,robust:{support:true,transmission:false},tests:clone(evidence)};}}
+  rows.push({index:i,pass,saved,nodes:nodes.length,edges:edges.length,pins:pinCount,evidence,rig});
+ }
+ const result={tested:rows.length,accepted:rows.filter(x=>x.pass).length,saved:rows.filter(x=>x.saved).length,invalid:rows.filter(x=>x.reason==='invalid').length,rows};w.fragmentSearch={cycle:w.agent.cycle,tested:result.tested,accepted:result.accepted,saved:result.saved,invalid:result.invalid};return result;
+}
+
 // Geometry-aware transfer: retain donor support mass/stiffness and anchor count,
  // choosing anchors on the target graph by height and coverage, not donor ids.
 function guidedSupport(target,source,bias){
@@ -598,6 +630,61 @@ function restoreAutomation(o){
 function autoDiscoveryTick(w){
  const a=w.functionalAutomation;if(!a?.enabled||w.mode!=='learn'||!w.mesh?.enabled||!w.mechanics?.enabled||w.reference||w.mission?.status==='pending'||w.agent.cycle%150!==0||w.functionalSearch?.cycle===w.agent.cycle)return null;
  const r=discoverFunctional(w,12);a.runs++;a.tested+=r.tested;a.accepted+=r.accepted;return {cycle:w.agent.cycle,tested:r.tested,accepted:r.accepted,saved:r.saved||0,reason:r.reason||null};
+}
+
+function rigConnected(r){const ids=new Set([r.nodes[0].id]),q=[r.nodes[0].id];for(let i=0;i<q.length;i++)for(const e of r.edges){const x=e.a===q[i]?e.b:e.b===q[i]?e.a:null;if(x!==null&&!ids.has(x)){ids.add(x);q.push(x);}}return ids.size===r.nodes.length;}
+function evolutionEvidence(r){return [1,1.1,.9,1.2].map(factor=>{const q=clone(r);for(const p of q.nodes)if(!p.pin)p.mass=Math.max(.5,Math.min(3,p.mass*factor));return functionalAssay(q);});}
+function evaluateEvolution(r){const e=evolutionEvidence(r);return {pass:e.every(t=>t.transmission&&t.support&&t.payload>=2),score:Math.min(...e.map(functionValue)),evidence:e};}
+function evolveChildTrials(r,seed,topologyMutation,budget=12,exclude=[]){
+ if(!rigOK(r)||!Number.isInteger(budget)||budget<4||budget>24)throw Error('Bancada inválida');
+ const baseline=evaluateEvolution(r);let x=seed>>>0||1;const rand=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;x=x>>>0||1;return x/4294967296;};const rows=[];
+ for(let i=0;i<budget;i++){const q=clone(r),v=rand(),z=rand(),u=rand();let operation;
+  if(topologyMutation){const additions=[];for(const a of q.nodes)for(const b of q.nodes)if(a.id<b.id&&!q.edges.some(e=>e.a===a.id&&e.b===b.id))additions.push([a,b]);const removals=q.edges.map((e,i)=>({e,i})).filter(x=>x.e.motor===0&&rigConnected({...q,edges:q.edges.filter((_,i)=>i!==x.i)}));
+   if(additions.length&&q.edges.length<24&&(v<.55||!removals.length)){const [a,b]=additions[Math.floor(z*additions.length)];q.edges.push({a:a.id,b:b.id,rest:Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),stiff:.3+u*.6,motor:0});operation='add';}
+   else if(removals.length){q.edges.splice(removals[Math.floor(z*removals.length)].i,1);operation='remove';}
+   else {rows.push({index:i,pass:false,reason:'no-edge-mutation'});continue;}
+  }else{const e=q.edges[Math.floor(z*q.edges.length)];e.stiff=.1+u*.85;operation='stiffness';}
+  if(!rigOK(q)||!rigConnected(q)){rows.push({index:i,pass:false,reason:'invalid',operation});continue;}
+  const t=evaluateEvolution(q);rows.push({index:i,operation,topology:topology(q),novel:topology(q)!==topology(r),...t,rig:q});
+ }
+ return {baseline,rows,best:rows.filter(x=>x.pass&&(!topologyMutation||x.novel&&!exclude.includes(x.topology))).sort((a,b)=>b.score-a.score||a.index-b.index)[0]||null};
+}
+
+// Recover the conservative degree fingerprint from an archived parent key.
+function topologyFromKey(key){
+ try{const [nodes,edges]=JSON.parse(key);if(!Array.isArray(nodes)||!Array.isArray(edges)||nodes.length<2||nodes.length>12||edges.length<1||edges.length>24)return null;const ids=nodes.map(n=>n[0]);if(new Set(ids).size!==ids.length||!edges.every(e=>ids.includes(e[0])&&ids.includes(e[1])))return null;return nodes.length+':'+edges.length+':'+ids.map(id=>edges.filter(e=>e[0]===id||e[1]===id).length).sort((a,b)=>a-b).join(',');}catch{return null;}
+}
+function evolveAutonomousChild(w,index){
+ const item=w.functional?.library[index],o=item?.origin;
+ if(w.mode!=='learn'||w.reference||w.mission?.status==='pending'||!item||!['autonomous-parent-composition','autonomous-evolution'].includes(o?.kind)||!Array.isArray(o.sources)||o.sources.length!==2)throw Error('Selecione um filho parental na exploração livre');
+ const parents=o.sources.map(p=>topologyFromKey(p.key));if(parents.some(x=>!x))throw Error('Genealogia inválida');
+ const a=evolveChildTrials(item.rig,w.seed,false),b=evolveChildTrials(item.rig,w.seed,true,12,parents),best=b.best;
+ const qualified=!!best&&b.baseline.pass&&best.score>=b.baseline.score-.05;let archived=false,key=null;
+ if(qualified){key=functionalKey(best.rig);const n=w.functional.saved;functionalTest({...w,mechanics:{rig:best.rig}});archived=w.functional.saved>n;if(archived){const child=w.functional.library.find(x=>x.key===key);if(!child)throw Error('Evolução não localizada');child.origin={kind:'autonomous-evolution',geometrySource:o.geometrySource,sources:clone(o.sources),parentKey:item.key,generation:(o.generation||0)+1,cycle:w.agent.cycle,operation:best.operation,tests:clone(best.evidence),score:best.score};}}
+ const report={cycle:w.agent.cycle,parentKey:item.key,parents,sourceTopology:topology(item.rig),generation:(o.generation||0)+1,a:a.best?.score??0,b:best?.score??0,baseline:b.baseline.score,aPassed:a.rows.filter(x=>x.pass).length,bPassed:b.rows.filter(x=>x.pass&&x.novel&&!parents.includes(x.topology)).length,tested:[a.rows.length,b.rows.length],qualified,archived,key,topology:best?.topology||null,operation:best?.operation||null,evidence:best?.evidence||null};
+ w.functionalEvolution=clone(report);return report;
+}
+function evolutionOriginOK(item){
+ const o=item.origin;if(!o)return true;
+ if(o.kind==='autonomous-search'&&o.method==='native-fragment')return Array.isArray(o.tests)&&o.tests.length===2&&o.tests.every(x=>functionalEvidenceOK(x)&&x.support&&x.payload>=2)&&item.evidence.support&&item.evidence.payload>=2;
+ if(o.kind!=='autonomous-evolution')return true;
+ if(!Number.isSafeInteger(o.generation)||o.generation<1||!Number.isSafeInteger(o.cycle)||o.cycle<0||!['add','remove'].includes(o.operation)||!textOK(o.parentKey,10000)||!Array.isArray(o.sources)||o.sources.length!==2||!o.sources.every(p=>p&&Number.isSafeInteger(p.seed)&&Number.isSafeInteger(p.cycle)&&p.cycle>=0&&textOK(p.key,10000))||o.sources[0].seed===o.sources[1].seed||o.geometrySource!==o.sources[0].seed||!Array.isArray(o.tests)||o.tests.length!==4||!o.tests.every(x=>functionalEvidenceOK(x)&&x.support&&x.transmission&&x.payload>=2)||!numeric(o.score,0,3)||Math.abs(o.score-Math.min(...o.tests.map(functionValue)))>1e-8||!item.evidence.support||!item.evidence.transmission)return false;
+ const parent=topologyFromKey(o.parentKey),sources=o.sources.map(p=>topologyFromKey(p.key));return !!parent&&sources.every(Boolean)&&topology(item.rig)!==parent&&!sources.includes(topology(item.rig));
+}
+function restoreEvolutionSummary(o){
+ if(o==null)return null;
+ if(!Number.isSafeInteger(o.cycle)||o.cycle<0||!textOK(o.parentKey,10000)||!Array.isArray(o.parents)||o.parents.length!==2||!o.parents.every(x=>textOK(x,100))||!textOK(o.sourceTopology,100)||!Number.isSafeInteger(o.generation)||o.generation<1||!['a','b','baseline'].every(k=>numeric(o[k],0,3))||!['aPassed','bPassed'].every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<=12)||!Array.isArray(o.tested)||o.tested.length!==2||o.tested.some(x=>x!==12)||typeof o.qualified!=='boolean'||typeof o.archived!=='boolean'||!(o.evidence===null||Array.isArray(o.evidence)&&o.evidence.length===4&&o.evidence.every(functionalEvidenceOK))||!(o.topology===null||textOK(o.topology,100))||![null,'add','remove'].includes(o.operation)||o.qualified&&(!o.evidence?.every(e=>e.support&&e.transmission&&e.payload>=2)||!o.topology||o.topology===o.sourceTopology||o.parents.includes(o.topology)||o.b<o.baseline-.05||!textOK(o.key,10000))||o.archived&&!o.qualified)throw Error('Evolução funcional inválida');return clone(o);
+}
+function restoreFragmentSummary(o){
+ if(o==null)return null;if(!['cycle','tested','accepted','saved','invalid'].every(k=>Number.isSafeInteger(o[k])&&o[k]>=0)||o.tested>24||o.accepted+o.invalid>o.tested||o.saved>o.accepted)throw Error('Busca de fragmentos inválida');return clone(o);
+}
+function autoFragmentEnable(w,on){
+ if(typeof on!=='boolean')throw Error('Estado de busca inválido');if(on){if(!w.mesh?.enabled)meshEnable(w,true);if(!w.mechanics?.enabled)mechanicsEnable(w,true);}
+ if(!w.fragmentAutomation)w.fragmentAutomation={enabled:on,runs:0,tested:0,accepted:0};else w.fragmentAutomation.enabled=on;
+}
+function autoFragmentTick(w){
+ const a=w.fragmentAutomation;if(!a?.enabled||w.mode!=='learn'||!w.mesh?.enabled||!w.mechanics?.enabled||w.reference||w.mission?.status==='pending'||w.agent.cycle%150!==0||w.fragmentSearch?.cycle===w.agent.cycle)return null;
+ const r=discoverSupportFragments(w,12);a.runs++;a.tested+=r.tested;a.accepted+=r.accepted;return {cycle:w.agent.cycle,tested:r.tested,accepted:r.accepted,saved:r.saved||0,reason:r.reason||null};
 }
 
 // Optional summaries; older backups omit these fields and remain compatible.
@@ -809,10 +896,10 @@ function tick(w){
  const mechanical=w.mechanics?.enabled&&!s.visualPlane&&!w.reference?mechanicsTick(w):null;
  const functional=mechanical&&w.functional?.enabled&&w.mode==='learn'&&s.cycle%50===0?functionalTest(w):null;
  const adaptation=mechanical&&w.mesh&&w.functional?.enabled&&w.functional.library.length&&w.adaptation?.enabled&&w.mode==='learn'&&s.cycle%100===0?adaptFunctions(w):null;
- const discovery=autoDiscoveryTick(w);
- if(s.cycle%25===0)remember(w);advanceCurriculum(w);return meshEvent||mechanical||functional||adaptation||discovery?{...row,...(meshEvent?{mesh:meshEvent}:{}),...(mechanical?{mechanical}: {}),...(functional?{functional}:{}),...(adaptation?{adaptation}:{}),...(discovery?{discovery}:{})}:row;
+ const discovery=autoDiscoveryTick(w),fragment=autoFragmentTick(w);
+ if(s.cycle%25===0)remember(w);advanceCurriculum(w);return meshEvent||mechanical||functional||adaptation||discovery||fragment?{...row,...(meshEvent?{mesh:meshEvent}:{}),...(mechanical?{mechanical}: {}),...(functional?{functional}:{}),...(adaptation?{adaptation}:{}),...(discovery?{discovery}:{}),...(fragment?{fragment}:{})}:row;
 }
-function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),referenceProvenance:clone(w.referenceProvenance||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),learning:{contextCandidate:clone(w.learning.contextCandidate?.report||null),contextActive:clone(w.learning.contextActive?.report||null),strategy:w.learning.strategy,pack:clone(w.learning.pack),neuralEnabled:w.learning.neuralEnabled,importedUses:w.learning.importedUses,experience:clone(w.learning.experience),transferTrials:w.learning.transferTrials,transferAccepted:w.learning.transferAccepted,observers:clone(w.learning.observers),observationLog:clone(w.learning.observationLog),quarantine:clone(w.learning.quarantine)},materialStats:clone(w.materialStats||null),materialBindings:w.material?Object.keys(w.material.bindings).length:0,evaluations:clone(w.evaluations),archive:clone(w.archive),mesh:clone(w.mesh),mechanics:clone(w.mechanics),functional:clone(w.functional),adaptation:clone(w.adaptation),creative:clone(w.creative),functionalNet:clone(w.functionalNet),functionalReplay:clone(w.functionalReplay),functionalSearch:clone(w.functionalSearch||null),functionalCombination:clone(w.functionalCombination||null),functionalParent:clone(w.functionalParent||null),functionalAutomation:clone(w.functionalAutomation||null),functionalGuard:clone(w.functionalGuard||null)};}
+function report(w){return {name:w.name,seed:w.seed,mode:w.mode,cycles:w.agent.cycle,steps:w.steps,gravityActions:w.gravityActions,gravityRate:w.steps?w.gravityActions/w.steps:0,objects:w.agent.objects.length,accepted:w.agent.stats.accepted,blocked:w.agent.stats.blocked,goalHits:w.agent.stats.goalHits,skills:clone(w.agent.skillStats),referenceScore:w.reference&&!w.agent.visualPlane?A.visualScore(w.agent,w.reference):null,referenceReview:clone(w.referenceReview||null),referenceProvenance:clone(w.referenceProvenance||null),mission:clone(w.mission),curriculum:clone(w.curriculum||null),transferLog:clone(w.transferLog||[]),learning:{contextCandidate:clone(w.learning.contextCandidate?.report||null),contextActive:clone(w.learning.contextActive?.report||null),strategy:w.learning.strategy,pack:clone(w.learning.pack),neuralEnabled:w.learning.neuralEnabled,importedUses:w.learning.importedUses,experience:clone(w.learning.experience),transferTrials:w.learning.transferTrials,transferAccepted:w.learning.transferAccepted,observers:clone(w.learning.observers),observationLog:clone(w.learning.observationLog),quarantine:clone(w.learning.quarantine)},materialStats:clone(w.materialStats||null),materialBindings:w.material?Object.keys(w.material.bindings).length:0,evaluations:clone(w.evaluations),archive:clone(w.archive),mesh:clone(w.mesh),mechanics:clone(w.mechanics),functional:clone(w.functional),adaptation:clone(w.adaptation),creative:clone(w.creative),functionalNet:clone(w.functionalNet),functionalReplay:clone(w.functionalReplay),functionalSearch:clone(w.functionalSearch||null),functionalCombination:clone(w.functionalCombination||null),functionalParent:clone(w.functionalParent||null),functionalAutomation:clone(w.functionalAutomation||null),functionalGuard:clone(w.functionalGuard||null),fragmentSearch:clone(w.fragmentSearch||null),fragmentAutomation:clone(w.fragmentAutomation||null),functionalEvolution:clone(w.functionalEvolution||null)};}
 function restore(lab){
  if(!lab||lab.schema!==2||!COUNTS.includes(lab.count)||!Array.isArray(lab.worlds)||lab.worlds.length<lab.count||lab.worlds.length>LIMIT)throw Error('Laboratório inválido');
  return {schema:2,count:lab.count,worlds:lab.worlds.map((w,index)=>{
@@ -823,8 +910,8 @@ function restore(lab){
   if(!w.archive||typeof w.archive!=='object'||Object.keys(w.archive).length>64||!Array.isArray(w.evaluations)||w.evaluations.length>100)throw Error('Histórico inválido');
   if(w.material&&(!Array.isArray(w.material.pixels)||w.material.pixels.length!==1024||!w.material.pixels.every(v=>Number.isInteger(v)&&v>=0&&v<=255)||!w.material.bindings||Object.keys(w.material.bindings).length>A.MAX||!Object.values(w.material.bindings).every(v=>v&&Number.isInteger(v.tile)&&v.tile>=0&&v.tile<16&&Number.isInteger(v.turn)&&v.turn>=0&&v.turn<4)))throw Error('Material inválido');
   const learning=validateLearning(w.learning);if(learning.observers.some(i=>i>=lab.worlds.length||i===index))throw Error('Professor inexistente');
-  return {...clone(w),learning,material:w.material||null,materialStats:w.materialStats||{trials:0,accepted:0,changed:0},referenceReview:w.referenceReview||null,curriculum:w.curriculum||null,transferLog:w.transferLog||[],agent,mesh:restoreMesh(w.mesh),mechanics:restoreMechanics(w.mechanics),functional:restoreFunctional(w.functional),adaptation:restoreAdaptation(w.adaptation),creative:restoreCreative(w.creative),functionalReplay:restoreReplay(w.functionalReplay),...(w.functionalSearch!==undefined?{functionalSearch:restoreSearchSummary(w.functionalSearch)}:{}),...(w.functionalCombination!==undefined?{functionalCombination:restoreCombinationSummary(w.functionalCombination)}:{}),...(w.functionalParent!==undefined?{functionalParent:restoreParentSummary(w.functionalParent)}:{}),...(w.functionalAutomation!==undefined?{functionalAutomation:restoreAutomation(w.functionalAutomation)}:{}),...(w.functionalGuard!==undefined?{functionalGuard:restoreFunctionalGuard(w.functionalGuard)}:{}),functionalNet:w.functionalNet==null?null:neuralValid(w.functionalNet)?clone(w.functionalNet):(()=>{throw Error('Rede funcional inválida');})()};
+  return {...clone(w),learning,material:w.material||null,materialStats:w.materialStats||{trials:0,accepted:0,changed:0},referenceReview:w.referenceReview||null,curriculum:w.curriculum||null,transferLog:w.transferLog||[],agent,mesh:restoreMesh(w.mesh),mechanics:restoreMechanics(w.mechanics),functional:restoreFunctional(w.functional),adaptation:restoreAdaptation(w.adaptation),creative:restoreCreative(w.creative),functionalReplay:restoreReplay(w.functionalReplay),...(w.functionalSearch!==undefined?{functionalSearch:restoreSearchSummary(w.functionalSearch)}:{}),...(w.functionalCombination!==undefined?{functionalCombination:restoreCombinationSummary(w.functionalCombination)}:{}),...(w.functionalParent!==undefined?{functionalParent:restoreParentSummary(w.functionalParent)}:{}),...(w.functionalAutomation!==undefined?{functionalAutomation:restoreAutomation(w.functionalAutomation)}:{}),...(w.functionalGuard!==undefined?{functionalGuard:restoreFunctionalGuard(w.functionalGuard)}:{}),...(w.fragmentSearch!==undefined?{fragmentSearch:restoreFragmentSummary(w.fragmentSearch)}:{}),...(w.fragmentAutomation!==undefined?{fragmentAutomation:restoreAutomation(w.fragmentAutomation)}:{}),...(w.functionalEvolution!==undefined?{functionalEvolution:restoreEvolutionSummary(w.functionalEvolution)}:{}),functionalNet:w.functionalNet==null?null:neuralValid(w.functionalNet)?clone(w.functionalNet):(()=>{throw Error('Rede funcional inválida');})()};
  })};
 }
-const api={create,resize,bootstrapFunctional,donorEvidenceMatches,compareCombination,discoverFunctional,selectAutonomousPair,compareAutonomousPair,combineAutonomous,composeAutonomousParents,compareParentPreserved,autoDiscoveryEnable,creativeObservation,creativeReference,neuralFeatures,neuralTrain,trainFunctionalReplay,guardedFunctionalTrain,functionalBCELoss,neuralNew,neuralForward,adaptationEnable,adaptFunctions,functionalEnable,functionalAssay,functionalTest,functionalReuse,mechanicsEnable,captureMechanics,rigOK,mechStep,mechApply,mechMetrics,meshEnable,meshApply,meshOBJ,geometryOK,meshDescriptor,fitContext,activateContext,predictContext,trainContext,initialPack,validatePack,importKnowledge,exportKnowledge,setStrategy,setNeural,examineTransfer,setObservers,observeTeachers,admitTransfers,descriptor,makeMission,startCurriculum,setMaterial,measure,missionReference,evaluate,tick,setReference,report,restore,targetAt,MISSIONS,COUNTS,LIMIT};if(typeof module!=='undefined')module.exports=api;else root.CainLab=api;
+const api={create,resize,bootstrapFunctional,donorEvidenceMatches,compareCombination,discoverFunctional,discoverSupportFragments,autoFragmentEnable,evolveChildTrials,evolveAutonomousChild,selectAutonomousPair,compareAutonomousPair,combineAutonomous,composeAutonomousParents,compareParentPreserved,autoDiscoveryEnable,creativeObservation,creativeReference,neuralFeatures,neuralTrain,trainFunctionalReplay,guardedFunctionalTrain,functionalBCELoss,neuralNew,neuralForward,adaptationEnable,adaptFunctions,functionalEnable,functionalAssay,functionalTest,functionalReuse,mechanicsEnable,captureMechanics,rigOK,mechStep,mechApply,mechMetrics,meshEnable,meshApply,meshOBJ,geometryOK,meshDescriptor,fitContext,activateContext,predictContext,trainContext,initialPack,validatePack,importKnowledge,exportKnowledge,setStrategy,setNeural,examineTransfer,setObservers,observeTeachers,admitTransfers,descriptor,makeMission,startCurriculum,setMaterial,measure,missionReference,evaluate,tick,setReference,report,restore,targetAt,MISSIONS,COUNTS,LIMIT};if(typeof module!=='undefined')module.exports=api;else root.CainLab=api;
 })(globalThis);
