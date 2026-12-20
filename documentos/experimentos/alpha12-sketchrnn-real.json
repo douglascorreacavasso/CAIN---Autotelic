@@ -1,0 +1,113 @@
+{
+  "run": 50378445640,
+  "results": [
+    {
+      "job": 155423882779,
+      "log": {
+        "status": "inferred",
+        "checkpoint": "cat.gen.json:sha256:54d83b0b790323eb758739d7c685f12e1a68740361f35e451a3e0cee1b577ae9",
+        "strokes": 137,
+        "segments": 126,
+        "output": "creative-proof/generated.json",
+        "offline": true,
+        "realInference": true,
+        "imitationAB": [
+          {
+            "seed": 8627,
+            "initial": 0,
+            "control": 0.429086549888716,
+            "student": 0.6876810418044403,
+            "occupiedCells": 37
+          },
+          {
+            "seed": 8629,
+            "initial": 0,
+            "control": 0.2631397927389453,
+            "student": 0.6676507947007045,
+            "occupiedCells": 37
+          },
+          {
+            "seed": 8641,
+            "initial": 0,
+            "control": 0.4009797763949382,
+            "student": 0.5322714914485802,
+            "occupiedCells": 37
+          }
+        ],
+        "notes": "Three paired seeds, 200 ticks each. Visual score on actual teacher drawing, not generalized creativity or weights."
+      }
+    },
+    {
+      "job": 155423882684,
+      "log": {
+        "status": "inferred",
+        "checkpoint": "bird.gen.json:sha256:d0b3085fa5dd12c194e395c8c04dd924f1b6e20ca5165a5bf4bfed5e44da82ce",
+        "strokes": 53,
+        "segments": 52,
+        "output": "creative-proof/generated.json",
+        "offline": true,
+        "realInference": true,
+        "imitationAB": [
+          {
+            "seed": 8627,
+            "initial": 0,
+            "control": 0.1422163406971245,
+            "student": 0.48278559812468314,
+            "occupiedCells": 22
+          },
+          {
+            "seed": 8629,
+            "initial": 0,
+            "control": 0.24289435347905317,
+            "student": 0.39897351435430495,
+            "occupiedCells": 22
+          },
+          {
+            "seed": 8641,
+            "initial": 0,
+            "control": 0.10241203914354603,
+            "student": 0.604922720087582,
+            "occupiedCells": 22
+          }
+        ],
+        "notes": "Three paired seeds, 200 ticks each. Visual score on actual teacher drawing, not generalized creativity or weights."
+      }
+    },
+    {
+      "job": 155424971600,
+      "log": {
+        "status": "inferred",
+        "checkpoint": "flower.gen.json:sha256:8710baafba88517a8318f29679f20221c3984504f1104c31f3271b0360660b45",
+        "strokes": 105,
+        "segments": 102,
+        "output": "creative-proof/generated.json",
+        "offline": true,
+        "realInference": true,
+        "imitationAB": [
+          {
+            "seed": 8627,
+            "initial": 0,
+            "control": 0.2412091712560543,
+            "student": 0.616245401208022,
+            "occupiedCells": 28
+          },
+          {
+            "seed": 8629,
+            "initial": 0,
+            "control": 0.30358238361280665,
+            "student": 0.816314353285034,
+            "occupiedCells": 28
+          },
+          {
+            "seed": 8641,
+            "initial": 0,
+            "control": 0.2700959749686396,
+            "student": 0.7361046749448881,
+            "occupiedCells": 28
+          }
+        ],
+        "notes": "Three paired seeds, 200 ticks each. Visual score on actual teacher drawing, not generalized creativity or weights."
+      }
+    }
+  ]
+}
