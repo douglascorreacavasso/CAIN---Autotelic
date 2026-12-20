@@ -313,7 +313,7 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[2].functionalCombination)),combination);
   fs.writeFileSync('release/alpha11-ui-test.json',JSON.stringify({ok:true,teachers:2,handcraftedGeometry:false,liveBenchPreserved:true,reopen:true,combination:JSON.parse(combination)},null,2));
   // Integrated parental composition uses the support parent's actual geometry.
-  const parentWorlds=await lp.evaluate(()=>{const worlds=[2417,1907,6197,6203].map(seed=>CainLab.create(seed,1).worlds[0]);CainLab.autoDiscoveryEnable(worlds[0],true);CainLab.autoDiscoveryEnable(worlds[1],true);for(let i=0;i<150;i++)CainLab.tick(worlds[0]);for(let i=0;i<300;i++)CainLab.tick(worlds[1]);CainLab.mechanicsEnable(worlds[2],true);return {schema:2,count:4,worlds};});
+  const parentWorlds=await lp.evaluate(()=>{const worlds=[2417,1907,2440660,6203].map(seed=>CainLab.create(seed,1).worlds[0]);CainLab.autoDiscoveryEnable(worlds[0],true);CainLab.autoDiscoveryEnable(worlds[1],true);for(let i=0;i<150;i++)CainLab.tick(worlds[0]);for(let i=0;i<300;i++)CainLab.tick(worlds[1]);CainLab.mechanicsEnable(worlds[2],true);return {schema:2,count:4,worlds};});
   lp.once('dialog',dialog=>dialog.accept());await lp.locator('#restoreLab').setInputFiles({name:'parental.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(parentWorlds))});
   await lp.waitForFunction(()=>ready&&lab.count===4&&lab.worlds[0].seed===2417&&!savePending);
   assert(await lp.evaluate(()=>lab.worlds[0].functionalAutomation.runs===1&&lab.worlds[1].functionalAutomation.runs===2));
@@ -331,6 +331,26 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
   await lp.waitForFunction(()=>!lab.worlds[0].functionalAutomation.enabled&&!savePending);
   assert.equal(await lp.evaluate(()=>lab.worlds[0].functionalAutomation.runs),automaticBefore);
   fs.writeFileSync('release/alpha12-ui-test.json',JSON.stringify({ok:true,automaticDiscovery:true,dualFunction:true,postSelectionStress:true,reopen:true,benchPreserved:true},null,2));
+  // Evolve the selected parental child; preserve previous library entry and live bench.
+  await lp.locator('[data-world="2"]').getByLabel('Descobertas funcionais').selectOption('0');
+  await lp.locator('[data-world="2"]').getByRole('button',{name:'Evoluir topologia do filho',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[2].functionalEvolution?.archived&&!savePending);
+  assert(await lp.evaluate(()=>{const w=lab.worlds[2],e=w.functionalEvolution;return e.evidence.every(t=>t.support&&t.transmission&&t.payload>=2)&&e.parents.every(x=>x!==e.topology)&&e.sourceTopology!==e.topology&&w.functional.library.some(x=>x.origin?.kind==='autonomous-evolution');}));
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[2].mechanics)),liveParentBench);
+  const evolutionState=await lp.evaluate(()=>JSON.stringify(lab.worlds[2].functionalEvolution));
+  await lp.screenshot({path:'release/evolucao-topologica.png'});
+  await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds[2]?.functionalEvolution?.archived);
+  assert.equal(await lp.evaluate(()=>JSON.stringify(lab.worlds[2].functionalEvolution)),evolutionState);
+  const fragmentState=await lp.evaluate(()=>CainLab.create(3643,1));
+  lp.once('dialog',dialog=>dialog.accept());await lp.locator('#restoreLab').setInputFiles({name:'fragment.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fragmentState))});
+  await lp.waitForFunction(()=>ready&&lab.count===1&&lab.worlds[0].seed===3643&&!savePending);
+  await lp.getByRole('button',{name:'Ativar busca de carga',exact:true}).click();
+  await lp.waitForFunction(()=>lab.worlds[0].fragmentAutomation?.enabled&&!savePending);
+  for(let i=0;i<3;i++){await lp.click('#parallelBatch');await lp.waitForFunction(n=>!parallel&&lab.worlds[0].agent.cycle===n&&document.getElementById('parallelStatus').textContent.startsWith('Concluído:'),(i+1)*100,{timeout:180000});}
+  assert(await lp.evaluate(()=>lab.worlds[0].fragmentAutomation.runs===2&&lab.worlds[0].functional?.library.some(x=>x.origin?.method==='native-fragment'&&x.evidence.payload>=2)));
+  await lp.screenshot({path:'release/fragmentos-carga.png'});
+  await lp.reload();await lp.waitForFunction(()=>ready&&lab.worlds[0]?.fragmentAutomation?.runs===2);
+  fs.writeFileSync('release/alpha13-ui-test.json',JSON.stringify({ok:true,novelTopology:true,dualFunction:true,liveBenchPreserved:true,reopen:true,fragmentWorkers:true},null,2));
   const guardState=await lp.evaluate(()=>{const l=CainLab.create(1907,1),w=l.worlds[0];CainLab.autoDiscoveryEnable(w,true);for(let i=0;i<750;i++)CainLab.tick(w);return l;});
   lp.once('dialog',dialog=>dialog.accept());await lp.locator('#restoreLab').setInputFiles({name:'guard.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(guardState))});
   await lp.waitForFunction(()=>ready&&lab.count===1&&lab.worlds[0].agent.cycle===750&&!savePending);
