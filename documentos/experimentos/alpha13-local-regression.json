@@ -1,0 +1,172 @@
+{
+  "runtime": "Node v24.24.0 Linux",
+  "passed": 25,
+  "failed": 0,
+  "batteries": [
+    {
+      "test": "test_adaptation.js",
+      "exit": 0,
+      "bytes": 2553,
+      "sha256": "427338422335efddb20b2c1313a8468278115906e14d763c62c3cec3e8be68b9"
+    },
+    {
+      "test": "test_alpha10.js",
+      "exit": 0,
+      "bytes": 9951,
+      "sha256": "57e988f78cdaddceb88acbb6daa7431171d6ae89e35b5bb728ed8a656274c265"
+    },
+    {
+      "test": "test_alpha11_discovery.js",
+      "exit": 0,
+      "bytes": 66090,
+      "sha256": "3b4581cd16514d08314f30dd8448781bcb2f3788c2d7c134abc90866586806a6"
+    },
+    {
+      "test": "test_alpha12_generalization.cjs",
+      "exit": 0,
+      "bytes": 31074,
+      "sha256": "25539fc3ed85bd13d295fe08ced402995ad72eb4c59839747ddc3c3b5dd85da5"
+    },
+    {
+      "test": "test_alpha12_guard.cjs",
+      "exit": 0,
+      "bytes": 2868,
+      "sha256": "96d4748da3f8a9e067755fae16e7f76366256ffb540ae1475b518281cc083420"
+    },
+    {
+      "test": "test_alpha12_parent.cjs",
+      "exit": 0,
+      "bytes": 37671,
+      "sha256": "e17135fb75b961d6b6058c086b807fb4b761ed14879bfaca21823d9829fe6212"
+    },
+    {
+      "test": "test_alpha12_preserved_holdout.cjs",
+      "exit": 0,
+      "bytes": 4036,
+      "sha256": "1fc1fbbb2343d50b512df207b1a7357dbe69aed1525a99bcf037c136600d0f71"
+    },
+    {
+      "test": "test_alpha12_preserved_tuning.cjs",
+      "exit": 0,
+      "bytes": 37437,
+      "sha256": "f7b6e11bce2cbdda7031b558b93daf164d8eef3a17a2c7d1b1234991ae089eb8"
+    },
+    {
+      "test": "test_composition.js",
+      "exit": 0,
+      "bytes": 381,
+      "sha256": "71408d3922c5d823f127fe3c5ff28208241b5ed5efece0301f0b01e6e8886800"
+    },
+    {
+      "test": "test_context.js",
+      "exit": 0,
+      "bytes": 3071,
+      "sha256": "9a3670b79b53278af29ca7076e39af6036e0d85a44063bab68c009e1ef2893ff"
+    },
+    {
+      "test": "test_core.js",
+      "exit": 0,
+      "bytes": 867,
+      "sha256": "1e85c884af7a52f97be9030b033810e8ed489d1886dc8feebe5910489ae03fc7"
+    },
+    {
+      "test": "test_creative_teacher.cjs",
+      "exit": 0,
+      "bytes": 82,
+      "sha256": "3389192b79b6f0f8ec203c3d3f149a337e98e1b396c13935f9425a2b32cb79a8"
+    },
+    {
+      "test": "test_functional.js",
+      "exit": 0,
+      "bytes": 1688,
+      "sha256": "cefd8a646f17ba5680914b98e02d95d43772e7ad9d7f599a94860a20a6b6ebc3"
+    },
+    {
+      "test": "test_knowledge.js",
+      "exit": 0,
+      "bytes": 5896,
+      "sha256": "047a0091a16e90fde887c209d0324b8ba6ea5f9a4022a7492e310bbb2c8b9856"
+    },
+    {
+      "test": "test_laboratory.js",
+      "exit": 0,
+      "bytes": 1253,
+      "sha256": "5b46d490a0d78c6eaadc41db1a624dc2ca8ba03eb6fdf8b48b23a3ba0f4e5c55"
+    },
+    {
+      "test": "test_mechanics.js",
+      "exit": 0,
+      "bytes": 2556,
+      "sha256": "2036429ca6205f44a026f326a1d79c78a3544a9909d387b7a76c9323a5f722f6"
+    },
+    {
+      "test": "test_memory.js",
+      "exit": 0,
+      "bytes": 493,
+      "sha256": "359dd198c96ea087c4db9fb293f148ea20e7aa3d8c17a9f8383eca670e1e28af"
+    },
+    {
+      "test": "test_mesh.js",
+      "exit": 0,
+      "bytes": 1606,
+      "sha256": "dcc0cfeff87e59e1b1165a007fff96c214995de0e349764bc023c0be959040b3"
+    },
+    {
+      "test": "test_neural_replay.cjs",
+      "exit": 0,
+      "bytes": 2274,
+      "sha256": "13dcef19728ab0148c4918cf6565045c3b22d024d8ecec1d9485463980095570"
+    },
+    {
+      "test": "test_skills.js",
+      "exit": 0,
+      "bytes": 328,
+      "sha256": "d76f6559fbd40922cf33db5378bbf86e8eabf4ef4ae640ed838f897a0000b0cf"
+    },
+    {
+      "test": "test_visual.js",
+      "exit": 0,
+      "bytes": 1679,
+      "sha256": "d600a682d5b6666bd83f0984491cb56f6c9a76d6fe08ce2ed001023d9a3091c1"
+    },
+    {
+      "test": "test_worker_threads.cjs",
+      "exit": 0,
+      "bytes": 346,
+      "sha256": "377d1125c0c9688cd20ed3a6b65c45f05d90460453e8ccca68ba566b5fe324c1",
+      "result": {
+        "workerThreads": 4,
+        "cyclesPerMode": 400,
+        "totalCycles": 800,
+        "exactWorlds": 4,
+        "automaticDiscoveryEvents": 4,
+        "fragmentEvents": 4,
+        "serialMs": 3536.554769,
+        "workerMs": 5536.940026000001,
+        "speedup": 0.6387200786703986,
+        "notes": "Actual Node worker threads executing unmodified browser worker handler. Browser Worker/IndexedDB additionally checked on Windows CI."
+      }
+    },
+    {
+      "test": "test_alpha13_fragments.cjs",
+      "exit": 0,
+      "bytes": 233358,
+      "sha256": "abce5750896572e647f3b004ce09f7bf1c5307b3ae56f435c15cf89315eb7e9d",
+      "path": "documentos/experimentos/alpha13-fragments.json"
+    },
+    {
+      "test": "test_alpha13_novel_transfer.cjs",
+      "exit": 0,
+      "bytes": 43541,
+      "sha256": "1bc9c73cc9517f95ad779ac7a5472b3542b6e814dd13ee604d8924e9ef11e2f5",
+      "path": "documentos/experimentos/alpha13-novel-transfer.json"
+    },
+    {
+      "test": "test_alpha13_evolution.cjs",
+      "exit": 0,
+      "bytes": 19848,
+      "sha256": "a107db18a188be2f7b99f32da0cd8d58011f1c70501ad5ba20543337fbaaacc4",
+      "path": "documentos/experimentos/alpha13-evolution.json"
+    }
+  ]
+}
