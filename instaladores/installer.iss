@@ -13,6 +13,7 @@ OutputBaseFilename=CAIN-Autotelic-Setup-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\build\cain.ico
 UninstallDisplayIcon={app}\CAIN-Autotelic.exe
 CloseApplications=yes
 [Languages]
