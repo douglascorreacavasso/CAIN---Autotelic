@@ -41,6 +41,10 @@ Os quatro melhores tratamentos B eram combinações e passaram nominal, +10%, -1
 
 [25 baterias Alpha 13](experimentos/alpha13-local-regression.json) e [28 baterias Alpha 14](experimentos/alpha14-local-regression.json), Node 24.24.0 Linux, zero falhas finais. Um erro inicial de infraestrutura no teste do professor (cópia local incompleta sem scripts/) foi corrigido copiando os scripts preservados e repetindo o teste. Os três experimentos Alpha 14 foram repetidos e os JSONs coincidiram exatamente. Chromium local indisponível (wrapper sem binário); a UI requer CI Windows.
 
+## Identidade visual Windows
+
+O ícone original do CAIN representa o núcleo criativo azul-turquesa rodeado pelas descobertas em órbita. O gerador `scripts/build_icon.py` produz PNG e ICO de 16, 24, 32, 48, 64, 128 e 256 px, verificadas localmente por Pillow. CI usa o ICO tanto no executável PyInstaller quanto no instalador Inno Setup, inclui os dois arquivos como evidências e preserva o AppId para atualização. A primeira execução do teste local detectou alfa 2/255 no canto do ícone 16 px devido ao filtro Lanczos; o reteste aceita até 3/255 (praticamente transparente) e passou em todas as resoluções. Instalação ainda depende da CI.
+
 ## Estado
 
 Motor de simulação aproximado; não certificação estrutural. Inferência externa Sketch-RNN real em três checkpoints (Alpha 12), fallback offline preservado, sem transferência de pesos do modelo externo. Instalação, atualização Windows, index e manifesto só serão promovidos após CI. Teste manual independente e assinatura digital continuam pendentes. A rodada implementa política experimental, preserva os resultados negativos, e não declara inteligência geral ou autonomia sem limites.
