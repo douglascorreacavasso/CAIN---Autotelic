@@ -1,4 +1,8 @@
-# CAIN V2.0 Alpha 12 — recombinação parental e aprendizagem protegida
+# CAIN V2.0 Alpha 13 — fragmentos nativos e evolução topológica
+
+[Instalador Windows x64 (após CI)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.13/CAIN-Autotelic-Setup-x64.exe) · [Rodada 4/5: evidências](documentos/ALPHA13_RODADA4.md) · [Alpha 12 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.12). A promoção mantém o código, instalador, index e manifesto sincronizados. A busca usa fragmentos da malha produzida pelos próprios agentes. Filhos de dupla função podem evoluir topologia e guardar a proveniência. A transferência para geometria receptora independente continua experimental.
+
+## CAIN V2.0 Alpha 12 — recombinação parental e aprendizagem protegida
 
 [Instalador Windows x64](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.12/CAIN-Autotelic-Setup-x64.exe) · [Rodada 3/5: evidências](documentos/ALPHA12_RODADA3.md) · [Alpha 11](documentos/ALPHA11_RODADA2.md) · [Alpha 10](documentos/ALPHA10_RODADA1.md). Branch candidata até aprovação completa. A promoção sincroniza código, EXE, index e manifesto. Alpha 11 preservada para rollback.
 
