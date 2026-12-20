@@ -1,0 +1,1495 @@
+{
+  "cycles": 3900,
+  "pairs": 6,
+  "rows": [
+    {
+      "seed": 3803,
+      "source": [
+        3643,
+        3607
+      ],
+      "targetTopology": "6:6:1,1,1,2,3,4",
+      "supportTopology": "5:6:1,2,2,3,4",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.33276643054383687,
+      "a": 0,
+      "b": 0,
+      "aPass": false,
+      "bPass": false,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0024126300978463936,
+              "loadStrain": 0.0024126300978463936,
+              "loadDrop": 0.2920242956632453,
+              "baselineDrop": 0.2920242956632453,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0024126300978463936,
+              "loadStrain": 0.0024126300978463936,
+              "loadDrop": 0.2920242956632446,
+              "baselineDrop": 0.2920242956632446,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.13943487771373847,
+              "loadStrain": 0.002331746701604238,
+              "loadDrop": 0.2920242956632453,
+              "baselineDrop": 0.2920242956632453,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.13943487771373878,
+              "loadStrain": 0.002331746701604238,
+              "loadDrop": 0.2920242956632446,
+              "baselineDrop": 0.2920242956632446,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "seed": 3821,
+      "source": [
+        3643,
+        3607
+      ],
+      "targetTopology": "5:5:1,2,2,2,3",
+      "supportTopology": "5:6:1,2,2,3,4",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.24835650415831836,
+      "a": 1.5,
+      "b": 1.5,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.8171572641652726,
+              "peak": 2.3891173530063585,
+              "strain": 0.0016115756246843703,
+              "loadStrain": 0.0004316002890185381,
+              "loadDrop": 1.6451495275399197,
+              "baselineDrop": 1.6451495275399197,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.817157264165255,
+              "peak": 2.389117353006334,
+              "strain": 0.0016115756246843703,
+              "loadStrain": 0.00043160028901783893,
+              "loadDrop": 1.6451495275399202,
+              "baselineDrop": 1.6451495275399202,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.5
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.13922661585034804,
+              "loadStrain": 0.00006965832709011011,
+              "loadDrop": 2.858325825614818,
+              "baselineDrop": 2.858325825614818,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.13922661585034804,
+              "loadStrain": 0.00006965832709011011,
+              "loadDrop": 2.858325825614818,
+              "baselineDrop": 2.858325825614818,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "seed": 3823,
+      "source": [
+        3719,
+        3607
+      ],
+      "targetTopology": "5:5:1,1,2,3,3",
+      "supportTopology": "4:4:1,2,2,3",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.18524842469861252,
+      "a": 1.5,
+      "b": 1.5,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.7107182648562492,
+              "peak": 1.358171117624595,
+              "strain": 0.06112346472312611,
+              "loadStrain": 0.0025000640165542248,
+              "loadDrop": 1.9972566908225415,
+              "baselineDrop": 1.9972566908225415,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.7107182648562617,
+              "peak": 1.358171117624611,
+              "strain": 0.06112346472312625,
+              "loadStrain": 0.0025000640165542248,
+              "loadDrop": 1.9972566908225415,
+              "baselineDrop": 1.9972566908225415,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.5
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.7107182648562492,
+              "peak": 1.358171117624595,
+              "strain": 0.06112346472312611,
+              "loadStrain": 0.0025000640165542248,
+              "loadDrop": 1.9972566908225415,
+              "baselineDrop": 1.9972566908225415,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.7107182648562617,
+              "peak": 1.358171117624611,
+              "strain": 0.06112346472312625,
+              "loadStrain": 0.0025000640165542248,
+              "loadDrop": 1.9972566908225415,
+              "baselineDrop": 1.9972566908225415,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.5
+        }
+      ]
+    },
+    {
+      "seed": 3833,
+      "source": [
+        3643,
+        3607
+      ],
+      "targetTopology": "6:6:1,1,1,2,3,4",
+      "supportTopology": "5:6:1,2,2,3,4",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.2348436665333617,
+      "a": 1.357854977977925,
+      "b": 1.357854977977925,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 4,
+              "rms": 0.1991723860182621,
+              "peak": 0.45637870546780734,
+              "strain": 0.003834982732477287,
+              "loadStrain": 0.003214536898390713,
+              "loadDrop": 1.3231586071246246,
+              "baselineDrop": 1.3231586071246246,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 4,
+              "rms": 0.19917238601827636,
+              "peak": 0.45637870546783865,
+              "strain": 0.0038349827324779726,
+              "loadStrain": 0.003214536898390713,
+              "loadDrop": 1.3231586071246246,
+              "baselineDrop": 1.3231586071246246,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.1991723860182621
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 4,
+              "payload": 4,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.13922661585034798,
+              "loadStrain": 0.0007915465514971082,
+              "loadDrop": 1.3231586071246246,
+              "baselineDrop": 1.3231586071246246,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 4,
+              "payload": 4,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.13922661585034798,
+              "loadStrain": 0.0007915465514971082,
+              "loadDrop": 1.3231586071246246,
+              "baselineDrop": 1.3231586071246246,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "seed": 3847,
+      "source": [
+        3677,
+        3607
+      ],
+      "targetTopology": "4:3:1,1,1,3",
+      "supportTopology": "4:4:1,2,2,3",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.5876955891916075,
+      "a": 1.4335137297464127,
+      "b": 1.4335137297464127,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 1,
+              "payload": 3,
+              "rms": 0.14996710600016824,
+              "peak": 0.18532186335400563,
+              "strain": 0.004567250774205074,
+              "loadStrain": 0.003306327444583411,
+              "loadDrop": 3.74372285296022,
+              "baselineDrop": 3.74372285296022,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 1,
+              "payload": 3,
+              "rms": 0.14996710600017193,
+              "peak": 0.18532186335403775,
+              "strain": 0.004567250774205074,
+              "loadStrain": 0.00330632744458371,
+              "loadDrop": 3.7437228529602153,
+              "baselineDrop": 3.7437228529602153,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.1499671060001682
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 2.396816965033359e-7,
+              "loadStrain": 2.0085977018586515e-7,
+              "loadDrop": 4.779415542992424,
+              "baselineDrop": 4.779415542992424,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 2.396816965033359e-7,
+              "loadStrain": 2.0085977018586515e-7,
+              "loadDrop": 4.779415542992424,
+              "baselineDrop": 4.779415542992424,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "seed": 3851,
+      "source": [
+        3719,
+        3607
+      ],
+      "targetTopology": "5:4:1,1,1,2,3",
+      "supportTopology": "4:4:1,2,2,3",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.2179863121317681,
+      "a": 1.1045790279943402,
+      "b": 1.1045790279943402,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.004780384853915123,
+              "loadStrain": 0.0033062748389936125,
+              "loadDrop": 0.6911254705187463,
+              "baselineDrop": 0.6911254705187463,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.004780384853915123,
+              "loadStrain": 0.0033062748389936125,
+              "loadDrop": 0.6911254705187463,
+              "baselineDrop": 0.6911254705187463,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0.07480779822524267,
+              "peak": 0.14907524707276082,
+              "strain": 0.003967554084627028,
+              "loadStrain": 0.001555779365361097,
+              "loadDrop": 0.6911254694653741,
+              "baselineDrop": 0.6911254694653741,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0.07480779822524267,
+              "peak": 0.14907524707276082,
+              "strain": 0.003967554084627028,
+              "loadStrain": 0.001555779365361097,
+              "loadDrop": 0.6911254694653741,
+              "baselineDrop": 0.6911254694653741,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.0748077982252426
+        }
+      ]
+    },
+    {
+      "seed": 3853,
+      "source": [
+        3677,
+        3607
+      ],
+      "targetTopology": "5:4:1,1,1,2,3",
+      "supportTopology": "4:4:1,2,2,3",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.14892469065119296,
+      "a": 1.1852044812681881,
+      "b": 1.2316034608976423,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": true,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.231603460897687,
+              "peak": 0.40139154925899295,
+              "strain": 0.0025082950557248425,
+              "loadStrain": 0.005928643265842317,
+              "loadDrop": 4.12780238034049,
+              "baselineDrop": 4.12780238034049,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.23160346089764228,
+              "peak": 0.4013915492589166,
+              "strain": 0.0025082950557246916,
+              "loadStrain": 0.005928643265841863,
+              "loadDrop": 4.12780238034049,
+              "baselineDrop": 4.12780238034049,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.2316034608976423
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0.17999370407880882,
+              "peak": 0.34286820170813825,
+              "strain": 0.0009211981027944648,
+              "loadStrain": 0.001043268779593652,
+              "loadDrop": 4.12780238034049,
+              "baselineDrop": 4.12780238034049,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0.17999370407882484,
+              "peak": 0.34286820170817023,
+              "strain": 0.0009211981027941629,
+              "loadStrain": 0.001043268779593652,
+              "loadDrop": 4.12780238034049,
+              "baselineDrop": 4.12780238034049,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.1799937040788089
+        }
+      ]
+    },
+    {
+      "seed": 3863,
+      "source": [
+        3719,
+        3607
+      ],
+      "targetTopology": "4:3:1,1,2,2",
+      "supportTopology": "4:4:1,2,2,3",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.2861722126295121,
+      "a": 1.5,
+      "b": 1.5,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 1.8899005393625556,
+              "peak": 2.7933570348554224,
+              "strain": 0.020125703922464624,
+              "loadStrain": 0.0017966886604961394,
+              "loadDrop": 2.0865744756770694,
+              "baselineDrop": 2.0865744756770694,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 1.8899005393625679,
+              "peak": 2.7933570348554486,
+              "strain": 0.0201257039224664,
+              "loadStrain": 0.001796688660496929,
+              "loadDrop": 2.0865744756770694,
+              "baselineDrop": 2.0865744756770694,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.5
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 1,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.002611727024441387,
+              "loadStrain": 0.0002797544052592414,
+              "loadDrop": 4.96034131824971,
+              "baselineDrop": 4.96034131824971,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 1,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.002611727024441387,
+              "loadStrain": 0.0002797544052592414,
+              "loadDrop": 4.96034131824971,
+              "baselineDrop": 4.96034131824971,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "seed": 3877,
+      "source": [
+        3643,
+        3607
+      ],
+      "targetTopology": "6:6:1,1,2,2,2,4",
+      "supportTopology": "5:6:1,2,2,3,4",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.36316562870906144,
+      "a": 1.1104161726524064,
+      "b": 1.1104161726524064,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0030248320519035317,
+              "loadStrain": 0.0001637728806105161,
+              "loadDrop": 2.214050401223331,
+              "baselineDrop": 2.214050401223331,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.0030248320519035317,
+              "loadStrain": 0.0001637728806105161,
+              "loadDrop": 2.214050401223331,
+              "baselineDrop": 2.214050401223331,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0.10978291347562803,
+              "peak": 0.30510067760761944,
+              "strain": 0.1661243804152088,
+              "loadStrain": 0.0001637728806105161,
+              "loadDrop": 2.214050385926131,
+              "baselineDrop": 2.214050385926131,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0.10978291347567228,
+              "peak": 0.30510067760780724,
+              "strain": 0.16612438041520805,
+              "loadStrain": 0.0001637728806105161,
+              "loadDrop": 2.214050385926131,
+              "baselineDrop": 2.214050385926131,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.109782913475628
+        }
+      ]
+    },
+    {
+      "seed": 3881,
+      "source": [
+        3677,
+        3607
+      ],
+      "targetTopology": "4:3:1,1,2,2",
+      "supportTopology": "4:4:1,2,2,3",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.18556657148510655,
+      "a": 1.5,
+      "b": 1.5,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 2,
+              "rms": 2.048346550745569,
+              "peak": 3.2201310416888487,
+              "strain": 0.0003882239070495715,
+              "loadStrain": 0.005738431467152059,
+              "loadDrop": 0.9219540473041621,
+              "baselineDrop": 0.9200095394526226,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 2,
+              "rms": 2.048346550745562,
+              "peak": 3.2201310416888416,
+              "strain": 0.0003882239070495715,
+              "loadStrain": 0.005738431467152059,
+              "loadDrop": 0.9219540473041603,
+              "baselineDrop": 0.9200095394526226,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.5
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 2,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.007615391521655355,
+              "loadStrain": 0.0047686140602653665,
+              "loadDrop": 0.9222576049894615,
+              "baselineDrop": 0.9211925189370989,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 2,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.007615391521655355,
+              "loadStrain": 0.0047686140602653665,
+              "loadDrop": 0.9222576049894615,
+              "baselineDrop": 0.9211925189370989,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "seed": 3889,
+      "source": [
+        3643,
+        3607
+      ],
+      "targetTopology": "6:6:1,2,2,2,2,3",
+      "supportTopology": "5:6:1,2,2,3,4",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.45823464758325144,
+      "a": 1.5,
+      "b": 1.5,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0.9573284626075443,
+              "peak": 2.14885937497561,
+              "strain": 0.08037961499356938,
+              "loadStrain": 0.0028002257013306953,
+              "loadDrop": 3.1970480988561425,
+              "baselineDrop": 3.1970480988561425,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0.9573284626075417,
+              "peak": 2.1488593749755824,
+              "strain": 0.08037961499356938,
+              "loadStrain": 0.0028002257013306953,
+              "loadDrop": 3.197048098856138,
+              "baselineDrop": 3.197048098856138,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.5
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 4,
+              "rms": 0.20318450423295473,
+              "peak": 0.4556430772646222,
+              "strain": 0.0033590815269045585,
+              "loadStrain": 0.002777628727090723,
+              "loadDrop": 3.1970375257782346,
+              "baselineDrop": 3.1970375257782346,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 4,
+              "rms": 0.20318450423296605,
+              "peak": 0.4556430772646152,
+              "strain": 0.003359081526903607,
+              "loadStrain": 0.002777628727090723,
+              "loadDrop": 3.197037525778234,
+              "baselineDrop": 3.197037525778234,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.2031845042329548
+        }
+      ]
+    },
+    {
+      "seed": 3907,
+      "source": [
+        3719,
+        3607
+      ],
+      "targetTopology": "4:3:1,1,1,3",
+      "supportTopology": "4:4:1,2,2,3",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.7798103161037815,
+      "a": 0,
+      "b": 0,
+      "aPass": false,
+      "bPass": false,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 6.129420858648968e-7,
+              "loadStrain": 6.129420858648968e-7,
+              "loadDrop": 3.8308955679995105,
+              "baselineDrop": 3.8308955679995105,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 6.129420858648968e-7,
+              "loadStrain": 6.129420858648968e-7,
+              "loadDrop": 3.8308955679995105,
+              "baselineDrop": 3.8308955679995105,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 1.8211547490854652e-8,
+              "loadStrain": 1.8211547490854652e-8,
+              "loadDrop": 3.830895505710666,
+              "baselineDrop": 3.830895505710666,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 1.8211547490854652e-8,
+              "loadStrain": 1.8211547490854652e-8,
+              "loadDrop": 3.830895505710666,
+              "baselineDrop": 3.830895505710666,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "seed": 3911,
+      "source": [
+        3643,
+        3607
+      ],
+      "targetTopology": "6:7:1,2,2,2,3,4",
+      "supportTopology": "5:6:1,2,2,3,4",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.2641084677370361,
+      "a": 1.1278696587414452,
+      "b": 1.1278696587414452,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0.023456693419509577,
+              "peak": 0.08373860610707229,
+              "strain": 0.0037126393869700396,
+              "loadStrain": 0.003406137033450094,
+              "loadDrop": 1.4209856316447258,
+              "baselineDrop": 1.4209856316447258,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0.023456693419493687,
+              "peak": 0.08373860610702295,
+              "strain": 0.0037126393869701844,
+              "loadStrain": 0.0034061370334506724,
+              "loadDrop": 1.4209856316447258,
+              "baselineDrop": 1.4209856316447258,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0.05141551804389506,
+              "peak": 0.11605010078043804,
+              "strain": 0.0056540231203217,
+              "loadStrain": 0.00520112251426239,
+              "loadDrop": 1.4209856316447258,
+              "baselineDrop": 1.4209856316447258,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 4,
+              "rms": 0.05141551804389539,
+              "peak": 0.1160501007804463,
+              "strain": 0.0056540231203226175,
+              "loadStrain": 0.005201122514261656,
+              "loadDrop": 1.4209856316447258,
+              "baselineDrop": 1.4209856316447258,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.051415518043895
+        }
+      ]
+    },
+    {
+      "seed": 3917,
+      "source": [
+        3643,
+        3607
+      ],
+      "targetTopology": "6:5:1,1,1,2,2,3",
+      "supportTopology": "5:6:1,2,2,3,4",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.34300649517545634,
+      "a": 1.1002697170683033,
+      "b": 1.1507364713963992,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": true,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.15073647139641266,
+              "peak": 0.33139846942188905,
+              "strain": 0.004935708267914705,
+              "loadStrain": 0.0020599342911042607,
+              "loadDrop": 1.7808031973246767,
+              "baselineDrop": 1.780462619003309,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 0.15073647139639915,
+              "peak": 0.33139846942184614,
+              "strain": 0.004935708267911165,
+              "loadStrain": 0.00205993429110287,
+              "loadDrop": 1.7808031973246772,
+              "baselineDrop": 1.7804626190033086,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.1507364713963992
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.000570247545084796,
+              "loadStrain": 0.000570247545084796,
+              "loadDrop": 1.5303955213284797,
+              "baselineDrop": 1.5303955213284797,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 3,
+              "payload": 3,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.000570247545084796,
+              "loadStrain": 0.000570247545084796,
+              "loadDrop": 1.5303955213284797,
+              "baselineDrop": 1.5303955213284797,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "seed": 3919,
+      "source": [
+        3677,
+        3607
+      ],
+      "targetTopology": "4:3:1,1,2,2",
+      "supportTopology": "4:4:1,2,2,3",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.15911111077677584,
+      "a": 1.5,
+      "b": 1.5,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 2,
+              "rms": 3.2760746754626786,
+              "peak": 4.881913881870982,
+              "strain": 0.16093482905555373,
+              "loadStrain": 0.012030141503752298,
+              "loadDrop": 1.4013731686398385,
+              "baselineDrop": 1.331075008747479,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 2,
+              "rms": 3.2760746754626844,
+              "peak": 4.881913881870979,
+              "strain": 0.16093482905555442,
+              "loadStrain": 0.012030141503752468,
+              "loadDrop": 1.4013731686398385,
+              "baselineDrop": 1.331075008747479,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.5
+        },
+        {
+          "passed": false,
+          "support": false,
+          "transmission": false,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 2,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.010623821161712033,
+              "loadStrain": 0.0013127851162722875,
+              "loadDrop": 4.180418250401342,
+              "baselineDrop": 3.999883090961615,
+              "transmission": false,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 2,
+              "rms": 0,
+              "peak": 0,
+              "strain": 0.010623821161682324,
+              "loadStrain": 0.0013127851162722875,
+              "loadDrop": 4.180418250401342,
+              "baselineDrop": 3.999883090961615,
+              "transmission": false,
+              "support": false
+            }
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "seed": 3923,
+      "source": [
+        3643,
+        3607
+      ],
+      "targetTopology": "5:5:1,1,2,2,4",
+      "supportTopology": "5:6:1,2,2,3,4",
+      "motorTopology": "12:12:1,1,1,2,2,2,2,2,2,3,3,3",
+      "dist": 0.05451180805448577,
+      "a": 1.5,
+      "b": 1.5,
+      "aPass": true,
+      "bPass": true,
+      "combinedWinner": false,
+      "both": false,
+      "extra": null,
+      "robust": false,
+      "combinedCandidates": [
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 1.018911312297958,
+              "peak": 2.1122620447810814,
+              "strain": 0.006385777659892583,
+              "loadStrain": 0.0024544964392313982,
+              "loadDrop": 1.6304307405588432,
+              "baselineDrop": 1.6304307405588432,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 1.0189113122978746,
+              "peak": 2.1122620447808207,
+              "strain": 0.006385777659892583,
+              "loadStrain": 0.0024544964392313982,
+              "loadDrop": 1.6304307405588432,
+              "baselineDrop": 1.6304307405588432,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.5
+        },
+        {
+          "passed": true,
+          "support": false,
+          "transmission": true,
+          "evidence": [
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 1.0423120273716073,
+              "peak": 2.1409701534497882,
+              "strain": 0.00681649106243105,
+              "loadStrain": 0.0025369303532704482,
+              "loadDrop": 1.6304307405588432,
+              "baselineDrop": 1.6304307405588432,
+              "transmission": true,
+              "support": false
+            },
+            {
+              "steps": 120,
+              "valid": true,
+              "remote": 2,
+              "payload": 3,
+              "rms": 1.04231202737124,
+              "peak": 2.1409701534488526,
+              "strain": 0.00681649106243083,
+              "loadStrain": 0.0025369303532704482,
+              "loadDrop": 1.6304307405588432,
+              "baselineDrop": 1.6304307405588432,
+              "transmission": true,
+              "support": false
+            }
+          ],
+          "value": 1.5
+        }
+      ]
+    }
+  ],
+  "notes": "Independent receiver seeds; topology fingerprint differs from both donors. Selection uses only geometry descriptors, no functional result, with six candidates per A/B arm. Fragment generator uses only actual native mesh vertices/edges. Additional payload tests only after selection. Negative outcomes retained."
+}
