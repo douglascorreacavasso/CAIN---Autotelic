@@ -1,9 +1,9 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.js':'application/javascript','/style.css':'text/css','/multiverse.html':'text/html','/multiverse.js':'application/javascript','/laboratory.js':'application/javascript','/multiverse-worker.js':'application/javascript'};
+const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.js':'application/javascript','/grafo_aprendizado.js':'application/javascript','/style.css':'text/css','/multiverse.html':'text/html','/multiverse.js':'application/javascript','/laboratory.js':'application/javascript','/multiverse-worker.js':'application/javascript'};
 (async()=>{
- const server=http.createServer((req,res)=>{if(!assets[req.url]){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':assets[req.url]+'; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(__dirname,'..','programa',['/core.js','/laboratory.js'].includes(req.url)?'motores':'interface',req.url.slice(1))));});
+ const server=http.createServer((req,res)=>{if(!assets[req.url]){res.writeHead(404);return res.end();}res.writeHead(200,{'Content-Type':assets[req.url]+'; charset=utf-8','Cache-Control':'no-store'});res.end(fs.readFileSync(path.join(__dirname,'..','programa',['/core.js','/laboratory.js','/grafo_aprendizado.js'].includes(req.url)?'motores':'interface',req.url.slice(1))));});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
@@ -26,6 +26,8 @@ const assets={'/lab.html':'text/html','/app.js':'application/javascript','/core.
    return result;
   };
   const initial=await visible(0);
+  const graph=await page.evaluate(()=>{const saved=JSON.stringify(s);for(let i=0;i<4;i++){A.tick(s,mode);document.getElementById('yes').click();}document.getElementById('no').click();const out=cainGraph.exportarMnemos();s=JSON.parse(saved);save();update();return out;});
+  assert.equal(graph.length,5);assert.deepEqual(graph.map(x=>x.y),[true,true,true,true,false]);
   assert.equal(await page.locator('#scienceEnabled').isChecked(),false);
   assert.match(await page.locator('#memoryDetail').textContent(),/Ativas: 0 · históricas: 0/);
   await page.screenshot({path:'release/cain-inicial.png'});

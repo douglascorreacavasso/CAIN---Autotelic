@@ -37,6 +37,22 @@ function restoreSession(raw){
 }
 try{recoveryRaw=localStorage.getItem(storageKey);if(recoveryRaw!==null)s=restoreSession(JSON.parse(recoveryRaw));recoveryRaw=null;}catch(e){protection('Sessão anterior não carregada: '+e.message);}
 function save(){if(saveBlocked)return false;try{localStorage.setItem(storageKey,JSON.stringify(s));$('saveStatus').textContent='Memória gravada localmente · ciclo '+s.cycle;return true;}catch(e){$('saveStatus').textContent='Não foi possível gravar: exporte JSON. '+e.message;return false;}}
+// Grafo de aprendizado: operação anterior --operação--> aceita/bloqueada, com a avaliação da pessoa como acerto ou erro.
+let graph=null;try{graph=new GrafoAprendizado('CAIN-Autotelic');}catch(e){}
+function operationOf(row){return row&&row.action&&typeof row.action==='object'?String(row.action.op||'acao'):null;}
+function learnFeedback(sign){
+ try{
+  const row=s.trace[s.trace.length-1],op=operationOf(row);if(!graph||!op)return;
+  const before=operationOf(s.trace[s.trace.length-2])||'inicio';
+  graph.registrar(before,op,row.ok?'aceita':'bloqueada',sign>0,1,{ciclo:s.cycle});graphHint();
+ }catch(e){}
+}
+function graphHint(){
+ const el=$('graphHint'),row=s.trace[s.trace.length-1];if(!graph||!el)return;
+ const best=graph.sugerir(operationOf(row)||'inicio',1)[0];el.hidden=!best;
+ if(best)el.textContent='Depois desta operação, a mais bem avaliada é "'+best.acao+'" ('+best.acertos+' de '+(best.acertos+best.erros)+').';
+}
+window.cainGraph={sugerir:o=>graph?graph.sugerir(o):[],exportarMnemos:()=>graph?graph.exportarMnemos():[]};
 function start(v){if(v&&saveBlocked)return;if(!v)batchEnd=null;running=v;$('run').textContent=v?'Ⅱ Pausar':'▶ Iniciar';$('status').textContent=v?'EXPLORANDO':'PAUSADO';if(!v)save();}
 function tick(){
  const entry=prepareInput(),result=A.tick(s,mode);if(entry&&result.inputAudit?.evaluated){entry.evaluated++;if(result.inputAudit.changed)entry.decisionChanges++;}if(entry&&(entry.exposures===1||entry.exposures%INPUT_TURNS===0))renderInbox();lastPulse=performance.now();if(s.more>0)s.more--;
@@ -146,7 +162,7 @@ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.4,Math.min
 $('run').onclick=()=>{start(!running);update();};$('batch100').onclick=()=>batch(100);$('step').onclick=()=>{if(saveBlocked)return;start(false);tick();update();save();};
 $('erase').onclick=()=>{eraser=!eraser;$('erase').setAttribute('aria-pressed',String(eraser));canvas.classList.toggle('erasing',eraser);};
 $('resetView').onclick=()=>{yaw=.65;pitch=.35;zoom=1;paint();};$('frontView').onclick=()=>{yaw=0;pitch=0;zoom=1;paint();};$('multiverse').onclick=()=>{start(false);if(saveBlocked){if(!confirm('Sessão original protegida. Abrir multiverso separado?'))return;}else if(!save()&&!confirm('Falha ao salvar a sessão original. Continuar?'))return;location.href='multiverse.html';};
-$('yes').onclick=()=>{A.feedback(s,1);update();save();};$('no').onclick=()=>{A.feedback(s,-1);update();save();};
+$('yes').onclick=()=>{A.feedback(s,1);learnFeedback(1);update();save();};$('no').onclick=()=>{A.feedback(s,-1);learnFeedback(-1);update();save();};
 $('more').onclick=()=>{if(saveBlocked)return;batchEnd=null;s.more=Math.min(500,s.more+100);start(true);save();};
 $('gravity').oninput=()=>{s.world.gravity=Number($('gravity').value);s.episodes=[];update();save();};
 $('mode').onchange=()=>{start(false);mode=$('mode').value;s.episodes=[];save();update();};
