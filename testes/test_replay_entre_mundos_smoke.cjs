@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),{PortaReplay}=require('../programa/motores/replay-entre-mundos.cjs');
+const data=require('../documentos/experimentos/alpha14-receiver.json'),by=new Map(data.rows.filter(r=>r.eligible).map(r=>[r.seed,r]));
+const rig=(seed,kind='best')=>{
+ const a=by.get(seed).aRows;
+ return kind==='first'?a[0].rig:a.filter(x=>x.passed).sort((a,b)=>b.value-a.value)[0].rig;
+};
+const pair=(s,m)=>({support:{seed:s,rig:rig(s)},motor:{seed:m,rig:rig(m)}});
+const p1=pair(4159,4177),p2=pair(4271,4273);
+const mutable=new PortaReplay({optIn:true,cap:4,porDoador:2,porMundo:1});
+const target=rig(4261,'first'),copy=JSON.stringify({target,p1,p2});
+assert.throws(()=>new PortaReplay().executar(target,p1,4261),/opt-in/);
+assert.throws(()=>mutable.avaliarPareado(target,p1,4159,{registrar:true}),/independente/);
+assert.equal(mutable.sugerir(target,p1,4261).estrategia,'nativa');
+const a=mutable.avaliarPareado(target,p1,4261,{registrar:true});
+mutable.avaliarPareado(target,p2,4261,{registrar:true});
+assert.equal(mutable.exportar().evidencias.length,1);
+const p=mutable.exportar();
+const b=mutable.avaliarPareado(target,p1,4261);
+assert.deepEqual(a,b);
+assert.deepEqual(mutable.exportar(),p);
+assert.equal(JSON.stringify({target,p1,p2}),copy);
+assert.equal(mutable.executar(target,p1,4261).resultado.best?.value??0,a.nativa);
+console.log(JSON.stringify({ok:true,ensaiosPorBraco:a.ensaiosPorBraco,resultadoReservaMutavel:false,receptor:4261,doadores:[[4159,4177],[4271,4273]],memoriaLimitada:1,politica:'nativa',nativa:a.nativa,combinada:a.combinada}));

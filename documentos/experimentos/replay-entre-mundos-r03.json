@@ -1,0 +1,385 @@
+{
+  "schema": "cain-replay-entre-mundos/1",
+  "train": [
+    4111,
+    4127,
+    4129,
+    4133,
+    4139,
+    4153,
+    4157,
+    4159,
+    4177,
+    4201,
+    4211,
+    4217
+  ],
+  "reserve": [
+    4303,
+    4307,
+    4313,
+    4327,
+    4337,
+    4339,
+    4349,
+    4357,
+    4363,
+    4373,
+    4391,
+    4397,
+    4409,
+    4421,
+    4423,
+    4441,
+    4447,
+    4451,
+    4457,
+    4463,
+    4481,
+    4483,
+    4493,
+    4507
+  ],
+  "elegiveisTreino": 2,
+  "elegiveisReserva": 8,
+  "totalNativo": 11.791010225778454,
+  "totalCombinar": 6.750064379976821,
+  "totalPolitica": 11.791010225778454,
+  "combinadosPolitica": 0,
+  "replay": {
+    "schema": "cain-replay-entre-mundos/1",
+    "evidencias": [
+      {
+        "s": 3643,
+        "m": 3607,
+        "bucket": "intermediário",
+        "seed": 4159,
+        "nativa": 2.546159840383269,
+        "combinada": 2.5425369812441807,
+        "ganho": -0.0036228591390883302
+      },
+      {
+        "s": 3643,
+        "m": 3607,
+        "bucket": "próximo",
+        "seed": 4177,
+        "nativa": 2.5694990396579507,
+        "combinada": 2.4725553610549174,
+        "ganho": -0.09694367860303332
+      }
+    ],
+    "limites": {
+      "cap": 48,
+      "porDoador": 8,
+      "porMundo": 2
+    }
+  },
+  "rowsT": [
+    {
+      "seed": 4111,
+      "elegivel": false
+    },
+    {
+      "seed": 4127,
+      "elegivel": false
+    },
+    {
+      "seed": 4129,
+      "elegivel": false
+    },
+    {
+      "seed": 4133,
+      "elegivel": false
+    },
+    {
+      "seed": 4139,
+      "elegivel": false
+    },
+    {
+      "seed": 4153,
+      "elegivel": false
+    },
+    {
+      "seed": 4157,
+      "elegivel": false
+    },
+    {
+      "elegivel": true,
+      "s": 3643,
+      "m": 3607,
+      "bucket": "intermediário",
+      "seed": 4159,
+      "nativa": 2.546159840383269,
+      "combinada": 2.5425369812441807,
+      "ganho": -0.0036228591390883302,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": true,
+      "politica": {
+        "estrategia": "nativa",
+        "score": 0,
+        "peso": 0,
+        "mundos": 0,
+        "grupos": 0,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "elegivel": true,
+      "s": 3643,
+      "m": 3607,
+      "bucket": "próximo",
+      "seed": 4177,
+      "nativa": 2.5694990396579507,
+      "combinada": 2.4725553610549174,
+      "ganho": -0.09694367860303332,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": true,
+      "politica": {
+        "estrategia": "nativa",
+        "score": 0,
+        "peso": 0,
+        "mundos": 0,
+        "grupos": 0,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "seed": 4201,
+      "elegivel": false
+    },
+    {
+      "seed": 4211,
+      "elegivel": false
+    },
+    {
+      "seed": 4217,
+      "elegivel": false
+    }
+  ],
+  "rowsH": [
+    {
+      "seed": 4303,
+      "elegivel": false
+    },
+    {
+      "seed": 4307,
+      "elegivel": false
+    },
+    {
+      "seed": 4313,
+      "elegivel": false
+    },
+    {
+      "seed": 4327,
+      "elegivel": false
+    },
+    {
+      "seed": 4337,
+      "elegivel": false
+    },
+    {
+      "seed": 4339,
+      "elegivel": false
+    },
+    {
+      "seed": 4349,
+      "elegivel": false
+    },
+    {
+      "elegivel": true,
+      "s": 3719,
+      "m": 3613,
+      "bucket": "intermediário",
+      "seed": 4357,
+      "nativa": 0,
+      "combinada": 0,
+      "ganho": 0,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": false,
+      "politica": {
+        "estrategia": "nativa",
+        "score": -0.0036228591390883302,
+        "peso": 0,
+        "mundos": 1,
+        "grupos": 1,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "seed": 4363,
+      "elegivel": false
+    },
+    {
+      "elegivel": true,
+      "s": 3719,
+      "m": 3613,
+      "bucket": "distante",
+      "seed": 4373,
+      "nativa": 0,
+      "combinada": 0,
+      "ganho": 0,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": false,
+      "politica": {
+        "estrategia": "nativa",
+        "score": 0,
+        "peso": 0,
+        "mundos": 0,
+        "grupos": 0,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "seed": 4391,
+      "elegivel": false
+    },
+    {
+      "seed": 4397,
+      "elegivel": false
+    },
+    {
+      "elegivel": true,
+      "s": 3719,
+      "m": 3613,
+      "bucket": "distante",
+      "seed": 4409,
+      "nativa": 2.354974820822566,
+      "combinada": 2.2551887141449516,
+      "ganho": -0.09978610667761423,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": false,
+      "politica": {
+        "estrategia": "nativa",
+        "score": 0,
+        "peso": 0,
+        "mundos": 0,
+        "grupos": 0,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "elegivel": true,
+      "s": 3719,
+      "m": 3613,
+      "bucket": "próximo",
+      "seed": 4421,
+      "nativa": 0,
+      "combinada": 0,
+      "ganho": 0,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": false,
+      "politica": {
+        "estrategia": "nativa",
+        "score": -0.09694367860303332,
+        "peso": 0,
+        "mundos": 1,
+        "grupos": 1,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "seed": 4423,
+      "elegivel": false
+    },
+    {
+      "elegivel": true,
+      "s": 3719,
+      "m": 3613,
+      "bucket": "distante",
+      "seed": 4441,
+      "nativa": 2.204490942376113,
+      "combinada": 2.1904989434401645,
+      "ganho": -0.013991998935948491,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": true,
+      "politica": {
+        "estrategia": "nativa",
+        "score": 0,
+        "peso": 0,
+        "mundos": 0,
+        "grupos": 0,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "seed": 4447,
+      "elegivel": false
+    },
+    {
+      "elegivel": true,
+      "s": 3719,
+      "m": 3613,
+      "bucket": "distante",
+      "seed": 4451,
+      "nativa": 2.3280638835343446,
+      "combinada": 2.304376722391704,
+      "ganho": -0.023687161142640356,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": true,
+      "politica": {
+        "estrategia": "nativa",
+        "score": 0,
+        "peso": 0,
+        "mundos": 0,
+        "grupos": 0,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "seed": 4457,
+      "elegivel": false
+    },
+    {
+      "seed": 4463,
+      "elegivel": false
+    },
+    {
+      "elegivel": true,
+      "s": 3719,
+      "m": 3613,
+      "bucket": "distante",
+      "seed": 4481,
+      "nativa": 2.3416356481476814,
+      "combinada": 0,
+      "ganho": -0.25,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": false,
+      "politica": {
+        "estrategia": "nativa",
+        "score": 0,
+        "peso": 0,
+        "mundos": 0,
+        "grupos": 0,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "elegivel": true,
+      "s": 3719,
+      "m": 3613,
+      "bucket": "intermediário",
+      "seed": 4483,
+      "nativa": 2.561844930897748,
+      "combinada": 0,
+      "ganho": -0.25,
+      "ensaiosPorBraco": 12,
+      "ganhadorCombinado": false,
+      "politica": {
+        "estrategia": "nativa",
+        "score": -0.0036228591390883302,
+        "peso": 0,
+        "mundos": 1,
+        "grupos": 1,
+        "motivo": "evidência insuficiente ou desfavorável"
+      }
+    },
+    {
+      "seed": 4493,
+      "elegivel": false
+    },
+    {
+      "seed": 4507,
+      "elegivel": false
+    }
+  ]
+}
