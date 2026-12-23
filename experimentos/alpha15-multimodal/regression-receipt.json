@@ -1,0 +1,51 @@
+{
+  "schema": "cain.alpha15.regression-receipt/1",
+  "base": "1b84238c52f9089889a7aff6361d980cc3fbe39e",
+  "candidate_source": "90f26b2559540dcd72560667531937246bf63ab6",
+  "environment": "Windows Node v24.17.0; isolated E: source-only",
+  "before": [
+    "test_core.js",
+    "test_laboratory.js",
+    "test_alpha10.js"
+  ],
+  "before_pass": 3,
+  "after_pass": 5,
+  "after": [
+    {
+      "file": "post-test_alpha10.js.txt",
+      "sha256": "1743cc43b7534ba2228652f24ebdd60e84bd26bbd6b1e98bbc649c11ca8801cd",
+      "bytes": 9952,
+      "status": "pass",
+      "exit_code": 0
+    },
+    {
+      "file": "post-test_alpha14_policy.cjs.txt",
+      "sha256": "9bf3fc73d2af9b83a053fd12362d2e16f3484b5c2f265fb927702b37849a4a98",
+      "bytes": 992341,
+      "status": "pass",
+      "exit_code": 0
+    },
+    {
+      "file": "post-test_alpha14_receiver.cjs.txt",
+      "sha256": "f9fbe2987fb601e08bf514bd3ae422394782483425a2c0dcf3d003abf351b684",
+      "bytes": 623720,
+      "status": "pass",
+      "exit_code": 0
+    },
+    {
+      "file": "post-test_core.js.txt",
+      "sha256": "ab2a3254d4617061dfbad00fee725d8bdc53725f0c01cb33a35997dae441944f",
+      "bytes": 869,
+      "status": "pass",
+      "exit_code": 0
+    },
+    {
+      "file": "post-test_laboratory.js.txt",
+      "sha256": "7944c95b2e3bd9b7f61f350db13e2755805c92803c288a1f02f33432007983ca",
+      "bytes": 1256,
+      "status": "pass",
+      "exit_code": 0
+    }
+  ],
+  "notes": "Original core/laboratory not altered. Alpha14 policy and independent-receiver reproductions pass; negative superiority evidence remains negative. Hashes identify local stdout logs, not new distribution artifacts. No install, run of external model or user data."
+}
