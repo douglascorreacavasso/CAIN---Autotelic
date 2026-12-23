@@ -1,0 +1,27 @@
+{
+  "schema": "cain-composition-example/1",
+  "seed": 72001,
+  "provenance": {
+    "donors": [
+      "visual-72001",
+      "audio-72001"
+    ],
+    "brief": "brief-72001",
+    "mode": "both",
+    "metrics": {
+      "index": 7,
+      "mode": "both",
+      "valid": true,
+      "visual": 0.9541985717824967,
+      "audio": 0.9632011555873221,
+      "color": 0.9265308818310529,
+      "silhouette": 0.9818662617339404,
+      "rhythm": 0.9474302222676032,
+      "pitchFit": 1,
+      "novelty": 0.23101832662833266,
+      "score": 0.8074463288908649,
+      "passed": true,
+      "signature": "[3,3,0,8,10,10,13,5,4,18,10,12,3,1,13,20,10,9,18,0,15,1,11,8,3,2,16,2,11,9,18,4,11,0,11,12,3,5,0,10,9,13]"
+    }
+  }
+}
