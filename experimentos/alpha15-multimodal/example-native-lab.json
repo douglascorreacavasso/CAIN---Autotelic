@@ -1,0 +1,168 @@
+{
+  "schema": 2,
+  "count": 1,
+  "worlds": [
+    {
+      "name": "CAIN A",
+      "seed": 72001,
+      "agent": {
+        "version": 1,
+        "seed": 72001,
+        "world": {
+          "x": 5,
+          "y": 5,
+          "z": 5,
+          "gravity": 0
+        },
+        "objects": [
+          {
+            "kind": "sphere",
+            "r": 0.31695758833027815,
+            "hue": 256.7213953459635,
+            "x": -3.3600000000000003,
+            "y": 0.03082117364741821,
+            "z": 0.04628152734154129,
+            "id": 1
+          },
+          {
+            "kind": "ring",
+            "r": 0.4264153850031952,
+            "hue": 322.071926130075,
+            "x": -2.24,
+            "y": -0.2130557427200513,
+            "z": 1.1688583978772027,
+            "id": 2
+          },
+          {
+            "kind": "sphere",
+            "r": 0.23687802910952582,
+            "hue": 17.00594129692763,
+            "x": -1.12,
+            "y": -0.0017565110574535026,
+            "z": -0.3285337842975309,
+            "id": 3
+          },
+          {
+            "kind": "pyramid",
+            "r": 0.19721504848430235,
+            "hue": 151.60358919519933,
+            "x": 0,
+            "y": 0.5813738360784488,
+            "z": -1.004378339512278,
+            "id": 4
+          },
+          {
+            "kind": "sphere",
+            "r": 0.2736579006490811,
+            "hue": 141.2474241956137,
+            "x": 1.12,
+            "y": 0.7324798434806205,
+            "z": -0.43407930806683737,
+            "id": 5
+          },
+          {
+            "kind": "pyramid",
+            "r": 0.40594359131111724,
+            "hue": 173.86357626030224,
+            "x": 2.24,
+            "y": 0.3547089181903323,
+            "z": 1.1954398902438124,
+            "id": 6
+          },
+          {
+            "kind": "sphere",
+            "r": 0.44,
+            "hue": 270.70002716071906,
+            "x": 3.3600000000000003,
+            "y": -0.27548910190753156,
+            "z": 1.3413778621203758,
+            "id": 7
+          }
+        ],
+        "serial": 7,
+        "cycle": 0,
+        "model": {},
+        "goals": [],
+        "goal": null,
+        "archive": [],
+        "trace": [],
+        "feedback": [],
+        "stimulus": null,
+        "inbox": [],
+        "activeInput": null,
+        "inputSignal": null,
+        "visualRef": null,
+        "visualPlane": false,
+        "scienceEnabled": false,
+        "more": 0,
+        "skills": [],
+        "skillMemory": [],
+        "episodes": [],
+        "skillStats": {
+          "discovered": 0,
+          "proposed": 0,
+          "executed": 0,
+          "rejected": 0,
+          "composed": 0,
+          "compoundExecuted": 0,
+          "physicalSteps": 0,
+          "archived": 0,
+          "recallTrials": 0,
+          "recallWins": 0,
+          "memoryEvictions": 0
+        },
+        "stats": {
+          "attempts": 0,
+          "accepted": 0,
+          "blocked": 0,
+          "roomChanges": 0,
+          "goalHits": 0,
+          "feedback": 0,
+          "erased": 0
+        },
+        "last": null
+      },
+      "learning": {
+        "contextCandidate": null,
+        "contextActive": null,
+        "strategy": "original",
+        "pack": null,
+        "neural": null,
+        "neuralEnabled": false,
+        "novelty": [],
+        "experience": [],
+        "importedIds": [],
+        "importedUses": 0,
+        "quarantine": [],
+        "transferTrials": 0,
+        "transferAccepted": 0,
+        "observers": [],
+        "observerCursor": 0,
+        "observationLog": []
+      },
+      "mode": "learn",
+      "mission": null,
+      "reference": null,
+      "referenceReview": null,
+      "curriculum": null,
+      "archive": {},
+      "transferLog": [],
+      "material": null,
+      "materialStats": {
+        "trials": 0,
+        "accepted": 0,
+        "changed": 0
+      },
+      "evaluations": [],
+      "gravityActions": 0,
+      "steps": 0,
+      "mesh": null,
+      "mechanics": null,
+      "functional": null,
+      "adaptation": null,
+      "creative": null,
+      "functionalNet": null,
+      "functionalReplay": []
+    }
+  ]
+}
