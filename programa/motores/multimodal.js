@@ -38,7 +38,7 @@ function observe(packet){
  // nearest hue samples avoid interpolation over the wrap boundary
  return {reference:ref,hues:Array.from({length:n},(_,i)=>colors[Math.round(i*7/(n-1))]),shape:interpolate(shape,n),env:interpolate(env,n),pitch:interpolate(pitch,n)};
 }
-function generate(brief,features,seed,mode,index){
+function generate(brief,features,seed,mode,index,audit=null){
  const r=rng((seed^Math.imul(index+1,0x9e3779b1))>>>0),n=brief.count,world=L.create(seed,1),w=world.worlds[0];
  const visual=mode==='visual'||mode==='both',audio=mode==='audio'||mode==='both';
  const mirror=r()<.5,angle=(r()-.5)*.7;
@@ -50,6 +50,7 @@ function generate(brief,features,seed,mode,index){
   const o={kind:K[(Math.floor(pi*4)+index+i)%4],r:rr,hue:(hu+(r()-.5)*50+360)%360,
     x:(i-(n-1)/2)*1.12,y:(sy-.5)*3.7+(r()-.5)*.38,
     z:(mirror?-1:1)*(rh-.5)*2.8+Math.sin(i*angle)*(r()*.6)};
+  if(audit)audit.placements++;
   if(!A.apply(w.agent,{op:'new',object:o}).ok)return null;
  }
  if(!A.check(w.agent))return null;
@@ -95,6 +96,11 @@ function experiment(packet,seed,budget=12){
  }
  return out;
 }
-const api={validate,observe,experiment,descriptor};
+// Opt-in exact prior generator; one candidate, no hidden tournament or extra score.
+function proposeNative(packet,seed,mode,index){
+ if(!Number.isSafeInteger(seed)||seed<=0||seed>0xffffffff||!['visual','audio','both','random'].includes(mode)||!Number.isInteger(index)||index<0||index>127)throw Error('Proposta inválida');
+ const p=validate(packet),audit={placements:0};const lab=generate(p.brief,observe(p),seed,mode,index,audit);return {lab,placements:audit.placements};
+}
+const api={validate,observe,experiment,descriptor,proposeNative};
 if(typeof module!=='undefined')module.exports=api;else root.CainMultimodal=api;
 })(globalThis);
