@@ -1,0 +1,103 @@
+{
+  "source": "CAIN---Autotelic 1b84238c",
+  "scope": "exploratory no promotion",
+  "cases": 96,
+  "positive": 51,
+  "negative": 45,
+  "graphReceipts": 96,
+  "zeroComponent": 0,
+  "sourcePreserved": true,
+  "priorGraphPreserved": true,
+  "learning": {
+    "train": 72,
+    "validation": 24,
+    "trainPositive": 36,
+    "valPositive": 15,
+    "status": "exploratory-trained",
+    "validationBefore": 0.6930610031510014,
+    "validationAfter": 0.6849964021620072,
+    "generation": 1,
+    "trainingReport": {
+      "generation": 1,
+      "train": 0.685799534134222,
+      "test": 0.6849964021620072
+    },
+    "netHash": "c7507607931ba3b530fc12aa977bb9d81efde33bb7d22e165465696e4b9bb08c",
+    "holdoutSeeds": [
+      25080001,
+      25080011,
+      25080021,
+      25080031
+    ],
+    "holdoutCases": 96,
+    "holdoutPositive": 55,
+    "holdoutBefore": 0.6930177742628612,
+    "holdoutAfter": 0.6873204668718623,
+    "baseline": {
+      "tested": 24,
+      "accepted": 15,
+      "value": 19.24856814047022
+    },
+    "untrained": {
+      "tested": 24,
+      "accepted": 15,
+      "value": 18.93422090075245
+    },
+    "trained": {
+      "tested": 24,
+      "accepted": 14,
+      "value": 17.842457650488537
+    },
+    "scope": "replay selection, not operational compute saving"
+  },
+  "goal": [
+    {
+      "seed": 25090001,
+      "type": "triangle",
+      "mode": "learn",
+      "cycle": 80,
+      "accepted": 79,
+      "objects": 16,
+      "goalHits": 0,
+      "coverage": 0.5454545454545454,
+      "precision": 0.8098159509202454,
+      "best": 0.661764705882353
+    },
+    {
+      "seed": 25090001,
+      "type": "triangle",
+      "mode": "random",
+      "cycle": 80,
+      "accepted": 71,
+      "objects": 10,
+      "goalHits": 0,
+      "coverage": 0,
+      "precision": 0,
+      "best": 0.12403100775193798
+    },
+    {
+      "seed": 25090011,
+      "type": "idle",
+      "mode": "learn",
+      "cycle": 80,
+      "accepted": 76,
+      "objects": 0,
+      "goalHits": 0,
+      "coverage": null,
+      "precision": null,
+      "best": null
+    },
+    {
+      "seed": 25090011,
+      "type": "idle",
+      "mode": "random",
+      "cycle": 80,
+      "accepted": 67,
+      "objects": 8,
+      "goalHits": 0,
+      "coverage": null,
+      "precision": null,
+      "best": null
+    }
+  ]
+}
