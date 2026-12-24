@@ -1,0 +1,58 @@
+{
+  "dev": {
+    "files": 2,
+    "rows": 24,
+    "passes": {
+      "A": 0,
+      "B": 0,
+      "C": 0
+    },
+    "nominal_per_arm": 167,
+    "calls": 550,
+    "seed_hashes": [
+      "9a57a0aaf351d85777cc2ba554ba0c04fdbc5e68c34452ad119d43f21d227f70",
+      "884e53940d27707068822d0bb981c6ba07b1c8ff3940f20b16c28633fbf455e9"
+    ],
+    "evidence_consistency": true,
+    "feedback_parent_order": true,
+    "matched_shared_prefix": true,
+    "all_receipts_sha256": {
+      "SEED-dev-25360001.json": "be719d26c5618a4be5af143069b31bc5c0260bef5128358b0bebd67b1a3bbe54",
+      "SEED-dev-25360011.json": "b67548fa4e8a5a798c5e1452eb96db9ed410064b0e8aa8c53e65ebe11596dd7f"
+    }
+  },
+  "holdout": {
+    "files": 8,
+    "rows": 96,
+    "passes": {
+      "A": 2,
+      "B": 2,
+      "C": 2
+    },
+    "nominal_per_arm": 671,
+    "calls": 2208,
+    "seed_hashes": [
+      "2fa61380c1400d420dd2a2fb2366805cf45a92654f61e41eec0a2d69fafb435d",
+      "4def08f19c825af36f59b9323d3b91f272f6bf29af11399ef830e1634e68fc57",
+      "71e79df653a9709d0c8bfc863d82805b533d80a2e7fe365a0a9792a297e4e4d1",
+      "211b65336d5472df4ba085663e212d2c73b60335acf668e2e0963a51b19b39a7",
+      "9cad0945c6c6d0d39f144556e7da1e30ab7cf614abcb929d9524bc80b1f09a8a",
+      "07f32ec3f8aef68ab15513fae14aaa57dfe0f529558ba298175cd1b615b9589a",
+      "ec0b8e9fb56f84b6b81fe62ffdf7b3850cd1527f16f21bde2251f5ed607131af",
+      "804c14c7ac47bb5789b86f233421bac39f5819da098cf69d136848001dc3f93f"
+    ],
+    "evidence_consistency": true,
+    "feedback_parent_order": true,
+    "matched_shared_prefix": true,
+    "all_receipts_sha256": {
+      "SEED-holdout-25360101.json": "93c2f948c0823b2a9607c26b3d18513731e7fe4a5d3aa9dc84074c62e214a782",
+      "SEED-holdout-25360111.json": "e66738b4c5a20f35ee3d7bf290ba25be0529573804c9d8e00fd55dc3c237411f",
+      "SEED-holdout-25360121.json": "8cf1d05a8153c4733df4195a23ffcc81706f832e1086c675922d3bb9c984457b",
+      "SEED-holdout-25360131.json": "e96403f2207a3f27b5063fe4530d0fdc188fee8ac3af06244ffb6006b7692890",
+      "SEED-holdout-25360141.json": "015122a01c07eb1e7f575d4c14f0e5bcc14c7be199540fd112e220f1d71aa015",
+      "SEED-holdout-25360151.json": "9e7b8480148c357dc0959fbd10f224a77b0a922117970ab5f20b57156a9cc200",
+      "SEED-holdout-25360161.json": "69b19884feea094baf4b975bd68a6f930f3c29564c2a51370336c9cd66a92ebe",
+      "SEED-holdout-25360171.json": "7b4ba358d92c8c63ee40a55d4ae723e65a8b808fd2bddfc9378db408f479fc45"
+    }
+  }
+}
