@@ -1,5 +1,7 @@
 # CAIN Autotelic 2.0 — arquitetura de pesquisa (alfa 1)
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 **Decisão de versão:** 2.0 representa mudança de arquitetura e interface; alfa 1 significa que o produto ainda não foi homologado. O Teste 7 permanece o instalador aprovado. O modo original e os dados de usuário não são apagados.
 
 ## Seis pilares e desenho da interface

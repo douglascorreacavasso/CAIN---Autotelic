@@ -1,4 +1,6 @@
 # Alpha 7 — bancada mecânica experimental
+
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
 No multiverso, ative a bancada mecânica no cartão. Se não houver matéria geométrica, ela é ativada para gerar componentes. A bancada captura automaticamente o primeiro componente disponível; use Capturar componente para experimentar outro a partir da malha atual. Se o maior componente exceder o orçamento, seleciona fragmento conexo induzido de até 12 nós e 24 arestas, preservando as ligações entre os nós escolhidos. O original não é alterado. Roxo = conexões mecânicas, dourado = atuadores, branco = massas ancoradas. Pausa preserva o estado; atua somente sem missão pendente e sem referência ativa.
  
 ## Modelo

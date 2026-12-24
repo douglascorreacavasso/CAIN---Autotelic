@@ -1,12 +1,14 @@
 # CAIN Alpha 13 — Rodada 4/5
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 Autor e responsável pelo projeto: Douglas Corrêa Cavasso. Objetivo: aprofundar a descoberta autônoma e verificar a capacidade de produzir novas topologias funcionais. Experimentos com motor de massas e molas aproximado; não certificação física.
 
 ## Estado de distribuição
 
 A Alpha 12 foi homologada em CI Windows e Chromium, incluindo atualização a partir da Alpha 11, preservação da sessão e verificação de SHA-256.
-- [CI Alpha 12](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/50378445790)
-- [Instalador Alpha 12 (rollback)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.12/CAIN-Autotelic-Setup-x64.exe)
+- [CI Alpha 12](https://github.com/douglascorreacavasso/CAIN-Studio/actions/runs/50378445790)
+- [Instalador Alpha 12 (rollback)](https://github.com/douglascorreacavasso/CAIN-Studio/releases/download/v2.0.0-alpha.12/CAIN-Autotelic-Setup-x64.exe)
 - SHA-256: 18df1e4a2fa34eab2d45265951e7189cd6eea7f4eac9038b7c0df1401c2c4d5e.
 
 A Alpha 13 é candidata até CI aprovar motor, compilação, instalação, atualização, interface e promoção sincronizada. Não substitua manualmente arquivos da instalação. Faça backup das sessões exportando JSON antes de atualizar. A Alpha 12 permanece disponível.
@@ -49,7 +51,7 @@ A nova origem preserva pais, chave do filho anterior, geração, operação e qu
 
 ## Inferência criativa externa real (Alpha 12)
 
-[CI de três checkpoints Sketch-RNN](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/50378445640). Cat 137 traços / 126 segmentos; bird 53 / 52; flower 105 / 102. Três seeds pareadas por checkpoint, melhora na métrica visual em 9/9. Cat média 0,364402→0,629201; bird 0,162508→0,495561; flower 0,271629→0,722888. Flower teve falha inicial de checkout e êxito na repetição do job. [Logs extraídos](experimentos/alpha12-sketchrnn-real.json). São três checkpoints da mesma arquitetura, não três arquiteturas; CAIN observa a saída, não transfere os pesos do professor. Fallback local permanece separado da inferência comprovada.
+[CI de três checkpoints Sketch-RNN](https://github.com/douglascorreacavasso/CAIN-Studio/actions/runs/50378445640). Cat 137 traços / 126 segmentos; bird 53 / 52; flower 105 / 102. Três seeds pareadas por checkpoint, melhora na métrica visual em 9/9. Cat média 0,364402→0,629201; bird 0,162508→0,495561; flower 0,271629→0,722888. Flower teve falha inicial de checkout e êxito na repetição do job. [Logs extraídos](experimentos/alpha12-sketchrnn-real.json). São três checkpoints da mesma arquitetura, não três arquiteturas; CAIN observa a saída, não transfere os pesos do professor. Fallback local permanece separado da inferência comprovada.
 
 ## Próxima rodada
 

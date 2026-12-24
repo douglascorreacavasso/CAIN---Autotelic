@@ -1,5 +1,7 @@
 # CAIN Alpha 14 — Rodada 5/5 (experimental)
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 Autoria e responsabilidade do projeto: Douglas Corrêa Cavasso. Continuidade da Alpha 13. Este incremento não substitui a distribuição homologada enquanto a regressão, Windows, atualização e Chromium não forem aprovados.
 
 ## Aprendizagem neural como política

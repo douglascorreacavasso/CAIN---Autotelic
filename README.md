@@ -1,42 +1,51 @@
+# CAIN Studio — desenvolvimento ativo
+
+O **CAIN Studio** é a continuidade da pesquisa e desenvolvimento anteriormente denominada **CAIN Autotelic**. Em 24/12/2026, o mesmo repositório foi renomeado de `CAIN---Autotelic` para [`CAIN-Studio`](https://github.com/douglascorreacavasso/CAIN-Studio) (ID GitHub 1497137136). O projeto inicial, antes `CAIN_Lab`, passou a chamar-se [CAIN](https://github.com/douglascorreacavasso/CAIN) (ID 1495803565); seu desenvolvimento foi encerrado e o histórico continua disponível. Não confundir seus resultados ou versões com os do Studio.
+
+- [Identidade dos projetos e índice da pesquisa experimental R1–R5](documentos/IDENTIDADE_E_EXPERIMENTOS_STUDIO.md).
+- Nomes históricos de arquivos, versões, instalador, AppId, perfil e outros contratos técnicos foram preservados; a renomeação não promove candidatos, não altera executáveis e não migra os dados do usuário.
+
+## Histórico do produto (versões Alpha e anteriores)
+
 # CAIN V2.0 Alpha 14 — política neural experimental e transferência independente
 
-[Instalador Windows x64 (após CI)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.14/CAIN-Autotelic-Setup-x64.exe) · [Rodada 5/5: evidências](documentos/ALPHA14_RODADA5.md) · [Relatório consolidado](documentos/CAIN_V2_CINCO_RODADAS.md) · [Alpha 13 homologada (rollback)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.13). A política neural é experimental, optativa e exige ensaio funcional antes de arquivar. Transferência a receptores independentes pré-qualificados foi comprovada sob quatro condições de massa, sem vantagem demonstrada da combinação sobre o controle. A promoção sincroniza código, instalador, index e manifesto.
+[Instalador Windows x64 (após CI)](https://github.com/douglascorreacavasso/CAIN-Studio/releases/download/v2.0.0-alpha.14/CAIN-Autotelic-Setup-x64.exe) · [Rodada 5/5: evidências](documentos/ALPHA14_RODADA5.md) · [Relatório consolidado](documentos/CAIN_V2_CINCO_RODADAS.md) · [Alpha 13 homologada (rollback)](https://github.com/douglascorreacavasso/CAIN-Studio/releases/tag/v2.0.0-alpha.13). A política neural é experimental, optativa e exige ensaio funcional antes de arquivar. Transferência a receptores independentes pré-qualificados foi comprovada sob quatro condições de massa, sem vantagem demonstrada da combinação sobre o controle. A promoção sincroniza código, instalador, index e manifesto.
 
 ## CAIN V2.0 Alpha 13 — fragmentos nativos e evolução topológica
 
-[Instalador Windows x64 (após CI)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.13/CAIN-Autotelic-Setup-x64.exe) · [Rodada 4/5: evidências](documentos/ALPHA13_RODADA4.md) · [Alpha 12 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.12). A promoção mantém o código, instalador, index e manifesto sincronizados. A busca usa fragmentos da malha produzida pelos próprios agentes. Filhos de dupla função podem evoluir topologia e guardar a proveniência. A transferência para geometria receptora independente continua experimental.
+[Instalador Windows x64 (após CI)](https://github.com/douglascorreacavasso/CAIN-Studio/releases/download/v2.0.0-alpha.13/CAIN-Autotelic-Setup-x64.exe) · [Rodada 4/5: evidências](documentos/ALPHA13_RODADA4.md) · [Alpha 12 aprovada](https://github.com/douglascorreacavasso/CAIN-Studio/releases/tag/v2.0.0-alpha.12). A promoção mantém o código, instalador, index e manifesto sincronizados. A busca usa fragmentos da malha produzida pelos próprios agentes. Filhos de dupla função podem evoluir topologia e guardar a proveniência. A transferência para geometria receptora independente continua experimental.
 
 ## CAIN V2.0 Alpha 12 — recombinação parental e aprendizagem protegida
 
-[Instalador Windows x64](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.12/CAIN-Autotelic-Setup-x64.exe) · [Rodada 3/5: evidências](documentos/ALPHA12_RODADA3.md) · [Alpha 11](documentos/ALPHA11_RODADA2.md) · [Alpha 10](documentos/ALPHA10_RODADA1.md). Branch candidata até aprovação completa. A promoção sincroniza código, EXE, index e manifesto. Alpha 11 preservada para rollback.
+[Instalador Windows x64](https://github.com/douglascorreacavasso/CAIN-Studio/releases/download/v2.0.0-alpha.12/CAIN-Autotelic-Setup-x64.exe) · [Rodada 3/5: evidências](documentos/ALPHA12_RODADA3.md) · [Alpha 11](documentos/ALPHA11_RODADA2.md) · [Alpha 10](documentos/ALPHA10_RODADA1.md). Branch candidata até aprovação completa. A promoção sincroniza código, EXE, index e manifesto. Alpha 11 preservada para rollback.
 
 # CAIN V2.0 Alpha 9 — adaptação funcional
 
-[Instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.9/CAIN-Autotelic-Setup-x64.exe) · [Manual e evidências](documentos/ALPHA9_ADAPTACAO_FUNCIONAL.md). Versão candidata até concluir testes. A promoção sincroniza código, EXE, index e manifesto. Alpha 8 permanece disponível.
+[Instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN-Studio/releases/download/v2.0.0-alpha.9/CAIN-Autotelic-Setup-x64.exe) · [Manual e evidências](documentos/ALPHA9_ADAPTACAO_FUNCIONAL.md). Versão candidata até concluir testes. A promoção sincroniza código, EXE, index e manifesto. Alpha 8 permanece disponível.
 
 # CAIN V2.0 Alpha 8 — avaliação funcional
 
-[Instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.8/CAIN-Autotelic-Setup-x64.exe) · [Manual e evidências](documentos/ALPHA8_AVALIACAO_FUNCIONAL.md). Avaliação opcional de transmissão e carga, memória de estruturas e reteste. O instalador só é publicado após testes; a promoção para main sincroniza EXE, código, index e manifesto em uma única atualização. Alpha 7 permanece como rollback.
+[Instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN-Studio/releases/download/v2.0.0-alpha.8/CAIN-Autotelic-Setup-x64.exe) · [Manual e evidências](documentos/ALPHA8_AVALIACAO_FUNCIONAL.md). Avaliação opcional de transmissão e carga, memória de estruturas e reteste. O instalador só é publicado após testes; a promoção para main sincroniza EXE, código, index e manifesto em uma única atualização. Alpha 7 permanece como rollback.
 
 # Instalação anterior — CAIN V2.0 Alpha 7
 
-**[Baixar instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/download/v2.0.0-alpha.7/CAIN-Autotelic-Setup-x64.exe)** — [CI aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49637813049). Instale pelo EXE e use o atalho; Python e BAT não são necessários. O iniciador na raiz foi restaurado para desenvolvimento. A raiz será sincronizada exclusivamente com o mesmo binário aprovado, conferindo SHA-256. Não execute um EXE de uma cópia antiga do repositório: use o link oficial acima. Faça backup das sessões antes de atualizar; não exclua a pasta de dados do usuário. Versões anteriores preservadas nas releases e em backup/main-teste8-20261215.
+**[Baixar instalador Windows x64 (.exe)](https://github.com/douglascorreacavasso/CAIN-Studio/releases/download/v2.0.0-alpha.7/CAIN-Autotelic-Setup-x64.exe)** — [CI aprovada](https://github.com/douglascorreacavasso/CAIN-Studio/actions/runs/49637813049). Instale pelo EXE e use o atalho; Python e BAT não são necessários. O iniciador na raiz foi restaurado para desenvolvimento. A raiz será sincronizada exclusivamente com o mesmo binário aprovado, conferindo SHA-256. Não execute um EXE de uma cópia antiga do repositório: use o link oficial acima. Faça backup das sessões antes de atualizar; não exclua a pasta de dados do usuário. Versões anteriores preservadas nas releases e em backup/main-teste8-20261215.
 
 # CAIN 2.0 alpha.7 — bancada mecânica experimental
 
-Massas, molas, ancoragens, impulsos e atuadores em componentes capturados da malha. Física aproximada e isolada. [Manual e evidências](documentos/ALPHA7_BANCADA_MECANICA.md). [Alpha 6 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.6). [CI Alpha 7](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49637813049).
+Massas, molas, ancoragens, impulsos e atuadores em componentes capturados da malha. Física aproximada e isolada. [Manual e evidências](documentos/ALPHA7_BANCADA_MECANICA.md). [Alpha 6 aprovada](https://github.com/douglascorreacavasso/CAIN-Studio/releases/tag/v2.0.0-alpha.6). [CI Alpha 7](https://github.com/douglascorreacavasso/CAIN-Studio/actions/runs/49637813049).
 
 # CAIN 2.0 alpha.6 — matéria geométrica
 
-Camada opcional de nós, arestas e superfícies triangulares, com componentes reutilizáveis e exportação OBJ. Não sólida; preserva o motor anterior. [Manual e evidências](documentos/ALPHA6_MATERIA_GEOMETRICA.md). [Alpha 5 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.5). [Validação Alpha 6](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49631483581).
+Camada opcional de nós, arestas e superfícies triangulares, com componentes reutilizáveis e exportação OBJ. Não sólida; preserva o motor anterior. [Manual e evidências](documentos/ALPHA6_MATERIA_GEOMETRICA.md). [Alpha 5 aprovada](https://github.com/douglascorreacavasso/CAIN-Studio/releases/tag/v2.0.0-alpha.5). [Validação Alpha 6](https://github.com/douglascorreacavasso/CAIN-Studio/actions/runs/49631483581).
 
 # CAIN 2.0 alpha.5 — aprendizado contextual pelo histórico
 
-Previsor de efeitos treinado localmente, com divisão cronológica, validação e ativação reversível. [Manual e evidências](documentos/ALPHA5_APRENDIZADO_CONTEXTUAL.md). [Alpha 4 aprovada](https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.4). [CI Alpha 5](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49618609153).
+Previsor de efeitos treinado localmente, com divisão cronológica, validação e ativação reversível. [Manual e evidências](documentos/ALPHA5_APRENDIZADO_CONTEXTUAL.md). [Alpha 4 aprovada](https://github.com/douglascorreacavasso/CAIN-Studio/releases/tag/v2.0.0-alpha.4). [CI Alpha 5](https://github.com/douglascorreacavasso/CAIN-Studio/actions/runs/49618609153).
 
 # CAIN Autotelic 2.0.0-alpha.3 — conhecimento inicial
 
-Base nativa importável, estratégia de novidade equilibrada, observatório opt-in de até quatro professores por mundo, quarentena e auditoria. [Manual e resultados](documentos/ALPHA3_CONHECIMENTO.md). [Instalador Windows testado e evidências](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/49595444776). Branch experimental preserva o instalador estável anterior.
+Base nativa importável, estratégia de novidade equilibrada, observatório opt-in de até quatro professores por mundo, quarentena e auditoria. [Manual e resultados](documentos/ALPHA3_CONHECIMENTO.md). [Instalador Windows testado e evidências](https://github.com/douglascorreacavasso/CAIN-Studio/actions/runs/49595444776). Branch experimental preserva o instalador estável anterior.
 
 # V2.0.0 alpha.2 — professor geométrico ampliado
 
@@ -91,7 +100,7 @@ O agente registra pares de ações primitivas consecutivas bem-sucedidas que red
 
 # CAIN — Autotelic · V0.1.0
 
-Laboratório independente do CAIN_Lab, inspirado no paradigma de agentes autotélicos: escolher metas internas, experimentar ações, aprender consequências e tentar atingir objetivos sem roteiro de criação. **Protótipo**, não uma reprodução completa de um artigo científico nem consciência artificial.
+Laboratório independente do CAIN original (então denominado CAIN_Lab), inspirado no paradigma de agentes autotélicos: escolher metas internas, experimentar ações, aprender consequências e tentar atingir objetivos sem roteiro de criação. **Protótipo**, não uma reprodução completa de um artigo científico nem consciência artificial.
 
 ## Executar
 - Baixe o ZIP do repositório e extraia.

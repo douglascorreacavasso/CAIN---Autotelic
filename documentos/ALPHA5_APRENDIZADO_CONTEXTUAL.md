@@ -1,5 +1,7 @@
 # Alpha 5 — aprendizado contextual pelo histórico local
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 ## Objetivo e uso
 No multiverso, execute um mundo em modo autotélico, sem missão pendente nem referência ativa. Com ao menos 240 experiências primitivas válidas na linhagem atual, pause e clique em "Treinar histórico". São selecionados até 5000 registros do próprio mundo, via índice IndexedDB v3 (linhagem, mundo, ciclo). Apenas ações primitivas; sequências de habilidades são excluídas. Restauração de backup cria outra linhagem; histórico anterior permanece exportável, mas não é misturado automaticamente. O professor não é obrigatório.
 
@@ -10,6 +12,6 @@ O motor ajusta regressão ridge de nove descritores para nove deltas, por classe
 ## Evidências
 - 10812 ciclos executados em V8: seis sementes, 900 de coleta, 300 de replay futuro, 300 por condição A/B, mais restauração. A.check verificado a cada ciclo; candidato não altera o agente durante treino. Arquivos duplicados e amostra insuficiente recusados. Quatro candidatos passaram e dois foram bloqueados. Nos quatro aprovados, três superaram o EMA online em 300 ciclos futuros de replay sobre ações do controle, restrito às classes aprovadas; um piorou. Diversidade em bins de descritores: três aumentos e uma queda entre aprovados (7→19,17→18,11→12,22→7); não prova criatividade. Um agente terminou sem objetos. Recomendação: opção experimental, não padrão.
 - Regressão V8 dos cinco testes centrais: 57000 ciclos aprovados (núcleo 12000, habilidades 6000, composição 9000, memória 18000, percepção 12000). Sintaxe e IDs HTML validados.
-- Alpha 4 já publicada e aprovada: https://github.com/douglascorreacavasso/CAIN---Autotelic/releases/tag/v2.0.0-alpha.4 ; run 49606401418, com 6400 ciclos Chromium em 16 mundos, migração e cancelamento real de workers, 6401 registros e exportação 5000+1400.
+- Alpha 4 já publicada e aprovada: https://github.com/douglascorreacavasso/CAIN-Studio/releases/tag/v2.0.0-alpha.4 ; run 49606401418, com 6400 ciclos Chromium em 16 mundos, migração e cancelamento real de workers, 6401 registros e exportação 5000+1400.
 - Alpha 5 CI 49618609153: testes Windows e Chromium da integração real do treinamento IndexedDB, ativação, restauração e execução em worker. Não considerar aprovados antes de concluir a execução. Build somente publica prerelease após aprovação. O instalador anterior e main permanecem.
 - Dados por semente em experimentos/alpha5-contexto.json e testes/test_context.js. Faltam física avançada, malhas, articulações, treino neural de pesos em produção, professores criativos externos, transferência efetiva e GPU. Nenhuma promessa de superioridade de mercado.

@@ -1,5 +1,7 @@
 # Gerar instalador a partir da pasta
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 Clique em **GERAR_INSTALADOR.bat** (na raiz do projeto). Ele:
 
 1. Lê o código e a versão **que estão nesta pasta agora** (nada vem de um .exe antigo).

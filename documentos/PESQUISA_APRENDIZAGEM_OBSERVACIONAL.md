@@ -1,5 +1,7 @@
 # Pesquisa V2 — aprendizagem por observação e criação aberta (15/12/2026)
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 ## Hipótese
 Modelos heterogêneos podem ensinar pelo comportamento observável (estados sucessivos e efeitos) sem mesclar tensores de pesos. O aluno aprende uma política própria, condicionada ao contexto e validada por física. Não equivale a recuperar todos os pesos, a base original de treinamento ou conhecimento não demonstrado.
 

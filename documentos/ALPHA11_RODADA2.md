@@ -1,8 +1,10 @@
 # CAIN Autotelic V2 — Alpha 11, rodada 2/5 (18/12/2026)
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 ## Distribuição anterior fechada
 
-[Windows Alpha 10 aprovado](https://github.com/douglascorreacavasso/CAIN---Autotelic/actions/runs/50191624081/job/154790161255). O primeiro ensaio Windows falhou por comparação exata de ponto flutuante no bootstrap. Após trocar por tolerância numérica estrita, sem trocar limites funcionais, passou a bateria, compilação, instalação, upgrade Alpha 9, Chromium, iniciador com espaços, publicação e sincronização com main. Commit aprovado b95af8674e480e35c3b4e8d717f844a0bb0dbd8a; promoção b23d77ac9266d502b87e6fd07d2613ce98a938b2. Instalador 14.889.702 bytes, SHA-256 f5c87fc509c1166c1122fb781983443c7d13001bbd7d1291c874ce2872eea390.
+[Windows Alpha 10 aprovado](https://github.com/douglascorreacavasso/CAIN-Studio/actions/runs/50191624081/job/154790161255). O primeiro ensaio Windows falhou por comparação exata de ponto flutuante no bootstrap. Após trocar por tolerância numérica estrita, sem trocar limites funcionais, passou a bateria, compilação, instalação, upgrade Alpha 9, Chromium, iniciador com espaços, publicação e sincronização com main. Commit aprovado b95af8674e480e35c3b4e8d717f844a0bb0dbd8a; promoção b23d77ac9266d502b87e6fd07d2613ce98a938b2. Instalador 14.889.702 bytes, SHA-256 f5c87fc509c1166c1122fb781983443c7d13001bbd7d1291c874ce2872eea390.
 
 ## Busca de funções em matéria autônoma
 

@@ -1,5 +1,7 @@
 # Base científica e procedência — teste 8
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 ## Implementado
 - Primitive (Michael Fogleman, 2016, https://github.com/fogleman/primitive): aproximação visual por primitivas e comparação de candidatos. Implementação independente em CAIN, não port do código Go.
 - Huang, Heng, Zhou (2019), Learning to Paint, https://arxiv.org/abs/1903.04411: experiência com posições e cores; CAIN usa busca local, não a rede neural nem os pesos do artigo.

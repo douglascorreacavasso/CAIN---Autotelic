@@ -1,5 +1,7 @@
 # Alpha 6 — matéria geométrica experimental
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 Ative "Matéria geométrica" no cartão de um mundo do multiverso. Em exploração livre sem referência, o agente passa a experimentar uma camada de geometria não sólida, com RNG próprio. O motor anterior permanece idêntico (inclusive sequência de ações, RNG e memória de sólidos). A camada é pausável e não atua durante missões pendentes ou referências ativas.
 
 ## Operações e limites

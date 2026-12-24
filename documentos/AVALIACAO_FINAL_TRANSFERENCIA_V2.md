@@ -1,5 +1,7 @@
 # CAIN V2 — avaliação final da estratégia de transferência híbrida (15/12/2026)
 
+> **Identidade atual (24/12/2026):** este documento pertence ao [CAIN Studio](https://github.com/douglascorreacavasso/CAIN-Studio), projeto ativo anteriormente denominado CAIN Autotelic. É distinto do [CAIN](https://github.com/douglascorreacavasso/CAIN) (antigo CAIN_Lab), cujo desenvolvimento foi encerrado. Nomes de versões, identificadores técnicos, resultados e nomes de artefatos históricos permanecem válidos.
+
 ## Decisão arquitetural
 Não iniciar do zero quando há compatibilidade verificável. Reutilizar diretamente pesos, módulos, previsores, experiências e sequências declarativas compatíveis. Para arquiteturas incompatíveis, conservar o modelo original e traduzir seus efeitos em experiência para o aluno. O aluno permanece capaz de investigar sem professor. Transferência não equivale a recuperar todos os pesos ou conhecimentos ocultos de um professor.
 
