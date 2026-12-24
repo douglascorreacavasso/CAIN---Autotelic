@@ -1,0 +1,121 @@
+{
+  "dev": {
+    "expected": 16,
+    "paired": 16,
+    "abstentions": 0,
+    "sourceHashes": [
+      "835f72060fdb4658a58b293db38b10dbcafe0800a3b039f2266ddbf855da32cb",
+      "6ca7d695b456ff2f0edba5350afd6d76b35eaadf7f249771708522daeb224377",
+      "8ee536c0c89a1a4f0dcd81300ec088a9cd807dbefd9c0274da582cb33c3350f4",
+      "4605c21ed4fb99b3456da3deeada940a0c5611644c730fceef70a4e713a5b7dd"
+    ],
+    "arms": {
+      "B": {
+        "passes": 0,
+        "budget": 96,
+        "cross": 15,
+        "support": 0
+      },
+      "H": {
+        "passes": 0,
+        "budget": 96,
+        "cross": 15,
+        "support": 0
+      },
+      "F": {
+        "passes": 0,
+        "budget": 96,
+        "cross": 15,
+        "support": 0
+      }
+    },
+    "pairedCross": {
+      "B": {
+        "winF": 0,
+        "lossF": 0
+      },
+      "H": {
+        "winF": 0,
+        "lossF": 0
+      }
+    },
+    "nativeCalls": 564,
+    "crossCalls": 480,
+    "audit": "connected-bridge eligibility, common budget, shared prefix, winner replay, feedback neighborhood and dual gates checked",
+    "files": {
+      "SEED-dev-25370001.json": "112455ee64b5d257073b553c8cb17211e12bac8c7f05d5318dc8e94e4c1a0a27",
+      "SEED-dev-25370011.json": "a29eb9a0d88afc4daf0504632b5a8afbcc2a87add2424bffcc9fa87d9a16ed99"
+    }
+  },
+  "holdout": {
+    "expected": 64,
+    "paired": 64,
+    "abstentions": 0,
+    "sourceHashes": [
+      "0ced23b0237615c10abe8bd08af6dc47f2512c2e0f8fdacc7fc1c43aa98a2279",
+      "59fb7aa32bf3d66e6311f1c2e80a2ec9406cc5b2c99ffa5723f9e1533ea92214",
+      "d6b2d4a6ca1bd82c0ce9246f76ecea83878882a2044094816d6d7abdc97fa499",
+      "5c1b5a2d9ab2746a1c27ac7aeb822173a75e409b90d335776413234f814ab836",
+      "c089c9fcf4d3b0092c3be5a6a0ff6ab4ccf8c70adddcb9ae97ff853391058ecd",
+      "1566efcfd94f1b0c0d16b82e0d2d7c0213b9518658c658f1ab3c8b724a019d0e",
+      "08412c0368ad4f77a2b96d747dc725c2c255e82f7a7581414176ead1a78befdc",
+      "ef665c89bf35e8d66ea6e12fd1d0c127e6e51c42ebc2f76abec5454315abc3ec",
+      "d75921efe4294736adfc79ade7c99594dc4ca75218158db07f9e7b83f0e1dc33",
+      "cd472cfa21b032d24873ef7df06635d9993ed56bd0f0fac7eb7844d080e4f756",
+      "867263e7c5072af9b9ea1285553a2f72b82fab9861bfda987a67b8222f6ee79f",
+      "c27e5b3aecaff73900f1864558af4d8253d0d6573eaac9cc84f78106ced0e47f",
+      "fd3f0a0d97651e22e158d9196049756c7da34ec5630fa2a8f0cdc199fad4ac0d",
+      "e85cbe034698e58a8b35644cb46a1bfe6864aad946385c01741bb5282c012c0e",
+      "7fc3a849288e8e4eac6d03eeddc92e8fc181fde164170d3f352d8d0cd1fdd116",
+      "f540a2a506e76afaca415fd75e03fe83d74dd13ff4b0efedd347444433d2f34b"
+    ],
+    "arms": {
+      "B": {
+        "passes": 0,
+        "budget": 382,
+        "cross": 59,
+        "support": 0
+      },
+      "H": {
+        "passes": 0,
+        "budget": 382,
+        "cross": 61,
+        "support": 0
+      },
+      "F": {
+        "passes": 0,
+        "budget": 382,
+        "cross": 63,
+        "support": 0
+      }
+    },
+    "pairedCross": {
+      "B": {
+        "winF": 4,
+        "lossF": 0
+      },
+      "H": {
+        "winF": 2,
+        "lossF": 0
+      }
+    },
+    "nativeCalls": 2250,
+    "crossCalls": 1914,
+    "audit": "connected-bridge eligibility, common budget, shared prefix, winner replay, feedback neighborhood and dual gates checked",
+    "files": {
+      "SEED-holdout-25370101.json": "e80bfaa9f8d63392aab6d35c77f42171e3a22c3c5fbddf3ca42d56dc023b982c",
+      "SEED-holdout-25370111.json": "4e54ae7667c01b16f5e44b36f00acb28bfbd6626541f1a8d581428974d8f693c",
+      "SEED-holdout-25370121.json": "39c7417a298200525fd222ff5d4b074942e5bc0e51af12998c8652cbf072c81d",
+      "SEED-holdout-25370131.json": "b6730039040b44cf4588bc0054f083698d9192bea56cc58e97100f57beb6ed87",
+      "SEED-holdout-25370141.json": "ed48bbf9265b8fa670352e15bcc1026f3d25fa338284ceff717be1881fa4e373",
+      "SEED-holdout-25370151.json": "f90c93c884730c9125f48d7fb1d1c4446fd8f0cb11217950c65e57d17d1e5a7c",
+      "SEED-holdout-25370161.json": "79b4cf49b3049c54ebc761793fcd61fbe8e9f41534cbac447bb199b4be0a1a38",
+      "SEED-holdout-25370171.json": "02f0e3005a589efd5ce5df7217865f3543a7841a32350049ecff7dcd37814275"
+    }
+  },
+  "recovery": {
+    "interrupted_completed_seed_summaries": 2,
+    "reproduced_exactly": true,
+    "counted_repeats_as_new": false
+  }
+}

@@ -1,0 +1,23 @@
+--- test.cjs	2026-12-24 14:52:22.275561981 -0300
++++ recover.cjs	2026-12-24 14:55:31.054400930 -0300
+@@ -8,7 +8,7 @@
+  for(const a of ['B','H']){z['winsF'+a]=valid.filter(r=>r.F.pass&&!r[a].pass).length;z['lossF'+a]=valid.filter(r=>!r.F.pass&&r[a].pass).length;z['sameF'+a]=valid.filter(r=>r.F.winner.o.k===r[a].winner.o.k).length;}
+  z.novelExclusive=valid.filter(r=>r.F.pass&&!r.B.pass&&!r.H.pass&&r.F.winner.o.k!==r.B.winner.o.k&&r.F.winner.o.k!==r.H.winner.o.k).length;z.feedbackChosen=valid.filter(r=>r.F.winner.origin==='feedback-neighbor').length;z.nominalActual=valid.reduce((n,r)=>n+r.search.actualNominal,0);z.baselineAssays=valid.length*4;z.finalAssays=valid.length*arms.length*4;return z;}
+ const runs=[];
+-for(const seed of seeds){const p=world(seed),m=world(seed+1),hp=E.hash(p.w),hm=E.hash(m.w),shadow=clone(p.w);shadow.seed=seed+100000;delete shadow.fragmentSearch;
++for(const seed of seeds){const outPath=P.join(__dirname,'SEED-'+mode+'-'+seed+'.json');if(fs.existsSync(outPath)){const existing=JSON.parse(fs.readFileSync(outPath));assert.equal(existing.seed,seed);runs.push(existing);const {rows,...d}=existing;console.log(JSON.stringify(d));continue;}const p=world(seed),m=world(seed+1),hp=E.hash(p.w),hm=E.hash(m.w),shadow=clone(p.w);shadow.seed=seed+100000;delete shadow.fragmentSearch;
+  const pSet=L.discoverSupportFragments(shadow,8),mot=L.exploreFunctional(m.w,{batchSeed:seed+100001,budget:12,objective:'transmission'}),motors=mot.rows.filter(r=>r.mode==='transmission'),rows=[];
+  for(let i=0;i<8;i++){const a=pSet.rows[i],b=motors[i%Math.max(1,motors.length)];if(!a?.rig||!b?.rig){rows.push({index:i,abstain:'missing-donor'});continue;}const ha=E.hash(a.rig),hb=E.hash(b.rig),c=M.compose(a.rig,b.rig);if(c.reason){rows.push({index:i,abstain:c.reason,donorHash:[ha,hb]});continue;}
+   const base=conditions.map(f=>M.assay(M.condition(M.built(c,null),c,f),c)),s=M.choose(c,seed,i,o=>M.assay(M.built(c,o),c),base[0]),row={index:i,donorHash:[ha,hb],source:{...c.source,supportIndex:a.index,motorIndex:b.index},baseRig:c.q,receiver:c.receiver,passive:c.passive,length:c.length,pool:c.options.length,base,search:{budget:s.budget,shared:s.shared,actualNominal:s.actualNominal}};
+@@ -17,9 +17,9 @@
+  }
+  assert.equal(E.hash(p.w),hp);assert.equal(E.hash(m.w),hm);assert.deepEqual(shadow.mesh,p.w.mesh);assert.deepEqual(shadow.agent,p.w.agent);assert.deepEqual(shadow.mechanics,p.w.mechanics);
+  const d={seed,motorSeed:seed+1,sourceHash:[hp,hm],nativeFree:{passive:p.nonEmpty,motor:m.nonEmpty,degreeSignatures:p.degreeSignatures+m.degreeSignatures},sourceDiscoveryAssays:2*pSet.rows.filter(r=>r.evidence).length+(shadow.functional?.tests||0)-(p.w.functional?.tests||0)+(mot.rows.length?2+2*mot.rows.length:0),...agg(rows)};
+- runs.push({...d,rows});console.log(JSON.stringify(d));
++ const saved={...d,rows};fs.writeFileSync(outPath,JSON.stringify(saved),{flag:'wx'});runs.push(saved);console.log(JSON.stringify(d));
+ }
+ const z=agg(runs.flatMap(r=>r.rows));for(const a of ['B','H']){z['betterSeedsF'+a]=runs.filter(r=>r.passF>r['pass'+a]).length;z['worseSeedsF'+a]=runs.filter(r=>r.passF<r['pass'+a]).length;}
+ z.sourceDiscoveryAssays=runs.reduce((n,r)=>n+r.sourceDiscoveryAssays,0);z.crossAssays=z.nominalActual+z.baselineAssays+z.finalAssays;z.nativeAssays=z.sourceDiscoveryAssays+z.crossAssays;z.nativeFreeNonEmpty=runs.reduce((n,r)=>n+r.nativeFree.passive+r.nativeFree.motor,0);z.nativeDegreeSignaturesSum=runs.reduce((n,r)=>n+r.nativeFree.degreeSignatures,0);
+ z.gate=mode==='holdout'?z.expected===64&&z.passF>=8&&z.passF-z.passB>=4&&z.passF-z.passH>=4&&z.betterSeedsFB>=3&&z.betterSeedsFH>=3&&z.worseSeedsFB<=1&&z.worseSeedsFH<=1&&z.invalidF===0&&z.invalidNominalF<=Math.min(z.invalidNominalB,z.invalidNominalH)&&z.novelExclusive>=4:false;
+-for(const r of runs)fs.writeFileSync(P.join(__dirname,'SEED-'+mode+'-'+r.seed+'.json'),JSON.stringify(r),{flag:'wx'});fs.writeFileSync(P.join(__dirname,'SUMARIO-'+mode+'.json'),JSON.stringify({scope:'candidate_only',mode,totals:z}),{flag:'wx'});console.log(JSON.stringify(z));
++fs.writeFileSync(P.join(__dirname,'SUMARIO-'+mode+'.json'),JSON.stringify({scope:'candidate_only',mode,totals:z}),{flag:'wx'});console.log(JSON.stringify(z));

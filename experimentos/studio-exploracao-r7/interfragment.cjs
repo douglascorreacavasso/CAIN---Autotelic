@@ -1,0 +1,32 @@
+'use strict';
+const L=require('../../programa/motores/laboratory'),assert=require('node:assert/strict'),crypto=require('crypto'),clone=x=>JSON.parse(JSON.stringify(x)),hash=x=>crypto.createHash('sha256').update(x).digest('hex');
+const med=a=>{const q=[...a].sort((a,b)=>a-b);return (q[Math.floor((q.length-1)/2)]+q[Math.ceil((q.length-1)/2)])/2;};
+const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+function subset(r,motor){let start;const byId=new Map(r.nodes.map(n=>[n.id,n]));if(motor){const e=r.edges.filter(e=>e.motor>0).sort((a,b)=>b.motor-a.motor||a.a-b.a||a.b-b.b)[0];if(!e)return null;start=[e.a,e.b];}else{const p=r.nodes.filter(x=>x.pin).sort((a,b)=>b.y-a.y||a.id-b.id)[0];if(!p)return null;start=[p.id];}
+ const ids=[...start];while(ids.length<6){const next=[...new Set(r.edges.flatMap(e=>ids.includes(e.a)&&!ids.includes(e.b)?[e.b]:ids.includes(e.b)&&!ids.includes(e.a)?[e.a]:[]))].sort((a,b)=>a-b);if(!next.length)break;ids.push(next[0]);}
+ const q={...clone(r),nodes:r.nodes.filter(n=>ids.includes(n.id)).map(clone),edges:r.edges.filter(e=>ids.includes(e.a)&&ids.includes(e.b)).map(clone)};
+ if(!L.rigOK(q)||q.nodes.length<3||(!motor&&(q.nodes.filter(n=>!n.pin).length<2||!q.nodes.some(n=>n.pin)))||(motor&&!q.edges.some(e=>e.motor>0)))return null;return q;}
+function fit(r,side,offset){const box=['x','y','z'].map(k=>{const a=r.nodes.map(n=>n[k]);return [Math.min(...a),Math.max(...a)];}),s=Math.min(1,...box.map(([a,b],i)=>(i===0?3.4:7)/Math.max(.001,b-a))),ids=new Map(r.nodes.map((n,i)=>[n.id,offset+i+1]));const nodes=r.nodes.map(n=>({...n,id:ids.get(n.id),x:(n.x-(box[0][0]+box[0][1])/2)*s+side*1.95,y:(n.y-(box[1][0]+box[1][1])/2)*s,z:(n.z-(box[2][0]+box[2][1])/2)*s,v:[0,0,0]}));
+ const edges=r.edges.map(e=>({...e,a:ids.get(e.a),b:ids.get(e.b),rest:e.rest*s})).map(e=>e.a<e.b?e:{...e,a:e.b,b:e.a});return {nodes,edges,scale:s,ids:[...ids]};}
+function compose(a,b){const p=subset(a,false),m=subset(b,true);if(!p||!m)return {reason:'subset-contract'};const P=fit(p,-1,0),M=fit(m,1,P.nodes.length),q={nodes:[...P.nodes,...M.nodes],edges:[...P.edges,...M.edges],time:0,sourceCycle:Math.max(p.sourceCycle,m.sourceCycle)};
+ if(!L.rigOK(q)||q.edges.length>22)return {reason:'geometry-or-material-contract'};
+ const passive=P.nodes.map(n=>n.id),receiver=P.nodes.filter(n=>!n.pin).map(n=>n.id),motor=M.nodes.map(n=>n.id),motors=new Set(M.edges.filter(e=>e.motor>0).flatMap(e=>[e.a,e.b])),cross=[];
+ for(const a of P.nodes)for(const b of M.nodes)cross.push({a:a.id,b:b.id,d:gap(a,b),free:!a.pin});
+ const length=med(cross.map(e=>e.d)),edges=cross.filter(e=>e.d>=.8*length&&e.d<=1.2*length),options=[];
+ const hop=id=>{const seen=new Set([id]),t=[id];for(let k=0;k<t.length;k++)if(motors.has(t[k])){const dist=new Map([[id,0]]),w=[id];for(let j=0;j<w.length;j++){const n=w[j];if(motors.has(n))return dist.get(n);for(const e of M.edges){const z=e.a===n?e.b:e.b===n?e.a:null;if(z!==null&&!dist.has(z)){dist.set(z,dist.get(n)+1);w.push(z);}}}return 99;}else for(const e of M.edges){const z=e.a===t[k]?e.b:e.b===t[k]?e.a:null;if(z!==null&&!seen.has(z)){seen.add(z);t.push(z);}}return 99;};
+ for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){const x=edges[i],y=edges[j];if(x.a===y.a||x.b===y.b)continue;const k=[x.a+':'+x.b,y.a+':'+y.b].sort().join('|'),rank=.6*(Math.abs(x.d-length)+Math.abs(y.d-length))/length+.1*(hop(x.b)+hop(y.b))-.15*(+x.free+ +y.free);options.push({k,bridges:[[x.a,x.b],[y.a,y.b]].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),rank});}
+ if(!options.length)return {reason:'no-bridge-pool'};
+ return {q,passive,receiver,motor,options,length,source:{passive:P.ids,motor:M.ids,scale:[P.scale,M.scale]}};
+}
+function built(c,o){const q=clone(c.q);if(o)for(const [a,b] of o.bridges)q.edges.push({a,b,rest:c.length,stiff:.85,motor:0});assert(L.rigOK(q));if(o){assert.equal(q.edges.length,c.q.edges.length+2);assert.equal(q.edges.slice(-2).reduce((n,e)=>n+e.rest,0),2*c.length);assert.deepEqual(q.nodes,c.q.nodes);assert.deepEqual(q.edges.slice(0,-2),c.q.edges);}return q;}
+function condition(q,c,f){const z=clone(q);for(const n of z.nodes)if(!n.pin)n.mass=Math.max(.5,Math.min(3,n.mass*(f==='asym'?(c.passive.includes(n.id)?1.2:.9):f)));return z;}
+function assay(q,c){const native=L.functionalAssay(q),active=clone(q),passive=clone(q);active.time=passive.time=0;for(const z of [active,passive])for(const n of z.nodes)n.v=[0,0,0];for(const e of passive.edges)e.motor=0;let ss=0,nt=0;const ids=c.receiver.map(id=>q.nodes.findIndex(n=>n.id===id));for(let i=0;i<120;i++){L.mechStep(active);L.mechStep(passive);if(i>=60)for(const j of ids){ss+=gap(active.nodes[j],passive.nodes[j])**2;nt++;}}return {native,cross:Math.sqrt(ss/nt),valid:L.rigOK(active)&&L.rigOK(passive)&&native.valid};}
+function score(e,base){const n=e.native,cr=e.cross-base.cross,cross=n.transmission&&e.cross>=.035&&cr>=.02,support=n.support&&n.payload>=2;return [+e.valid,+(support&&cross),+support,+cross,-Math.max(n.loadDrop/.25,n.loadStrain/.15),cr];}
+function better(a,b,base){const x=score(a,base),y=score(b,base);for(let i=0;i<x.length;i++)if(Math.abs(x[i]-y[i])>1e-12)return y[i]-x[i];return 0;}
+const decompose=k=>k.split('|');
+function choose(c,seed,index,evalFn,base){const ordered=c.options.map(o=>({...o,hash:hash(seed+':'+index+':'+o.k)})).sort((a,b)=>a.hash.localeCompare(b.hash)),budget=Math.min(6,ordered.length),shared=ordered.slice(0,Math.min(2,budget)).map(o=>({o,evidence:evalFn(o),origin:'shared'})),arms={};
+ for(const arm of ['B','H','F']){const trace=shared.map(clone),seen=new Set(trace.map(x=>x.o.k));while(trace.length<budget){let pool=ordered.filter(o=>!seen.has(o.k));let origin='random';if(arm!=='B'){if(arm==='F'){const incumbent=trace.map((x,i)=>({...x,i})).sort((a,b)=>better(a.evidence,b.evidence,base)||a.i-b.i)[0];const old=decompose(incumbent.o.k),sharedEdge=pool.filter(o=>decompose(o.k).some(x=>old.includes(x)));if(sharedEdge.length){pool=sharedEdge;origin='feedback-neighbor';}else origin='heuristic-fallback';}else origin='heuristic';pool.sort((a,b)=>a.rank-b.rank||a.hash.localeCompare(b.hash));}
+ const o=pool[0];seen.add(o.k);trace.push({o,evidence:evalFn(o),origin});}
+ const winner=trace.map((x,i)=>({...x,i})).sort((a,b)=>better(a.evidence,b.evidence,base)||a.i-b.i)[0];arms[arm]={trace,winner,budget};}
+ return {...arms,budget,shared:shared.length,actualNominal:shared.length+3*(budget-shared.length)};}
+module.exports={subset,fit,compose,built,condition,assay,score,choose};
