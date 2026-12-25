@@ -1,0 +1,40 @@
+{
+  "proof": {
+    "target": "CAIN Studio identity candidate",
+    "native_source": "canonical checkout 1b84238c; local identity candidate differs from canonical; exact source fingerprints in manifest",
+    "qa": "desktop.py --qa-isolated --gui-test exit0; real FormBorderStyle.None, Region, integrated DOM controls visible, min/max/restore/resize verified, existing 50-cycle synthetic GUI test passed; custom close bridge exists but end-to-end button close not yet independently asserted; no cognitive source touched",
+    "scope": [
+      "main lab window"
+    ],
+    "stable_exe_sha256": "76917bac1b9230423f191465e37b2e2c4899ab74bb6d6aef844b1a849144b7ee"
+  },
+  "files": [
+    {
+      "file": "desktop/desktop.py",
+      "source_sha256": "2ad8747f91599bea31b5ddee363a3ecd20abfdeedb64e4e7f45281a4bee6a156",
+      "backup_sha256": "2ad8747f91599bea31b5ddee363a3ecd20abfdeedb64e4e7f45281a4bee6a156",
+      "candidate_sha256": "1e13e37180edcde0a8ca327195e588f607bbe9d1e1bc1feb6e864d070e9def85",
+      "patch": "desktop_desktop.py.patch"
+    },
+    {
+      "file": "desktop/frameless.py",
+      "source_sha256": null,
+      "candidate_sha256": "f8e02a19f47819c6d9a6b765526935e5ed54a12d6ef09e500518b35f10d94058",
+      "new_source": "frameless.py"
+    },
+    {
+      "file": "interface/lab.html",
+      "source_sha256": "7daa91bb179226f894ccabd427313d6b847e70f889fbe4c2aae234bce5477fe5",
+      "backup_sha256": "7daa91bb179226f894ccabd427313d6b847e70f889fbe4c2aae234bce5477fe5",
+      "candidate_sha256": "47243d5dadb52bcf79c555223b4ab2b1d62150da9a166a0a36f9fa252f742f21",
+      "patch": "interface_lab.html.patch"
+    },
+    {
+      "file": "interface/style.css",
+      "source_sha256": "7867056a65fa33d11b71e433a6a15763c048069847f69108c5e7029adce40f9a",
+      "backup_sha256": "7867056a65fa33d11b71e433a6a15763c048069847f69108c5e7029adce40f9a",
+      "candidate_sha256": "1256da6800c2da911b78247f8de1c4f47312b7f7fe754a53e69a4733b7ddea3b",
+      "patch": "interface_style.css.patch"
+    }
+  ]
+}

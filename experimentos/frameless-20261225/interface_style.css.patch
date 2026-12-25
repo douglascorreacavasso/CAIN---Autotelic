@@ -1,0 +1,8 @@
+--- a/interface/style.css
++++ b/interface/style.css
+@@ -8,3 +8,5 @@
+ .receiptTools{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:9px}.receiptTools input,.receiptTools select{min-width:0;margin:0;background:#091421;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px;font:inherit;font-size:12px}.receiptToggle{padding:5px 8px;margin-top:5px}.receipt[data-enabled=false]{border-color:#536473;background:#111b26}.activeInput{color:var(--cyan);font-size:10px;margin-left:6px}.receiptTools #exportInputs{grid-column:1/-1}
+ 
+ #visualMap{width:128px;height:128px;min-height:128px;flex:none;cursor:default;border:1px solid var(--line);border-radius:6px;margin:7px 0}#visualMap[hidden]{display:none}
++
++.headerEnd{display:flex;align-items:center;gap:18px}#nativeControls{display:flex;align-items:center;gap:4px}#nativeControls[hidden],#nativeResize[hidden]{display:none}#nativeControls button{min-width:36px;height:32px;padding:0;font-size:18px;background:transparent;border-color:#34536e}#nativeControls button:focus-visible{outline:2px solid var(--cyan)}#nativeControls button[data-win=close]:hover{background:#923847}.nativeDrag{cursor:move;user-select:none}#nativeResize{position:fixed;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;z-index:1000;background:linear-gradient(135deg,transparent 55%,#34536e 55%,#34536e 64%,transparent 64%,transparent 73%,#34536e 73%,#34536e 82%,transparent 82%)}

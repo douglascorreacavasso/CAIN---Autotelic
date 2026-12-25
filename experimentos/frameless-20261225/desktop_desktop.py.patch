@@ -1,0 +1,14 @@
+--- a/desktop/desktop.py
++++ b/desktop/desktop.py
+@@ -177,7 +177,10 @@
+             return
+         import webview
+         webview.settings["ALLOW_DOWNLOADS"] = True
+-        window = webview.create_window("CAIN Studio", f"http://127.0.0.1:{server.server_port}/lab.html" if isolated else URL, width=1400, height=900, min_size=(850,600))
++        from frameless import Chrome
++        chrome=Chrome()
++        window = webview.create_window("CAIN Studio", f"http://127.0.0.1:{server.server_port}/lab.html" if isolated else URL, width=1400, height=900, min_size=(850,600), frameless=sys.platform=="win32", easy_drag=False, js_api=chrome if sys.platform=="win32" else None, background_color="#090e19")
++        chrome.attach(window)
+         errors = []
+         def verify():
+             try:
