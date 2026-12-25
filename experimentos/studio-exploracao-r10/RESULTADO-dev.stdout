@@ -1,0 +1,13 @@
+{"seed":25410001,"calls":134,"pool":{"s":76,"m":63},"uniqueCompactAssays":84,"staticUnique":0,"C":{"s":0,"m":8},"J":{"s":0,"m":8},"assemblies":[0,0]}
+{"seed":25410011,"calls":131,"pool":{"s":49,"m":37},"uniqueCompactAssays":81,"staticUnique":8,"C":{"s":0,"m":8},"J":{"s":1,"m":8},"assemblies":[0,1]}
+{"seed":25410021,"calls":134,"pool":{"s":72,"m":82},"uniqueCompactAssays":84,"staticUnique":0,"C":{"s":0,"m":8},"J":{"s":0,"m":8},"assemblies":[0,0]}
+{"seed":25410031,"calls":125,"pool":{"s":154,"m":28},"uniqueCompactAssays":75,"staticUnique":0,"C":{"s":0,"m":8},"J":{"s":0,"m":8},"assemblies":[0,0]}
+{"seed":25410041,"calls":140,"pool":{"s":91,"m":59},"uniqueCompactAssays":90,"staticUnique":0,"C":{"s":0,"m":8},"J":{"s":0,"m":8},"assemblies":[0,0]}
+{"seed":25410051,"calls":144,"pool":{"s":169,"m":215},"uniqueCompactAssays":93,"staticUnique":16,"C":{"s":0,"m":8},"J":{"s":7,"m":8},"assemblies":[0,2]}
+{"seed":25410061,"calls":146,"pool":{"s":255,"m":48},"uniqueCompactAssays":96,"staticUnique":8,"C":{"s":1,"m":8},"J":{"s":0,"m":8},"assemblies":[1,0]}
+{"seed":25410071,"calls":134,"pool":{"s":57,"m":48},"uniqueCompactAssays":84,"staticUnique":8,"C":{"s":0,"m":8},"J":{"s":1,"m":8},"assemblies":[0,1]}
+{"seed":25410081,"calls":143,"pool":{"s":302,"m":186},"uniqueCompactAssays":93,"staticUnique":0,"C":{"s":0,"m":8},"J":{"s":0,"m":8},"assemblies":[0,0]}
+{"seed":25410091,"calls":146,"pool":{"s":169,"m":126},"uniqueCompactAssays":96,"staticUnique":0,"C":{"s":0,"m":8},"J":{"s":0,"m":8},"assemblies":[0,0]}
+{"seed":25410101,"calls":137,"pool":{"s":139,"m":264},"uniqueCompactAssays":84,"staticUnique":24,"C":{"s":1,"m":8},"J":{"s":4,"m":8},"assemblies":[1,2]}
+{"seed":25410111,"calls":146,"pool":{"s":56,"m":205},"uniqueCompactAssays":96,"staticUnique":0,"C":{"s":0,"m":8},"J":{"s":0,"m":8},"assemblies":[0,0]}
+{"scope":"DEV-only","worldPairs":12,"nativeCalls":1660,"sourceProposals":288,"pool":{"s":1589,"m":1361},"uniqueCompactAssays":1056,"staticUnique":64,"arms":{"C":{"accepted":2,"worlds":2,"abstain":22,"logicalAssays":576,"qualifiedS":2,"qualifiedM":96,"staticAttempts":16,"gate":false},"J":{"accepted":6,"worlds":4,"abstain":18,"logicalAssays":576,"qualifiedS":13,"qualifiedM":96,"staticAttempts":48,"gate":false}},"gate":false,"functional":{"executed":false,"reason":"static gate failed"}}
