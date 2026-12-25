@@ -1,0 +1,13 @@
+{"seed":25390001,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"seed":25390011,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"seed":25390021,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"seed":25390031,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"seed":25390041,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"seed":25390051,"calls":102,"support":24,"motor":24,"qualified":2,"motorEligible":8,"pool":16,"C":1,"J":1,"staticUnique":16}
+{"seed":25390061,"calls":100,"support":24,"motor":24,"qualified":1,"motorEligible":8,"pool":8,"C":0,"J":0,"staticUnique":8}
+{"seed":25390071,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"seed":25390081,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"seed":25390091,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"seed":25390101,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"seed":25390111,"calls":98,"support":24,"motor":24,"qualified":0,"motorEligible":8,"pool":0,"C":0,"J":0,"staticUnique":0}
+{"worldPairs":12,"nativeCalls":1182,"supportProposals":288,"motorProposals":288,"qualifiedDistinct":3,"motorEligible":96,"pool":24,"logicalBudgetPerArm":24,"staticUnique":24,"arms":{"C":{"selected":1,"worlds":1,"abstentions":23,"reasons":{"no-preserving-placement":11,"native-pinned-motor-subset-unavailable":12,"compatible":1},"gate":false},"J":{"selected":1,"worlds":1,"abstentions":23,"reasons":{"no-preserving-placement":11,"compatible":1,"native-pinned-motor-subset-unavailable":12},"gate":false}},"gate":false,"pairsAvailable":1,"functional":{"executed":false,"count":0,"reason":"static gate failed"}}
