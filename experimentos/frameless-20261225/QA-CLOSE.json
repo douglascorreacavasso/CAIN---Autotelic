@@ -1,0 +1,14 @@
+{
+  "native_chrome": "None",
+  "controls": 3,
+  "max": true,
+  "restore": true,
+  "min": true,
+  "resize": true,
+  "rounded": true,
+  "close_via_dom": true,
+  "entrypoint": "desktop.py --qa-isolated --gui-test",
+  "exit_code": 0,
+  "scope": "isolated synthetic profile; no installed instance affected",
+  "drag": "native bridge present and wired; physical movement not independently measured"
+}
