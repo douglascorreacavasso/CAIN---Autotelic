@@ -1,0 +1,28 @@
+{
+  "candidate_exe_sha256": "44cdebae9e33c7f8de2b4bf5aecd090b07dbbc129b3b92a69564c2ef99b8777d",
+  "size_bytes": 10581596,
+  "pyinstaller": "6.22.3",
+  "pywebview": "6.2.1",
+  "pythonnet": "3.1.0",
+  "self_test": {
+    "exit": 0,
+    "asset_count": 9,
+    "documentExtraction": true
+  },
+  "gui": {
+    "exit": 0,
+    "cycle": 50,
+    "feedback": 2,
+    "header": "LABORATÓRIO LOCAL · V2.0.0-ALPHA.14\nCAIN Studio\nPAUSADO\n−\n□\n×",
+    "visible": true
+  },
+  "reopen": {
+    "exit": 0,
+    "cycle": 50,
+    "paused": true,
+    "exactMatch": true,
+    "synthetic_sha256": "7874700a11b529e08d0b58757b91bb8e348e5c05be3df4a1dc5f88073c0953e7"
+  },
+  "installed": false,
+  "scope": "native frozen candidate with marked isolated profiles only; no model weights or user's data changed"
+}
