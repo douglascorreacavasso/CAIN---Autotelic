@@ -1,4 +1,4 @@
-"""CAIN Autotelic V0.1.2 - local desktop launcher and executable self-test."""
+"""CAIN Studio — local desktop launcher and executable self-test."""
 from pathlib import Path
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.request import urlopen, Request
@@ -19,8 +19,8 @@ ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 def asset_path(name):
     if getattr(sys, "frozen", False):
         return ROOT / name
-    return ROOT / ("motores" if name in {"core.js", "laboratory.js", "grafo_aprendizado.js"} else "interface") / name
-ASSETS = {"lab.html", "style.css", "app.js", "core.js", "multiverse.html", "multiverse.js", "multiverse-worker.js", "laboratory.js", "grafo_aprendizado.js"}
+    return ROOT / ("motores" if name in {"core.js", "laboratory.js", "grafo_aprendizado.js", "creative_briefs.js"} else "interface") / name
+ASSETS = {"lab.html", "style.css", "app.js", "core.js", "multiverse.html", "multiverse.js", "multiverse-worker.js", "laboratory.js", "grafo_aprendizado.js", "briefs.html", "briefs-ui.js", "creative_briefs.js"}
 DATA = Path.home() / ".cain-autotelic"
 URL = "http://127.0.0.1:8765/lab.html"
 MODEL_DIR = DATA / "models"
@@ -40,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         self.send_response(200)
-        self.send_header("Content-Type", {"lab.html": "text/html; charset=utf-8", "style.css": "text/css; charset=utf-8", "app.js": "application/javascript; charset=utf-8", "core.js": "application/javascript; charset=utf-8", "grafo_aprendizado.js": "application/javascript; charset=utf-8", "laboratory.js": "application/javascript; charset=utf-8", "multiverse.js": "application/javascript; charset=utf-8", "multiverse-worker.js": "application/javascript; charset=utf-8", "multiverse.html": "text/html; charset=utf-8"}[name])
+        self.send_header("Content-Type", {"lab.html": "text/html; charset=utf-8", "style.css": "text/css; charset=utf-8", "app.js": "application/javascript; charset=utf-8", "core.js": "application/javascript; charset=utf-8", "grafo_aprendizado.js": "application/javascript; charset=utf-8", "laboratory.js": "application/javascript; charset=utf-8", "multiverse.js": "application/javascript; charset=utf-8", "multiverse-worker.js": "application/javascript; charset=utf-8", "multiverse.html": "text/html; charset=utf-8", "briefs.html": "text/html; charset=utf-8", "briefs-ui.js": "application/javascript; charset=utf-8", "creative_briefs.js": "application/javascript; charset=utf-8"}[name])
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -109,7 +109,32 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+def configure_qa():
+    """Explicit QA-only storage override. Default paths/AppID stay unchanged."""
+    global DATA, MODEL_DIR, MODEL_EXE, MODEL_WEIGHTS
+    markers = [a.split("=", 1)[1] for a in sys.argv if a.startswith("--qa-isolated=")]
+    if not markers:
+        if "--qa-run" in sys.argv:
+            raise RuntimeError("--qa-run requer perfil explicitamente isolado")
+        return False
+    if len(markers) != 1:
+        raise RuntimeError("Perfil QA ambiguo")
+    qa = Path(markers[0])
+    if not qa.is_absolute() or not (qa / ".cain-studio-isolated-qa").is_file():
+        raise RuntimeError("Perfil QA necessita marcador explicito e caminho absoluto")
+    qa = qa.resolve()
+    real = DATA.resolve()
+    if qa == real or real in qa.parents or qa in real.parents:
+        raise RuntimeError("Perfil QA conflita com dados originais")
+    DATA = qa
+    MODEL_DIR = DATA / "models"
+    MODEL_EXE = MODEL_DIR / "perception" / "CAIN-Percepcao.exe"
+    MODEL_WEIGHTS = MODEL_DIR / "dinov2-small-int8.onnx"
+    return True
+
+
 def main():
+    isolated = configure_qa()
     DATA.mkdir(parents=True, exist_ok=True)
     for name in ASSETS:
         if not asset_path(name).is_file():
@@ -118,7 +143,16 @@ def main():
     gui_test = "--gui-test" in sys.argv or "--gui-reopen" in sys.argv
     reopen = "--gui-reopen" in sys.argv
     # Keep the established origin for localStorage; do not silently change ports.
-    server = ThreadingHTTPServer(("127.0.0.1", 0 if test else 8765), Handler)
+    qa_origin = DATA / "qa-origin-port.txt"
+    qa_port = 0
+    if isolated and not test and qa_origin.exists():
+        qa_port = int(qa_origin.read_text(encoding="ascii").strip())
+        if not 1024 <= qa_port <= 65535:
+            raise RuntimeError("Porta QA invalida")
+    server = ThreadingHTTPServer(("127.0.0.1", 0 if test else qa_port if isolated else 8765), Handler)
+    if isolated and not test and not qa_origin.exists():
+        with qa_origin.open("x", encoding="ascii") as handle:
+            handle.write(str(server.server_port))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         if test:
@@ -143,12 +177,25 @@ def main():
             return
         import webview
         webview.settings["ALLOW_DOWNLOADS"] = True
-        window = webview.create_window("CAIN — Autotelic", URL, width=1400, height=900, min_size=(850,600))
+        briefs_mode = isolated and ("--qa-briefs-test" in sys.argv or "--qa-briefs-run" in sys.argv)
+        initial_page = "briefs.html" if briefs_mode else "lab.html"
+        window = webview.create_window("CAIN Studio" + (" - criatividade útil R5" if briefs_mode else ""), f"http://127.0.0.1:{server.server_port}/{initial_page}" if isolated else URL, width=1400, height=900, min_size=(850,600))
         errors = []
         def verify():
             try:
                 if not window.events.loaded.wait(30):
                     raise RuntimeError("Timeout da interface")
+                if isolated:
+                    import time
+                    for _ in range(30):
+                        try:
+                            if window.evaluate_js("!!window.Autotelic && !!document.getElementById('step')"):
+                                break
+                        except Exception:
+                            pass
+                        time.sleep(1)
+                    else:
+                        raise RuntimeError("Recursos da interface QA nao carregados")
                 script = """(() => {
                   if (!window.Autotelic || !document.getElementById('step')) throw Error('interface incompleta');
                   const canvas=document.getElementById('world');
@@ -176,7 +223,7 @@ def main():
                   paint();
                   const pixel=canvas.getContext('2d').getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data;
                   if(pixel[1]<180||pixel[2]<180||pixel[3]!==255)throw Error('CAIN desapareceu durante o teste');
-                  return {ok:true,raw:saved,cycle:state.cycle,objects:state.objects.length,feedback:state.feedback.length,gravity:state.world.gravity,observationPanel:true,cainVisible:true,initialImage,finalImage:canvas.toDataURL('image/png')};
+                  return {ok:true,raw:saved,cycle:state.cycle,objects:state.objects.length,feedback:state.feedback.length,gravity:state.world.gravity,observationPanel:true,cainVisible:true,title:document.title,header:document.querySelector("header").innerText,initialImage,finalImage:canvas.toDataURL('image/png')};
                 })()""".replace("REOPEN", "true" if reopen else "false")
                 result = window.evaluate_js(script)
                 if not result or not result.get("ok") or not isinstance(result.get("raw"), str):
@@ -212,6 +259,67 @@ def main():
             webview.start(verify, **options)
             if errors:
                 raise RuntimeError("; ".join(errors))
+        elif briefs_mode:
+            def verify_briefs():
+                import time
+                try:
+                    for _ in range(80):
+                        time.sleep(.25)
+                        try:
+                            if window.evaluate_js("!!window.CAIN_CREATIVE && !!document.getElementById('run')"):break
+                        except Exception:pass
+                    else:raise RuntimeError("Bancada criativa nao carregou")
+                    rows=[]
+                    for idx in (0,3,6):
+                        window.evaluate_js("(()=>{const x=document.getElementById('preset');x.value="+str(idx)+";x.dispatchEvent(new Event('change'));document.getElementById('run').click()})()")
+                        for _ in range(100):
+                            time.sleep(.15)
+                            result=window.evaluate_js("(()=>({status:document.getElementById('status').textContent,domain:JSON.parse(document.getElementById('brief').value).domain,choices:document.querySelectorAll('#choices button').length,svg:!!document.querySelector('#preview svg')}))()")
+                            if isinstance(result,dict) and result.get("status","").startswith("Concluído"):break
+                        else:raise RuntimeError("Bancada nao concluiu")
+                        if not result["svg"] or result["choices"]<1:raise RuntimeError("Sem alternativa util")
+                        rows.append(result)
+                    raw=window.evaluate_js("localStorage.getItem('cain-studio-useful-brief-r5')")
+                    mem=json.loads(raw)
+                    proof={"ok":True,"domains":rows,"unique_runs":len(mem["runs"]),"memory_sha256":hashlib.sha256(raw.encode("utf-8")).hexdigest(),"scope":"QA isolated native UI, structured task prototypes"}
+                    (DATA/"briefs-native-proof.json").write_text(json.dumps(proof,ensure_ascii=False),encoding="utf-8")
+                except Exception as e:
+                    errors.append(str(e));(DATA/"briefs-native-error.txt").write_text(str(e),encoding="utf-8")
+                finally:
+                    if "--qa-briefs-test" in sys.argv:window.destroy()
+            if "--qa-briefs-test" in sys.argv:options["storage_path"]=str(DATA/"briefs-test-profile")
+            webview.start(verify_briefs, **options)
+            if errors:raise RuntimeError("; ".join(errors))
+        elif isolated and "--qa-run" in sys.argv:
+            def start_isolated():
+                import time
+                try:
+                    for _ in range(30):
+                        time.sleep(1)
+                        try:
+                            if window.evaluate_js("!!window.Autotelic && !!document.getElementById('run')"):
+                                break
+                        except Exception:
+                            pass
+                    else:
+                        raise RuntimeError("Interface QA nao carregou")
+                    info = window.evaluate_js("""(() => {
+                      const b=document.getElementById('run');b.click();
+                      return {title:document.title,status:document.getElementById('status').textContent,profile:"isolado"};
+                    })()""")
+                    (DATA / "qa-running.json").write_text(json.dumps(info,ensure_ascii=False),encoding="utf-8")
+                    # Keep a truthful read-only heartbeat while the real native UI is alive.
+                    while True:
+                        time.sleep(5)
+                        live=window.evaluate_js("""(() => ({title:document.title,status:document.getElementById('status').textContent,cycle:Number(document.querySelector('#metrics .metric strong').textContent)}))()""")
+                        if not isinstance(live,dict):
+                            break
+                        live["utc"]=time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime())
+                        tmp=DATA/"qa-heartbeat.tmp";tmp.write_text(json.dumps(live,ensure_ascii=False),encoding="utf-8")
+                        os.replace(tmp,DATA/"qa-heartbeat.json")
+                except Exception as exc:
+                    (DATA / "qa-running-error.txt").write_text(str(exc),encoding="utf-8")
+            webview.start(start_isolated, **options)
         else:
             webview.start(**options)
     finally:
@@ -227,5 +335,5 @@ if __name__ == "__main__":
         (DATA / "erro-inicializacao.txt").write_text(message, encoding="utf-8")
         if sys.platform == "win32" and not any(x in sys.argv for x in ("--self-test", "--gui-test", "--gui-reopen")):
             import ctypes
-            ctypes.windll.user32.MessageBoxW(None, "Falha ao iniciar CAIN. Consulte " + str(DATA / "erro-inicializacao.txt"), "CAIN — Autotelic", 16)
+            ctypes.windll.user32.MessageBoxW(None, "Falha ao iniciar CAIN. Consulte " + str(DATA / "erro-inicializacao.txt"), "CAIN Studio", 16)
         sys.exit(1)

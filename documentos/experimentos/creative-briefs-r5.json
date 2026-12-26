@@ -1,0 +1,114 @@
+{
+  "scope": "Synthetic structured briefs; no user images, no neural weight training, no original engine modification. Utility proxies not human taste.",
+  "dev_calls": 1152,
+  "heldout_calls": 4608,
+  "verified_portfolio_options": 368,
+  "dev_memory_sha": "9f32cfcbb2530ce999da94da3da70b3d220b7355bf8eba91ff267469c0ef95c0",
+  "memory_runs": 24,
+  "summaries": {
+    "layout": {
+      "runs": 16,
+      "baseline_best": 0.8890846875000001,
+      "guided_best": 0.8893691250000002,
+      "baseline_unique_feasible": 24.8125,
+      "guided_unique_feasible": 15.75,
+      "paired_noninferior": 16,
+      "baseline_top4_diversity": 0.1508121875,
+      "portfolio_diversity": 0.22009468749999997,
+      "baseline_top4_count": 4,
+      "portfolio_count": 4,
+      "portfolio_mean": 0.8604738124999999,
+      "top4_mean": 0.8798057499999999
+    },
+    "level": {
+      "runs": 16,
+      "baseline_best": 0.9227622500000002,
+      "guided_best": 0.94681,
+      "baseline_unique_feasible": 19.0625,
+      "guided_unique_feasible": 20.0625,
+      "paired_noninferior": 16,
+      "baseline_top4_diversity": 0.0253151875,
+      "portfolio_diversity": 0.0359715625,
+      "baseline_top4_count": 4,
+      "portfolio_count": 3.75,
+      "portfolio_mean": 0.8884282499999999,
+      "top4_mean": 0.895621375
+    },
+    "workflow": {
+      "runs": 16,
+      "baseline_best": 0.9147304999999997,
+      "guided_best": 0.9147304999999997,
+      "baseline_unique_feasible": 15.0625,
+      "guided_unique_feasible": 13.5,
+      "paired_noninferior": 16,
+      "baseline_top4_diversity": 0.16753456249999998,
+      "portfolio_diversity": 0.16753456249999998,
+      "baseline_top4_count": 4,
+      "portfolio_count": 4,
+      "portfolio_mean": 0.9147304999999997,
+      "top4_mean": 0.9147304999999997
+    },
+    "all": {
+      "runs": 48,
+      "baseline_best": 0.9088591458333334,
+      "guided_best": 0.9169698750000003,
+      "baseline_unique_feasible": 19.645833333333332,
+      "guided_unique_feasible": 16.4375,
+      "paired_noninferior": 48,
+      "baseline_top4_diversity": 0.11455397916666665,
+      "portfolio_diversity": 0.14120027083333328,
+      "baseline_top4_count": 4,
+      "portfolio_count": 3.9166666666666665,
+      "portfolio_mean": 0.8878775208333333,
+      "top4_mean": 0.8967192083333334
+    }
+  },
+  "gate": {
+    "best_noninferior": true,
+    "paired": true,
+    "useful_gain": false,
+    "coverage_domain": true
+  },
+  "guidance_pass": false,
+  "promoted": false,
+  "independent_ui": {
+    "independent_valid_candidates": 368,
+    "native_handler_ui": true,
+    "three_domain_previews": true,
+    "memory_reload": true,
+    "bad_request_rejected": true,
+    "page_errors": [],
+    "asset_sha": {
+      "briefs.html": "99e5214e6a582fdc455204ab7e8135ca1858588c3573e95c5ea047a2199d10f2",
+      "briefs-ui.js": "3ebe9296c6e2cb308386b1613a21f22cc88eaa053e928892bdaa5f28bb05d206",
+      "creative_briefs.js": "4b64cb7b97ca13a994560035d2ae38a57cbbfce4ac2c060ede650fb23b173873"
+    }
+  },
+  "native_packaged_ui": {
+    "ok": true,
+    "domains": [
+      {
+        "status": "Concluído: 4 alternativas · 60 avaliações · experiência registrada",
+        "domain": "layout",
+        "choices": 4,
+        "svg": true
+      },
+      {
+        "status": "Concluído: 4 alternativas · 60 avaliações · experiência registrada",
+        "domain": "level",
+        "choices": 4,
+        "svg": true
+      },
+      {
+        "status": "Concluído: 4 alternativas · 60 avaliações · experiência registrada",
+        "domain": "workflow",
+        "choices": 4,
+        "svg": true
+      }
+    ],
+    "unique_runs": 3,
+    "memory_sha256": "28fa26ed06817f6e222d62dec3b611d3ba54f52ae9d57bdadcfe0d0bcae608e0",
+    "scope": "QA isolated native UI, structured task prototypes"
+  },
+  "prereg_sha256": "e7d8940d29c2ed7e492efc1686de47046e265658633f87081dcf680360107e20"
+}

@@ -93,7 +93,7 @@ jobs:
           $env:PYTHONPATH = 'programa/desktop'
           python testes/test_extract.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m PyInstaller --noconfirm --clean --onedir --windowed --icon "build/cain.ico" --name CAIN-Autotelic --add-data "programa/interface/lab.html:." --add-data "programa/interface/style.css:." --add-data "programa/interface/app.js:." --add-data "programa/motores/core.js:." --add-data "programa/motores/grafo_aprendizado.js:." --add-data "programa/motores/laboratory.js:." --add-data "programa/interface/multiverse.html:." --add-data "programa/interface/multiverse.js:." --add-data "programa/interface/multiverse-worker.js:." programa/desktop/desktop.py
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --icon "build/cain.ico" --name CAIN-Autotelic --add-data "programa/interface/lab.html:." --add-data "programa/interface/style.css:." --add-data "programa/interface/app.js:." --add-data "programa/motores/core.js:." --add-data "programa/motores/grafo_aprendizado.js:." --add-data "programa/motores/laboratory.js:." --add-data "programa/interface/multiverse.html:." --add-data "programa/interface/multiverse.js:." --add-data "programa/interface/multiverse-worker.js:." --add-data "programa/interface/briefs.html:." --add-data "programa/interface/briefs-ui.js:." --add-data "programa/motores/creative_briefs.js:." programa/desktop/desktop.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $p = Start-Process "dist\CAIN-Autotelic\CAIN-Autotelic.exe" -ArgumentList "--self-test" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Self-test failed" }
