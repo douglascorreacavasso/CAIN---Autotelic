@@ -1,0 +1,1 @@
+Post-holdout implementation-only change: add genotype/objects/trace serialization and library candidates to separate qd_native_persist.cjs; algorithm unchanged. No holdout retest or retuning. Isolated native Handler research UI, receipts and research/candidate archive separate, no auto promotion, inverse opt-in only.
